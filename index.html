@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Her' — Pink Theme Interactive Portfolio</title>
+  <title>Her' — Pink Theme &amp; Glassy 3D Carousel</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -113,6 +113,43 @@
     }
     .collage-card:hover { box-shadow: 0 28px 60px rgba(236, 72, 153, 0.35); z-index: 40 !important; }
     .collage-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 13px; display: block; }
+
+    /* Glassy 3D Coverflow Carousel (For Mee JSON) */
+    .glassy-stage {
+      perspective: 1300px;
+      transform-style: preserve-3d;
+    }
+    .glassy-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 270px;
+      height: 375px;
+      border-radius: 26px;
+      overflow: hidden;
+      cursor: pointer;
+      background: linear-gradient(155deg, rgba(45, 16, 39, 0.88), rgba(20, 7, 17, 0.94));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(244, 114, 182, 0.28);
+      box-shadow: 0 24px 55px rgba(20, 5, 16, 0.38);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, filter 0.55s ease, box-shadow 0.45s ease;
+      will-change: transform, opacity;
+    }
+    @media (min-width: 640px) {
+      .glassy-card { width: 300px; height: 405px; }
+    }
+    .glassy-card.is-active {
+      border-color: rgba(244, 114, 182, 0.65);
+      box-shadow: 0 32px 70px rgba(236, 72, 153, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    }
+    .glassy-pill {
+      background: rgba(34, 12, 29, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(244, 114, 182, 0.28);
+      box-shadow: 0 14px 36px rgba(59, 7, 34, 0.22);
+    }
   </style>
 </head>
 <body class="topo-dark antialiased selection:bg-pink-500 selection:text-white">
@@ -329,32 +366,43 @@
     </div>
   </section>
 
-  <!-- 6. "FOR MEE" SECTION (Styled List Loaded from for-mee.json) -->
-  <section id="for-mee" class="py-20 sm:py-28 px-4 sm:px-8 max-w-4xl mx-auto">
-    <div class="bg-white rounded-[32px] p-6 sm:p-10 shadow-2xl shadow-pink-200/50 border border-pink-100">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-pink-100">
-        <div>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50 text-pink-600 text-xs font-bold mb-2">
-            <i data-lucide="heart" class="w-3.5 h-3.5 fill-pink-500"></i> JSON List
-          </span>
-          <h3 class="text-3xl font-extrabold text-pink-950">For Mee</h3>
-          <p class="text-sm text-pink-900/60 mt-1">Loaded dynamically from <code class="px-1.5 py-0.5 rounded bg-pink-50 text-pink-700 text-xs">for-mee.json</code></p>
-        </div>
-        <span id="json-count" class="self-start sm:self-center px-4 py-1.5 rounded-full bg-pink-500 text-white text-xs font-bold">0 Items</span>
-      </div>
-
-      <div class="mt-5 flex flex-col sm:flex-row gap-3">
-        <div class="relative flex-1">
-          <i data-lucide="search" class="w-4 h-4 text-pink-400 absolute left-3.5 top-3"></i>
-          <input id="json-search" type="text" placeholder="Search list..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-pink-50/60 border border-pink-200/70 text-sm text-pink-950 placeholder:text-pink-400 focus:outline-none focus:ring-2 focus:ring-pink-400" />
-        </div>
-        <div id="json-tags" class="flex flex-wrap gap-1.5"></div>
-      </div>
-
-      <ul id="for-mee-list" class="mt-6 space-y-3.5"></ul>
+  <!-- 6. "FOR MEE" — 3D GLASSY COVERFLOW CAROUSEL (Loaded from for-mee.json) -->
+  <section id="for-mee" class="py-20 sm:py-28 px-4 sm:px-8 max-w-6xl mx-auto overflow-hidden">
+    <div class="text-center mb-10">
+      <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-pink-100 text-pink-600 text-xs font-bold mb-3">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Glassy Carousel • JSON
+      </span>
+      <h3 class="text-4xl sm:text-5xl font-black text-pink-950 tracking-tight">For Mee</h3>
+      <p class="text-sm text-pink-900/60 mt-2">Loaded from <code class="px-1.5 py-0.5 rounded bg-pink-100/80 text-pink-700 text-xs">for-mee.json</code></p>
     </div>
 
-    <footer class="mt-14 text-center text-xs text-pink-900/50">
+    <!-- 3D Coverflow Stage -->
+    <div id="glassy-stage" class="glassy-stage relative h-[430px] sm:h-[460px] w-full select-none">
+      <!-- Cards injected by JS -->
+    </div>
+
+    <!-- Bottom Glassy Pill Controller -->
+    <div class="mt-4 flex justify-center">
+      <div class="glassy-pill inline-flex items-center gap-4 px-3 py-2 rounded-full text-white">
+        <button id="glassy-prev" aria-label="Previous" class="w-9 h-9 rounded-full bg-white/10 hover:bg-pink-500 flex items-center justify-center transition">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+
+        <div class="text-center min-w-[160px] sm:min-w-[220px] px-2">
+          <p id="glassy-active-title" class="text-xs sm:text-sm font-bold text-white truncate">Loading...</p>
+          <div class="flex items-center justify-center gap-2 mt-1">
+            <span id="glassy-active-meta" class="text-[11px] text-pink-300 font-medium"></span>
+            <div id="glassy-dots" class="flex items-center gap-1"></div>
+          </div>
+        </div>
+
+        <button id="glassy-next" aria-label="Next" class="w-9 h-9 rounded-full bg-white/10 hover:bg-pink-500 flex items-center justify-center transition">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <footer class="mt-16 text-center text-xs text-pink-900/50">
       &copy; 2026 Her' World. Made with Pink Vibes.
     </footer>
   </section>
@@ -374,6 +422,7 @@
   <script>
     lucide.createIcons();
 
+    // --- 1. Her' Photo Collections ---
     const herPhotosData = {
       portraits: [
         { title: 'Golden Hour Smile', desc: 'Warm afternoon light portrait.', img: 'her/her-1.jpg', grad: 'from-pink-400 to-rose-500' },
@@ -429,6 +478,7 @@
     };
     document.getElementById('close-modal').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
 
+    // --- 2. Scroll-Driven Scattered Photo Collage ---
     const collagePhotos = [
       { img: 'her/her-1.jpg', grad: 'from-pink-400 to-rose-500', w: 220, h: 170, tx: -34, ty: -22, rot: -8, z: 12 },
       { img: 'her/her-2.jpg', grad: 'from-fuchsia-400 to-pink-600', w: 195, h: 240, tx: 30, ty: -24, rot: 7, z: 14 },
@@ -502,70 +552,146 @@
       document.getElementById('portrait-card').classList.toggle('reveal-active');
     });
 
+    // --- 3. "For Mee" 3D Glassy Coverflow Carousel (JSON) ---
     const fallbackJsonData = [
-      { title: 'Morning Strawberry Latte', note: 'Start the day with calm lo-fi beats and sweet iced latte.', tag: 'Daily', date: 'Dec 2026' },
-      { title: 'Weekend Photo Walk', note: 'Capture golden hour portraits around the park.', tag: 'Hobby', date: 'Dec 2026' },
-      { title: 'Favorite Memory Archive', note: 'Keep all special snapshots organized cleanly.', tag: 'Memory', date: 'Dec 2026' },
-      { title: 'Dream Travel Bucket List', note: 'Visit cherry blossom parks and cozy seaside towns.', tag: 'Goals', date: '2027' }
+      { title: 'Morning Strawberry Latte', note: 'Start the day with calm lo-fi beats and sweet iced latte.', tag: 'Daily', date: 'Dec 2026', img: 'her/her-1.jpg' },
+      { title: 'Weekend Photo Walk', note: 'Capture golden hour portraits around the park with soft light.', tag: 'Hobby', date: 'Dec 2026', img: 'her/her-2.jpg' },
+      { title: 'Favorite Memory Archive', note: 'Keep all special snapshots and little notes organized cleanly.', tag: 'Memory', date: 'Dec 2026', img: 'her/her-3.jpg' },
+      { title: 'Cozy Rainy Playlist', note: 'Warm acoustic songs for quiet evenings and late-night talks.', tag: 'Mood', date: 'Dec 2026', img: 'her/her-4.jpg' },
+      { title: 'Dream Travel Bucket List', note: 'Visit cherry blossom parks and quiet seaside towns together.', tag: 'Goals', date: '2027', img: 'her/her-5.jpg' }
     ];
 
-    let allJsonItems = [];
-    let selectedTag = 'All';
+    let glassyItems = [];
+    let glassyIndex = 2;
+    let glassyCards = [];
+    const grads = ['from-pink-500 to-rose-600', 'from-fuchsia-500 to-pink-600', 'from-rose-400 to-purple-600', 'from-pink-400 to-orange-400', 'from-purple-500 to-pink-500'];
 
-    function renderForMeeList() {
-      const q = document.getElementById('json-search').value.toLowerCase();
-      const filtered = allJsonItems.filter(item => {
-        const matchTag = selectedTag === 'All' || item.tag === selectedTag;
-        const matchText = item.title.toLowerCase().includes(q) || item.note.toLowerCase().includes(q);
-        return matchTag && matchText;
-      });
-
-      document.getElementById('json-count').textContent = `${filtered.length} Items`;
-      document.getElementById('for-mee-list').innerHTML = filtered.map((item, i) => `
-        <li class="group flex items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-pink-50/50 hover:bg-pink-100/70 border border-pink-100 hover:border-pink-300 transition duration-200">
-          <div class="flex items-center gap-4">
-            <span class="w-10 h-10 rounded-xl bg-white group-hover:bg-pink-500 text-pink-600 group-hover:text-white font-extrabold text-sm flex items-center justify-center shadow-sm border border-pink-200/70 transition shrink-0">
-              ${String(i + 1).padStart(2, '0')}
-            </span>
+    function buildGlassyCarousel() {
+      const stage = document.getElementById('glassy-stage');
+      stage.innerHTML = '';
+      glassyCards = glassyItems.map((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'glassy-card';
+        const grad = grads[idx % grads.length];
+        card.innerHTML = `
+          <div class="relative h-[58%] w-full bg-gradient-to-br ${grad} overflow-hidden">
+            ${item.img ? `<img src="${item.img}" alt="${item.title}" onerror="this.style.display='none'" class="w-full h-full object-cover" />` : ''}
+            <div class="absolute inset-0 bg-gradient-to-t from-[#1a0917] via-transparent to-transparent"></div>
+            <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-[11px] font-bold text-pink-200">${item.tag || 'Note'}</span>
+          </div>
+          <div class="p-5 flex flex-col justify-between h-[42%]">
             <div>
-              <h4 class="text-sm sm:text-base font-bold text-pink-950">${item.title}</h4>
-              <p class="text-xs text-pink-900/65 mt-0.5">${item.note}</p>
+              <h4 class="text-lg font-extrabold text-white leading-snug line-clamp-1">${item.title}</h4>
+              <p class="text-xs text-pink-100/75 mt-1.5 leading-relaxed line-clamp-3">${item.note}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-white/10 text-[11px] text-pink-300/80 font-medium">
+              <span>#${String(idx + 1).padStart(2, '0')}</span>
+              <span>${item.date || ''}</span>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-700 text-[11px] font-bold">${item.tag}</span>
-            <span class="hidden sm:inline text-xs text-pink-400 font-medium">${item.date}</span>
-          </div>
-        </li>
+        `;
+        card.addEventListener('click', () => {
+          glassyIndex = idx;
+          updateGlassyCarousel();
+        });
+        stage.appendChild(card);
+        return card;
+      });
+
+      const dotsEl = document.getElementById('glassy-dots');
+      dotsEl.innerHTML = glassyItems.map((_, idx) => `
+        <button data-dot="${idx}" class="w-1.5 h-1.5 rounded-full bg-white/30 transition-all"></button>
       `).join('');
+      dotsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          glassyIndex = Number(btn.dataset.dot);
+          updateGlassyCarousel();
+        });
+      });
+
+      updateGlassyCarousel();
     }
 
-    function renderTagButtons() {
-      const tags = ['All', ...new Set(allJsonItems.map(i => i.tag))];
-      document.getElementById('json-tags').innerHTML = tags.map(t => `
-        <button data-tag="${t}" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${selectedTag === t ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-700 hover:bg-pink-100'}">${t}</button>
-      `).join('');
-      document.querySelectorAll('#json-tags button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedTag = btn.dataset.tag;
-          renderTagButtons();
-          renderForMeeList();
-        });
+    function updateGlassyCarousel() {
+      const total = glassyCards.length;
+      if (!total) return;
+
+      glassyCards.forEach((card, idx) => {
+        const offset = idx - glassyIndex;
+        const abs = Math.abs(offset);
+        const isActive = offset === 0;
+
+        card.classList.toggle('is-active', isActive);
+
+        if (abs > 3) {
+          card.style.opacity = '0';
+          card.style.pointerEvents = 'none';
+          card.style.transform = `translate(-50%, -50%) translateX(${offset * 140}px) scale(0.55)`;
+          return;
+        }
+
+        const xShift = offset * 175;
+        const zShift = -abs * 110;
+        const rotY = offset === 0 ? 0 : (offset > 0 ? -24 : 24);
+        const scale = isActive ? 1 : Math.max(0.68, 1 - abs * 0.14);
+
+        card.style.zIndex = String(30 - abs);
+        card.style.opacity = isActive ? '1' : String(Math.max(0.35, 0.9 - abs * 0.22));
+        card.style.filter = isActive ? 'brightness(1)' : `brightness(${Math.max(0.55, 0.88 - abs * 0.14)})`;
+        card.style.pointerEvents = 'auto';
+        card.style.transform = `translate(-50%, -50%) translate3d(${xShift}px, 0px, ${zShift}px) rotateY(${rotY}deg) scale(${scale})`;
+      });
+
+      const activeItem = glassyItems[glassyIndex];
+      document.getElementById('glassy-active-title').textContent = activeItem.title;
+      document.getElementById('glassy-active-meta').textContent = `${activeItem.tag || ''} • ${activeItem.date || ''}`;
+
+      document.querySelectorAll('#glassy-dots button').forEach((dot, idx) => {
+        const active = idx === glassyIndex;
+        dot.classList.toggle('bg-pink-400', active);
+        dot.classList.toggle('w-4', active);
+        dot.classList.toggle('bg-white/30', !active);
+        dot.classList.toggle('w-1.5', !active);
       });
     }
 
-    async function loadForMeeList() {
-      allJsonItems = fallbackJsonData;
+    document.getElementById('glassy-prev').addEventListener('click', () => {
+      if (!glassyItems.length) return;
+      glassyIndex = (glassyIndex - 1 + glassyItems.length) % glassyItems.length;
+      updateGlassyCarousel();
+    });
+
+    document.getElementById('glassy-next').addEventListener('click', () => {
+      if (!glassyItems.length) return;
+      glassyIndex = (glassyIndex + 1) % glassyItems.length;
+      updateGlassyCarousel();
+    });
+
+    // Touch swipe support for Glassy Carousel
+    let touchStartX = 0;
+    const stageEl = document.getElementById('glassy-stage');
+    stageEl.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    stageEl.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        glassyIndex = diff < 0
+          ? (glassyIndex + 1) % glassyItems.length
+          : (glassyIndex - 1 + glassyItems.length) % glassyItems.length;
+        updateGlassyCarousel();
+      }
+    }, { passive: true });
+
+    async function loadForMeeCarousel() {
+      glassyItems = fallbackJsonData;
       try {
         const res = await fetch('for-mee.json');
-        if (res.ok) allJsonItems = await res.json();
+        if (res.ok) glassyItems = await res.json();
       } catch (_) {}
-      renderTagButtons();
-      renderForMeeList();
+      glassyIndex = Math.min(2, Math.floor(glassyItems.length / 2));
+      buildGlassyCarousel();
     }
 
-    document.getElementById('json-search').addEventListener('input', renderForMeeList);
-    loadForMeeList();
+    loadForMeeCarousel();
   </script>
 </body>
 </html>
