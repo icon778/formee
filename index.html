@@ -114,7 +114,7 @@
     .collage-card:hover { box-shadow: 0 28px 60px rgba(236, 72, 153, 0.35); z-index: 40 !important; }
     .collage-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 13px; display: block; }
 
-    /* Glassy 3D Coverflow Quote Carousel (Fixed Height + Internal Scroll) */
+    /* Glassy 3D Coverflow Quote Carousel */
     .glassy-stage {
       perspective: 1300px;
       transform-style: preserve-3d;
@@ -324,19 +324,17 @@
     </div>
   </section>
 
-  <!-- 6. "FOR MEE" — 3D GLASSY LETTER / QUOTE CAROUSEL (Mood-Matched Themes) -->
+  <!-- 6. "FOR MEE" — 3D GLASSY LETTER / QUOTE CAROUSEL -->
   <section id="for-mee" class="py-24 sm:py-28 px-4 sm:px-8 max-w-6xl mx-auto overflow-hidden">
     <div class="text-center mb-8">
       <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-900/5 text-slate-700 text-xs font-bold mb-3">
-        <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Letters &amp; Notes
+        <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Tap a card to read
       </span>
       <h3 class="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight">For Mee</h3>
     </div>
 
-    <!-- 3D Coverflow Stage (Fixed height so cards never hit navbar or bottom bar) -->
     <div id="glassy-stage" class="glassy-stage relative h-[460px] w-full select-none flex items-center justify-center"></div>
 
-    <!-- Bottom Glassy Pill Controller -->
     <div class="mt-4 flex justify-center relative z-40">
       <div class="glassy-pill inline-flex items-center gap-4 px-3 py-2 rounded-full text-white">
         <button id="glassy-prev" aria-label="Previous" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition">
@@ -371,6 +369,35 @@
       <img id="modal-img" src="" alt="" class="w-full h-72 object-cover rounded-2xl mb-4" />
       <h4 id="modal-title" class="text-xl font-extrabold text-pink-950"></h4>
       <p id="modal-desc" class="text-sm text-pink-900/65 mt-1"></p>
+    </div>
+  </div>
+
+  <!-- Full Letter Reader Modal (Opens when tapping a For Mee card) -->
+  <div id="letter-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+    <div id="letter-modal-box" class="w-full max-w-xl max-h-[85vh] rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col relative transition-all">
+      <div class="flex items-center justify-between pb-4 border-b" id="letter-modal-header">
+        <div class="flex items-center gap-2.5">
+          <span id="letter-modal-badge" class="px-3.5 py-1 rounded-full border text-xs font-bold"></span>
+          <span id="letter-modal-num" class="text-xs font-semibold"></span>
+        </div>
+        <button id="close-letter-modal" class="w-9 h-9 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="glassy-scroll flex-1 overflow-y-auto my-5 pr-2">
+        <p id="letter-modal-text" class="text-base sm:text-[17px] font-medium leading-[2.05] whitespace-pre-line text-left"></p>
+      </div>
+
+      <div class="flex items-center justify-between pt-4 border-t" id="letter-modal-footer">
+        <button id="letter-prev" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black/10 hover:bg-black/20 text-xs font-bold transition">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
+        </button>
+        <span id="letter-modal-count" class="text-xs font-semibold"></span>
+        <button id="letter-next" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black/10 hover:bg-black/20 text-xs font-bold transition">
+          Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -507,23 +534,22 @@
       document.getElementById('portrait-card').classList.toggle('reveal-active');
     });
 
-    // --- 3. "For Mee" — Mood-Matched Glassy Cards (Strictly from for-mee.json) ---
+    // --- 3. "For Mee" — Mood-Matched Glassy Cards + Full Reader Modal ---
     let glassyItems = [];
     let glassyIndex = 0;
     let glassyCards = [];
 
-    // Diverse readable themes matched to the vibe of each letter
     const cardThemes = [
       {
-        bg: 'linear-gradient(155deg, rgba(240, 249, 255, 0.94), rgba(224, 242, 254, 0.92))',
+        bg: 'linear-gradient(155deg, rgba(240, 249, 255, 0.96), rgba(224, 242, 254, 0.95))',
         border: 'rgba(125, 211, 252, 0.7)',
         badgeBg: 'bg-sky-100 text-sky-700 border-sky-200',
         text: 'text-slate-800',
-        muted: 'text-sky-600/80',
+        muted: 'text-sky-700/80',
         divider: 'border-sky-200/70'
       },
       {
-        bg: 'linear-gradient(155deg, rgba(15, 23, 42, 0.93), rgba(30, 41, 59, 0.95))',
+        bg: 'linear-gradient(155deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.97))',
         border: 'rgba(148, 163, 184, 0.35)',
         badgeBg: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/30',
         text: 'text-slate-100',
@@ -531,15 +557,15 @@
         divider: 'border-white/10'
       },
       {
-        bg: 'linear-gradient(155deg, rgba(255, 251, 235, 0.95), rgba(254, 243, 199, 0.92))',
+        bg: 'linear-gradient(155deg, rgba(255, 251, 235, 0.97), rgba(254, 243, 199, 0.95))',
         border: 'rgba(252, 211, 77, 0.65)',
         badgeBg: 'bg-amber-100 text-amber-800 border-amber-200',
         text: 'text-stone-800',
-        muted: 'text-amber-700/80',
+        muted: 'text-amber-800/80',
         divider: 'border-amber-200/70'
       },
       {
-        bg: 'linear-gradient(155deg, rgba(240, 253, 244, 0.94), rgba(220, 252, 231, 0.92))',
+        bg: 'linear-gradient(155deg, rgba(240, 253, 244, 0.96), rgba(220, 252, 231, 0.95))',
         border: 'rgba(134, 239, 172, 0.65)',
         badgeBg: 'bg-emerald-100 text-emerald-700 border-emerald-200',
         text: 'text-slate-800',
@@ -547,7 +573,7 @@
         divider: 'border-emerald-200/70'
       },
       {
-        bg: 'linear-gradient(155deg, rgba(250, 245, 255, 0.94), rgba(243, 232, 255, 0.92))',
+        bg: 'linear-gradient(155deg, rgba(250, 245, 255, 0.96), rgba(243, 232, 255, 0.95))',
         border: 'rgba(216, 180, 254, 0.65)',
         badgeBg: 'bg-purple-100 text-purple-700 border-purple-200',
         text: 'text-slate-800',
@@ -575,6 +601,51 @@
       return cardThemes[idx % cardThemes.length];
     }
 
+    // Open Full Reader Modal
+    const letterModal = document.getElementById('letter-modal');
+    function openLetterReader(idx) {
+      glassyIndex = idx;
+      updateGlassyCarousel();
+      const item = glassyItems[idx];
+      const theme = pickTheme(item, idx);
+      const box = document.getElementById('letter-modal-box');
+
+      box.style.background = theme.bg;
+      box.style.border = `1px solid ${theme.border}`;
+      box.className = `w-full max-w-xl max-h-[85vh] rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col relative ${theme.text}`;
+
+      document.getElementById('letter-modal-header').className = `flex items-center justify-between pb-4 border-b ${theme.divider}`;
+      document.getElementById('letter-modal-footer').className = `flex items-center justify-between pt-4 border-t ${theme.divider}`;
+
+      const badge = document.getElementById('letter-modal-badge');
+      badge.className = `px-3.5 py-1 rounded-full border text-xs font-bold ${theme.badgeBg}`;
+      badge.textContent = item.title;
+
+      document.getElementById('letter-modal-num').className = `text-xs font-semibold ${theme.muted}`;
+      document.getElementById('letter-modal-num').textContent = `#${String(idx + 1).padStart(2, '0')}`;
+      document.getElementById('letter-modal-text').textContent = item.text;
+      document.getElementById('letter-modal-count').textContent = `${idx + 1} / ${glassyItems.length}`;
+
+      letterModal.classList.remove('hidden');
+      letterModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLetterReader() {
+      letterModal.classList.add('hidden');
+      letterModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('close-letter-modal').addEventListener('click', closeLetterReader);
+    letterModal.addEventListener('click', (e) => { if (e.target === letterModal) closeLetterReader(); });
+    document.getElementById('letter-prev').addEventListener('click', () => {
+      openLetterReader((glassyIndex - 1 + glassyItems.length) % glassyItems.length);
+    });
+    document.getElementById('letter-next').addEventListener('click', () => {
+      openLetterReader((glassyIndex + 1) % glassyItems.length);
+    });
+
     function buildGlassyCarousel() {
       const stage = document.getElementById('glassy-stage');
       stage.innerHTML = '';
@@ -592,24 +663,29 @@
             <span class="text-xs font-semibold ${theme.muted}">#${String(idx + 1).padStart(2, '0')}</span>
           </div>
 
-          <div class="glassy-scroll flex-1 overflow-y-auto my-3 pr-1.5" onclick="event.stopPropagation()">
-            <p class="text-[13.5px] sm:text-[14.5px] ${theme.text} font-medium leading-[1.95] whitespace-pre-line text-left">
+          <div class="glassy-scroll flex-1 overflow-hidden my-3 pr-1">
+            <p class="text-[13.5px] sm:text-[14.5px] ${theme.text} font-medium leading-[1.95] whitespace-pre-line text-left line-clamp-[9]">
               ${item.text}
             </p>
           </div>
 
-          <div class="flex items-center justify-between pt-2.5 border-t ${theme.divider} text-[11px] ${theme.muted} font-medium shrink-0">
-            <span>Scroll inside to read</span>
-            <span>♥</span>
+          <div class="flex items-center justify-between pt-2.5 border-t ${theme.divider} text-[11px] ${theme.muted} font-semibold shrink-0">
+            <span>Tap to read full</span>
+            <span class="inline-flex items-center gap-1">Read <i data-lucide="maximize-2" class="w-3 h-3"></i></span>
           </div>
         `;
         card.addEventListener('click', () => {
-          glassyIndex = idx;
-          updateGlassyCarousel();
+          if (idx === glassyIndex) {
+            openLetterReader(idx);
+          } else {
+            glassyIndex = idx;
+            updateGlassyCarousel();
+          }
         });
         stage.appendChild(card);
         return card;
       });
+      lucide.createIcons();
 
       const dotsEl = document.getElementById('glassy-dots');
       dotsEl.innerHTML = glassyItems.map((_, idx) => `
