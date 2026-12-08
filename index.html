@@ -151,7 +151,7 @@
   <!-- 1. HERO SECTION -->
   <section id="home" class="relative h-[165vh]">
     <div class="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center bg-gradient-to-b from-rose-950 via-[#2a0f22] to-[#160b14]">
-      <img data-bin="data/hero.bin" alt="Hero Background" style="display: none;" class="bin-img absolute inset-0 w-full h-full object-cover scale-105" />
+      <img data-bin="dat/hero.bin" alt="Hero Background" style="display: none;" class="bin-img absolute inset-0 w-full h-full object-cover scale-105" />
       <div class="absolute inset-0 bg-gradient-to-b from-pink-950/35 via-rose-950/25 to-[#160b14]"></div>
       <div id="hero-title-wrap" class="relative z-10 text-center px-4 select-none pointer-events-none">
         <h1 class="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight text-white drop-shadow-2xl leading-[0.95]">
@@ -187,7 +187,7 @@
       <!-- Center Portrait -->
       <div class="lg:col-span-4 flex justify-center">
         <div id="portrait-card" class="portrait-wrap w-64 sm:w-72 aspect-[3/4] shadow-2xl border border-pink-300/20 bg-gradient-to-b from-rose-900/50 to-[#160b14]">
-          <img data-bin="data/her-1.bin" alt="Her Portrait" style="display: none;" class="bin-img w-full h-full object-cover" />
+          <img data-bin="dat/her-1.bin" alt="Her Portrait" style="display: none;" class="bin-img w-full h-full object-cover" />
           <div class="reveal-overlay flex items-center justify-center bg-gradient-to-t from-pink-500/45 via-rose-500/20 to-fuchsia-500/30">
             <i data-lucide="heart" class="w-20 h-20 text-white/95 fill-pink-400 drop-shadow-[0_0_24px_rgba(244,114,182,0.95)]"></i>
           </div>
@@ -250,10 +250,10 @@
       <div class="folder-card" onclick="jumpToHer('portraits')">
         <div class="folder-tab"></div><div class="folder-back"></div>
         <div class="folder-preview folder-preview-1 bg-gradient-to-br from-pink-400 to-rose-600">
-          <img data-bin="data/her-1.bin" alt="Portrait 1" style="display: none;" class="bin-img w-full h-full object-cover" />
+          <img data-bin="dat/her-1.bin" alt="Portrait 1" style="display: none;" class="bin-img w-full h-full object-cover" />
         </div>
         <div class="folder-preview folder-preview-2 bg-gradient-to-br from-fuchsia-400 to-pink-600">
-          <img data-bin="data/her-2.bin" alt="Portrait 2" style="display: none;" class="bin-img w-full h-full object-cover" />
+          <img data-bin="dat/her-2.bin" alt="Portrait 2" style="display: none;" class="bin-img w-full h-full object-cover" />
         </div>
         <div class="folder-front p-6 flex items-end justify-between">
           <div><p class="text-3xl font-extrabold text-white">6</p><p class="text-sm text-pink-200">Portraits</p></div>
@@ -264,10 +264,10 @@
       <div class="folder-card" onclick="jumpToHer('aesthetics')">
         <div class="folder-tab"></div><div class="folder-back"></div>
         <div class="folder-preview folder-preview-1 bg-gradient-to-br from-rose-400 to-pink-600">
-          <img data-bin="data/her-3.bin" alt="Aesthetic 1" style="display: none;" class="bin-img w-full h-full object-cover" />
+          <img data-bin="dat/her-3.bin" alt="Aesthetic 1" style="display: none;" class="bin-img w-full h-full object-cover" />
         </div>
         <div class="folder-preview folder-preview-2 bg-gradient-to-br from-pink-300 to-rose-500">
-          <img data-bin="data/her-4.bin" alt="Aesthetic 2" style="display: none;" class="bin-img w-full h-full object-cover" />
+          <img data-bin="dat/her-4.bin" alt="Aesthetic 2" style="display: none;" class="bin-img w-full h-full object-cover" />
         </div>
         <div class="folder-front p-6 flex items-end justify-between">
           <div><p class="text-3xl font-extrabold text-white">6</p><p class="text-sm text-pink-200">Aesthetics</p></div>
@@ -278,10 +278,10 @@
       <div class="folder-card" onclick="jumpToHer('favorites')">
         <div class="folder-tab"></div><div class="folder-back"></div>
         <div class="folder-preview folder-preview-1 bg-gradient-to-br from-pink-500 to-purple-600">
-          <img data-bin="data/her-5.bin" alt="Favorite 1" style="display: none;" class="bin-img w-full h-full object-cover" />
+          <img data-bin="dat/her-5.bin" alt="Favorite 1" style="display: none;" class="bin-img w-full h-full object-cover" />
         </div>
         <div class="folder-preview folder-preview-2 bg-gradient-to-br from-rose-400 to-fuchsia-600">
-          <img data-bin="data/her-6.bin" alt="Favorite 2" style="display: none;" class="bin-img w-full h-full object-cover" />
+          <img data-bin="dat/her-6.bin" alt="Favorite 2" style="display: none;" class="bin-img w-full h-full object-cover" />
         </div>
         <div class="folder-front p-6 flex items-end justify-between">
           <div><p class="text-3xl font-extrabold text-white">5</p><p class="text-sm text-pink-200">Favorites</p></div>
@@ -411,20 +411,20 @@
     // --- Her' Photo Collections ---
     const herPhotosData = {
       portraits: [
-        { title: 'Golden Hour Smile', desc: 'Warm afternoon light portrait.', bin: 'data/her-1.bin', grad: 'from-pink-400 to-rose-500' },
-        { title: 'Soft Candid', desc: 'Natural candid moment.', bin: 'data/her-2.bin', grad: 'from-fuchsia-400 to-pink-600' },
-        { title: 'Mirror Selfie', desc: 'Favorite mirror shot.', bin: 'data/her-3.bin', grad: 'from-rose-400 to-pink-500' },
-        { title: 'Cafe Mood', desc: 'Cozy weekend coffee.', bin: 'data/her-4.bin', grad: 'from-pink-300 to-rose-400' }
+        { title: 'Golden Hour Smile', desc: 'Warm afternoon light portrait.', bin: 'dat/her-1.bin', grad: 'from-pink-400 to-rose-500' },
+        { title: 'Soft Candid', desc: 'Natural candid moment.', bin: 'dat/her-2.bin', grad: 'from-fuchsia-400 to-pink-600' },
+        { title: 'Mirror Selfie', desc: 'Favorite mirror shot.', bin: 'dat/her-3.bin', grad: 'from-rose-400 to-pink-500' },
+        { title: 'Cafe Mood', desc: 'Cozy weekend coffee.', bin: 'dat/her-4.bin', grad: 'from-pink-300 to-rose-400' }
       ],
       aesthetics: [
-        { title: 'Pastel Vibes', desc: 'Minimalist aesthetic frame.', bin: 'data/her-5.bin', grad: 'from-pink-400 to-fuchsia-500' },
-        { title: 'City Lights', desc: 'Evening walk aesthetic.', bin: 'data/her-6.bin', grad: 'from-rose-500 to-purple-600' },
-        { title: 'Sunset Glow', desc: 'Sky & silhouette.', bin: 'data/her-7.bin', grad: 'from-pink-400 to-orange-400' }
+        { title: 'Pastel Vibes', desc: 'Minimalist aesthetic frame.', bin: 'dat/her-5.bin', grad: 'from-pink-400 to-fuchsia-500' },
+        { title: 'City Lights', desc: 'Evening walk aesthetic.', bin: 'dat/her-6.bin', grad: 'from-rose-500 to-purple-600' },
+        { title: 'Sunset Glow', desc: 'Sky & silhouette.', bin: 'dat/her-7.bin', grad: 'from-pink-400 to-orange-400' }
       ],
       favorites: [
-        { title: 'Best Memory', desc: 'Unforgettable day together.', bin: 'data/her-8.bin', grad: 'from-rose-400 to-pink-600' },
-        { title: 'Sweetest Laugh', desc: 'Pure happiness captured.', bin: 'data/her-1.bin', grad: 'from-pink-500 to-rose-500' },
-        { title: 'Special Day', desc: 'Celebration moment.', bin: 'data/her-2.bin', grad: 'from-fuchsia-500 to-pink-500' }
+        { title: 'Best Memory', desc: 'Unforgettable day together.', bin: 'dat/her-8.bin', grad: 'from-rose-400 to-pink-600' },
+        { title: 'Sweetest Laugh', desc: 'Pure happiness captured.', bin: 'dat/her-1.bin', grad: 'from-pink-500 to-rose-500' },
+        { title: 'Special Day', desc: 'Celebration moment.', bin: 'dat/her-2.bin', grad: 'from-fuchsia-500 to-pink-500' }
       ]
     };
 
@@ -469,14 +469,14 @@
 
     // --- Scroll-Driven Scattered Photo Collage ---
     const collagePhotos = [
-      { bin: 'data/her-1.bin', grad: 'from-pink-400 to-rose-500', w: 220, h: 170, tx: -34, ty: -22, rot: -8, z: 12 },
-      { bin: 'data/her-2.bin', grad: 'from-fuchsia-400 to-pink-600', w: 195, h: 240, tx: 30, ty: -24, rot: 7, z: 14 },
-      { bin: 'data/her-3.bin', grad: 'from-rose-400 to-pink-500', w: 240, h: 180, tx: -28, ty: 24, rot: 5, z: 15 },
-      { bin: 'data/her-4.bin', grad: 'from-pink-300 to-rose-400', w: 210, h: 160, tx: 28, ty: 22, rot: -6, z: 13 },
-      { bin: 'data/her-5.bin', grad: 'from-pink-400 to-fuchsia-500', w: 175, h: 225, tx: -2, ty: -28, rot: -3, z: 11 },
-      { bin: 'data/her-6.bin', grad: 'from-rose-500 to-purple-600', w: 235, h: 155, tx: 4, ty: 28, rot: 4, z: 16 },
-      { bin: 'data/her-7.bin', grad: 'from-pink-400 to-orange-400', w: 190, h: 145, tx: -42, ty: 2, rot: -12, z: 10 },
-      { bin: 'data/her-8.bin', grad: 'from-rose-400 to-pink-600', w: 195, h: 150, tx: 41, ty: 0, rot: 10, z: 10 }
+      { bin: 'dat/her-1.bin', grad: 'from-pink-400 to-rose-500', w: 220, h: 170, tx: -34, ty: -22, rot: -8, z: 12 },
+      { bin: 'dat/her-2.bin', grad: 'from-fuchsia-400 to-pink-600', w: 195, h: 240, tx: 30, ty: -24, rot: 7, z: 14 },
+      { bin: 'dat/her-3.bin', grad: 'from-rose-400 to-pink-500', w: 240, h: 180, tx: -28, ty: 24, rot: 5, z: 15 },
+      { bin: 'dat/her-4.bin', grad: 'from-pink-300 to-rose-400', w: 210, h: 160, tx: 28, ty: 22, rot: -6, z: 13 },
+      { bin: 'dat/her-5.bin', grad: 'from-pink-400 to-fuchsia-500', w: 175, h: 225, tx: -2, ty: -28, rot: -3, z: 11 },
+      { bin: 'dat/her-6.bin', grad: 'from-rose-500 to-purple-600', w: 235, h: 155, tx: 4, ty: 28, rot: 4, z: 16 },
+      { bin: 'dat/her-7.bin', grad: 'from-pink-400 to-orange-400', w: 190, h: 145, tx: -42, ty: 2, rot: -12, z: 10 },
+      { bin: 'dat/her-8.bin', grad: 'from-rose-400 to-pink-600', w: 195, h: 150, tx: 41, ty: 0, rot: 10, z: 10 }
     ];
 
     const collageContainer = document.getElementById('collage-container');
