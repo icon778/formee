@@ -64,7 +64,7 @@
       opacity: 1;
     }
 
-    /* 3D Interactive Folder Cards (Pink/Plum) */
+    /* 3D Interactive Folder Cards */
     .folder-card { position: relative; height: 220px; cursor: pointer; perspective: 1000px; }
     .folder-back {
       position: absolute; inset: 22px 0 0 0; border-radius: 20px;
@@ -152,7 +152,7 @@
   <!-- 1. HERO SECTION -->
   <section id="home" class="relative h-[165vh]">
     <div class="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center bg-gradient-to-b from-rose-950 via-[#2a0f22] to-[#160b14]">
-      <img src="images/hero.jpg" alt="Hero Background" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover scale-105" />
+      <img src="hero.jpg" alt="Hero Background" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover scale-105" />
       <div class="absolute inset-0 bg-gradient-to-b from-pink-950/35 via-rose-950/25 to-[#160b14]"></div>
       <div id="hero-title-wrap" class="relative z-10 text-center px-4 select-none pointer-events-none">
         <h1 class="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight text-white drop-shadow-2xl leading-[0.95]">
@@ -188,7 +188,7 @@
       <!-- Center Portrait -->
       <div class="lg:col-span-4 flex justify-center">
         <div id="portrait-card" class="portrait-wrap w-64 sm:w-72 aspect-[3/4] shadow-2xl border border-pink-300/20 bg-gradient-to-b from-rose-900/50 to-[#160b14]">
-          <img src="images/her-1.jpg" alt="Her Portrait" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+          <img src="her-1.jpg" alt="Her Portrait" onerror="this.style.display='none'" class="w-full h-full object-cover" />
           <div class="reveal-overlay flex items-center justify-center bg-gradient-to-t from-pink-500/45 via-rose-500/20 to-fuchsia-500/30">
             <i data-lucide="heart" class="w-20 h-20 text-white/95 fill-pink-400 drop-shadow-[0_0_24px_rgba(244,114,182,0.95)]"></i>
           </div>
@@ -251,10 +251,10 @@
       <div class="folder-card" onclick="jumpToHer('portraits')">
         <div class="folder-tab"></div><div class="folder-back"></div>
         <div class="folder-preview folder-preview-1 bg-gradient-to-br from-pink-400 to-rose-600">
-          <img src="images/her-1.jpg" alt="Portrait 1" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+          <img src="her-1.jpg" alt="Portrait 1" onerror="this.style.display='none'" class="w-full h-full object-cover" />
         </div>
         <div class="folder-preview folder-preview-2 bg-gradient-to-br from-fuchsia-400 to-pink-600">
-          <img src="images/her-2.jpg" alt="Portrait 2" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+          <img src="her-2.jpg" alt="Portrait 2" onerror="this.style.display='none'" class="w-full h-full object-cover" />
         </div>
         <div class="folder-front p-6 flex items-end justify-between">
           <div><p class="text-3xl font-extrabold text-white">6</p><p class="text-sm text-pink-200">Portraits</p></div>
@@ -265,10 +265,10 @@
       <div class="folder-card" onclick="jumpToHer('aesthetics')">
         <div class="folder-tab"></div><div class="folder-back"></div>
         <div class="folder-preview folder-preview-1 bg-gradient-to-br from-rose-400 to-pink-600">
-          <img src="images/her-3.jpg" alt="Aesthetic 1" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+          <img src="her-3.jpg" alt="Aesthetic 1" onerror="this.style.display='none'" class="w-full h-full object-cover" />
         </div>
         <div class="folder-preview folder-preview-2 bg-gradient-to-br from-pink-300 to-rose-500">
-          <img src="images/her-4.jpg" alt="Aesthetic 2" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+          <img src="her-4.jpg" alt="Aesthetic 2" onerror="this.style.display='none'" class="w-full h-full object-cover" />
         </div>
         <div class="folder-front p-6 flex items-end justify-between">
           <div><p class="text-3xl font-extrabold text-white">6</p><p class="text-sm text-pink-200">Aesthetics</p></div>
@@ -279,10 +279,10 @@
       <div class="folder-card" onclick="jumpToHer('favorites')">
         <div class="folder-tab"></div><div class="folder-back"></div>
         <div class="folder-preview folder-preview-1 bg-gradient-to-br from-pink-500 to-purple-600">
-          <img src="images/her-5.jpg" alt="Favorite 1" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+          <img src="her-5.jpg" alt="Favorite 1" onerror="this.style.display='none'" class="w-full h-full object-cover" />
         </div>
         <div class="folder-preview folder-preview-2 bg-gradient-to-br from-rose-400 to-fuchsia-600">
-          <img src="images/her-6.jpg" alt="Favorite 2" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+          <img src="her-6.jpg" alt="Favorite 2" onerror="this.style.display='none'" class="w-full h-full object-cover" />
         </div>
         <div class="folder-front p-6 flex items-end justify-between">
           <div><p class="text-3xl font-extrabold text-white">5</p><p class="text-sm text-pink-200">Favorites</p></div>
@@ -379,20 +379,20 @@
 
     const herPhotosData = {
       portraits: [
-        { title: 'Golden Hour Smile', desc: 'Warm afternoon light portrait.', img: 'images/her-1.jpg', grad: 'from-pink-400 to-rose-500' },
-        { title: 'Soft Candid', desc: 'Natural candid moment.', img: 'images/her-2.jpg', grad: 'from-fuchsia-400 to-pink-600' },
-        { title: 'Mirror Selfie', desc: 'Favorite mirror shot.', img: 'images/her-3.jpg', grad: 'from-rose-400 to-pink-500' },
-        { title: 'Cafe Mood', desc: 'Cozy weekend coffee.', img: 'images/her-4.jpg', grad: 'from-pink-300 to-rose-400' }
+        { title: 'Golden Hour Smile', desc: 'Warm afternoon light portrait.', img: 'her-1.jpg', grad: 'from-pink-400 to-rose-500' },
+        { title: 'Soft Candid', desc: 'Natural candid moment.', img: 'her-2.jpg', grad: 'from-fuchsia-400 to-pink-600' },
+        { title: 'Mirror Selfie', desc: 'Favorite mirror shot.', img: 'her-3.jpg', grad: 'from-rose-400 to-pink-500' },
+        { title: 'Cafe Mood', desc: 'Cozy weekend coffee.', img: 'her-4.jpg', grad: 'from-pink-300 to-rose-400' }
       ],
       aesthetics: [
-        { title: 'Pastel Vibes', desc: 'Minimalist aesthetic frame.', img: 'images/her-5.jpg', grad: 'from-pink-400 to-fuchsia-500' },
-        { title: 'City Lights', desc: 'Evening walk aesthetic.', img: 'images/her-6.jpg', grad: 'from-rose-500 to-purple-600' },
-        { title: 'Sunset Glow', desc: 'Sky & silhouette.', img: 'images/her-7.jpg', grad: 'from-pink-400 to-orange-400' }
+        { title: 'Pastel Vibes', desc: 'Minimalist aesthetic frame.', img: 'her-5.jpg', grad: 'from-pink-400 to-fuchsia-500' },
+        { title: 'City Lights', desc: 'Evening walk aesthetic.', img: 'her-6.jpg', grad: 'from-rose-500 to-purple-600' },
+        { title: 'Sunset Glow', desc: 'Sky & silhouette.', img: 'her-7.jpg', grad: 'from-pink-400 to-orange-400' }
       ],
       favorites: [
-        { title: 'Best Memory', desc: 'Unforgettable day together.', img: 'images/her-8.jpg', grad: 'from-rose-400 to-pink-600' },
-        { title: 'Sweetest Laugh', desc: 'Pure happiness captured.', img: 'images/her-1.jpg', grad: 'from-pink-500 to-rose-500' },
-        { title: 'Special Day', desc: 'Celebration moment.', img: 'images/her-2.jpg', grad: 'from-fuchsia-500 to-pink-500' }
+        { title: 'Best Memory', desc: 'Unforgettable day together.', img: 'her-8.jpg', grad: 'from-rose-400 to-pink-600' },
+        { title: 'Sweetest Laugh', desc: 'Pure happiness captured.', img: 'her-1.jpg', grad: 'from-pink-500 to-rose-500' },
+        { title: 'Special Day', desc: 'Celebration moment.', img: 'her-2.jpg', grad: 'from-fuchsia-500 to-pink-500' }
       ]
     };
 
@@ -432,14 +432,14 @@
     document.getElementById('close-modal').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
 
     const collagePhotos = [
-      { img: 'images/her-1.jpg', grad: 'from-pink-400 to-rose-500', w: 220, h: 170, tx: -34, ty: -22, rot: -8, z: 12 },
-      { img: 'images/her-2.jpg', grad: 'from-fuchsia-400 to-pink-600', w: 195, h: 240, tx: 30, ty: -24, rot: 7, z: 14 },
-      { img: 'images/her-3.jpg', grad: 'from-rose-400 to-pink-500', w: 240, h: 180, tx: -28, ty: 24, rot: 5, z: 15 },
-      { img: 'images/her-4.jpg', grad: 'from-pink-300 to-rose-400', w: 210, h: 160, tx: 28, ty: 22, rot: -6, z: 13 },
-      { img: 'images/her-5.jpg', grad: 'from-pink-400 to-fuchsia-500', w: 175, h: 225, tx: -2, ty: -28, rot: -3, z: 11 },
-      { img: 'images/her-6.jpg', grad: 'from-rose-500 to-purple-600', w: 235, h: 155, tx: 4, ty: 28, rot: 4, z: 16 },
-      { img: 'images/her-7.jpg', grad: 'from-pink-400 to-orange-400', w: 190, h: 145, tx: -42, ty: 2, rot: -12, z: 10 },
-      { img: 'images/her-8.jpg', grad: 'from-rose-400 to-pink-600', w: 195, h: 150, tx: 41, ty: 0, rot: 10, z: 10 }
+      { img: 'her-1.jpg', grad: 'from-pink-400 to-rose-500', w: 220, h: 170, tx: -34, ty: -22, rot: -8, z: 12 },
+      { img: 'her-2.jpg', grad: 'from-fuchsia-400 to-pink-600', w: 195, h: 240, tx: 30, ty: -24, rot: 7, z: 14 },
+      { img: 'her-3.jpg', grad: 'from-rose-400 to-pink-500', w: 240, h: 180, tx: -28, ty: 24, rot: 5, z: 15 },
+      { img: 'her-4.jpg', grad: 'from-pink-300 to-rose-400', w: 210, h: 160, tx: 28, ty: 22, rot: -6, z: 13 },
+      { img: 'her-5.jpg', grad: 'from-pink-400 to-fuchsia-500', w: 175, h: 225, tx: -2, ty: -28, rot: -3, z: 11 },
+      { img: 'her-6.jpg', grad: 'from-rose-500 to-purple-600', w: 235, h: 155, tx: 4, ty: 28, rot: 4, z: 16 },
+      { img: 'her-7.jpg', grad: 'from-pink-400 to-orange-400', w: 190, h: 145, tx: -42, ty: 2, rot: -12, z: 10 },
+      { img: 'her-8.jpg', grad: 'from-rose-400 to-pink-600', w: 195, h: 150, tx: 41, ty: 0, rot: 10, z: 10 }
     ];
 
     const collageContainer = document.getElementById('collage-container');
@@ -504,7 +504,6 @@
       document.getElementById('portrait-card').classList.toggle('reveal-active');
     });
 
-    // "For Mee" JSON List with Search & Tag Filter
     const fallbackJsonData = [
       { title: 'Morning Strawberry Latte', note: 'Start the day with calm lo-fi beats and sweet iced latte.', tag: 'Daily', date: 'Dec 2026' },
       { title: 'Weekend Photo Walk', note: 'Capture golden hour portraits around the park.', tag: 'Hobby', date: 'Dec 2026' },
