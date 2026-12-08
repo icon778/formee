@@ -328,18 +328,17 @@
     </div>
   </section>
 
-  <!-- 6. "FOR MEE" — 3D GLASSY POEM / QUOTE CAROUSEL (Loaded from for-mee.json) -->
+  <!-- 6. "FOR MEE" — 3D GLASSY POEM / QUOTE CAROUSEL (Strictly from for-mee.json) -->
   <section id="for-mee" class="py-20 sm:py-28 px-4 sm:px-8 max-w-6xl mx-auto overflow-hidden">
     <div class="text-center mb-10">
       <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-pink-100 text-pink-600 text-xs font-bold mb-3">
         <i data-lucide="heart" class="w-3.5 h-3.5 fill-pink-500"></i> Words For Her
       </span>
       <h3 class="text-4xl sm:text-5xl font-black text-pink-950 tracking-tight">For Mee</h3>
-      <p class="text-sm text-pink-900/60 mt-2">Loaded from <code class="px-1.5 py-0.5 rounded bg-pink-100/80 text-pink-700 text-xs">for-mee.json</code></p>
     </div>
 
     <!-- 3D Coverflow Stage -->
-    <div id="glassy-stage" class="glassy-stage relative h-[410px] sm:h-[430px] w-full select-none"></div>
+    <div id="glassy-stage" class="glassy-stage relative h-[410px] sm:h-[430px] w-full select-none flex items-center justify-center"></div>
 
     <!-- Bottom Glassy Pill Controller -->
     <div class="mt-4 flex justify-center">
@@ -349,7 +348,7 @@
         </button>
 
         <div class="text-center min-w-[160px] sm:min-w-[220px] px-2">
-          <p id="glassy-active-title" class="text-xs sm:text-sm font-bold text-white truncate">Verse 01</p>
+          <p id="glassy-active-title" class="text-xs sm:text-sm font-bold text-white truncate">Loading...</p>
           <div class="flex items-center justify-center gap-2 mt-1">
             <span id="glassy-active-meta" class="text-[11px] text-pink-300 font-medium"></span>
             <div id="glassy-dots" class="flex items-center gap-1"></div>
@@ -512,22 +511,7 @@
       document.getElementById('portrait-card').classList.toggle('reveal-active');
     });
 
-    // --- 3. "For Mee" — 3D Glassy Quote / Verse Carousel (JSON) ---
-    const fallbackVerses = [
-      {
-        title: "December",
-        text: "ဒီနှစ်ဆောင်းက ပိုပြီးသဘာဝဆန်နေတယ်\nအရမ်းအေးပြီး အရမ်းလှနေတယ်\nအရမ်းဆွေးရတဲ့ရက်တွေလည်း ဖြစ်တာပေါ့"
-      },
-      {
-        title: "Snow Flower",
-        text: "ခု ဒီဇင်ဘာက ပန်းတွေအလှဆုံးပွင့်တဲ့လလို့ ကြားတယ်\nကိုကို ယှဉ်ချင်ပါတယ် အဲပန်းတွေနဲ့ ကိုကို့နှင်းပန်းလေးအလှ"
-      },
-      {
-        title: "My Everything",
-        text: "မျက်စိအောက်က အပျောက်မခံနိုင်လောက်အောင်လှ\nလက်တစ်ဆုတ်စာရှိ လက်ဝါးလေးကမဝ\nကျွန်တော့် သက်ထားလေးရဲ့ အလှ\nကိုယ့်အချစ်ကလေးရှိနေခြင်းက အရာအားလုံးပိုင်ထားခြင်းမျိုးလိုပဲ"
-      }
-    ];
-
+    // --- 3. "For Mee" — Strictly Loaded from for-mee.json ---
     let glassyItems = [];
     let glassyIndex = 0;
     let glassyCards = [];
@@ -537,7 +521,6 @@
       'from-rose-400/25 via-purple-500/10 to-transparent'
     ];
 
-    // Supports both ["verse 1", "verse 2"] AND [{ title, text / note / quote }]
     function normalizeJsonItem(raw, idx) {
       if (typeof raw === 'string') {
         return { title: `Note #${String(idx + 1).padStart(2, '0')}`, text: raw };
@@ -666,14 +649,19 @@
     }, { passive: true });
 
     async function loadForMeeCarousel() {
-      let raw = fallbackVerses;
       try {
         const res = await fetch('for-mee.json');
-        if (res.ok) raw = await res.json();
-      } catch (_) {}
-      glassyItems = raw.map(normalizeJsonItem);
-      glassyIndex = Math.min(1, Math.floor(glassyItems.length / 2));
-      buildGlassyCarousel();
+        if (!res.ok) throw new Error('JSON not found');
+        const raw = await res.json();
+        glassyItems = raw.map(normalizeJsonItem);
+        if (!glassyItems.length) throw new Error('Empty JSON');
+        glassyIndex = 0;
+        buildGlassyCarousel();
+      } catch (err) {
+        document.getElementById('glassy-stage').innerHTML =
+          '<p class="text-sm text-pink-900/60 bg-white/80 px-5 py-3 rounded-2xl border border-pink-200">for-mee.json ဖိုင်ကို Live Server သို့မဟုတ် GitHub Pages မှတစ်ဆင့် ဖွင့်ကြည့်ပါ။</p>';
+        document.getElementById('glassy-active-title').textContent = 'for-mee.json';
+      }
     }
 
     loadForMeeCarousel();
