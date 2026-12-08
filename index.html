@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Her' — Pink Theme &amp; Glassy 3D Carousel</title>
+  <title>Her' — Pink Theme &amp; Glassy Quote Carousel</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -114,7 +114,7 @@
     .collage-card:hover { box-shadow: 0 28px 60px rgba(236, 72, 153, 0.35); z-index: 40 !important; }
     .collage-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 13px; display: block; }
 
-    /* Glassy 3D Coverflow Carousel (For Mee JSON) */
+    /* Glassy 3D Coverflow Quote Carousel (For Mee JSON) */
     .glassy-stage {
       perspective: 1300px;
       transform-style: preserve-3d;
@@ -123,28 +123,31 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 270px;
-      height: 375px;
-      border-radius: 26px;
+      width: 285px;
+      min-height: 350px;
+      border-radius: 28px;
       overflow: hidden;
       cursor: pointer;
-      background: linear-gradient(155deg, rgba(45, 16, 39, 0.88), rgba(20, 7, 17, 0.94));
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: linear-gradient(155deg, rgba(56, 18, 46, 0.90), rgba(22, 8, 19, 0.95));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(244, 114, 182, 0.28);
       box-shadow: 0 24px 55px rgba(20, 5, 16, 0.38);
       transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, filter 0.55s ease, box-shadow 0.45s ease;
       will-change: transform, opacity;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
     @media (min-width: 640px) {
-      .glassy-card { width: 300px; height: 405px; }
+      .glassy-card { width: 340px; min-height: 375px; }
     }
     .glassy-card.is-active {
-      border-color: rgba(244, 114, 182, 0.65);
-      box-shadow: 0 32px 70px rgba(236, 72, 153, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+      border-color: rgba(244, 114, 182, 0.72);
+      box-shadow: 0 32px 72px rgba(236, 72, 153, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
     }
     .glassy-pill {
-      background: rgba(34, 12, 29, 0.82);
+      background: rgba(34, 12, 29, 0.85);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(244, 114, 182, 0.28);
@@ -241,47 +244,6 @@
       </div>
     </div>
 
-    <!-- Milestones Timeline -->
-    <div class="mt-24 grid grid-cols-1 lg:grid-cols-2 gap-14">
-      <div>
-        <h3 class="text-2xl font-bold text-white mb-8">Special Days</h3>
-        <div class="relative pl-10 space-y-8 before:content-[''] before:absolute before:left-4 before:top-3 before:bottom-3 before:w-[2px] before:bg-pink-400/25">
-          <div class="relative">
-            <span class="absolute -left-10 top-1 w-8 h-8 rounded-full bg-[#2e1328] border border-pink-400/40 flex items-center justify-center text-xs font-bold text-pink-200">1</span>
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold text-white">First Memory</span>
-              <span class="text-xs text-pink-300/70">2025</span>
-            </div>
-            <p class="text-xs text-pink-200/70 mt-1">Where the favorite story began.</p>
-          </div>
-          <div class="relative">
-            <span class="absolute -left-10 top-1 w-8 h-8 rounded-full bg-[#2e1328] border border-pink-400/40 flex items-center justify-center text-xs font-bold text-pink-200">2</span>
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold text-white">Golden Hour Walk</span>
-              <span class="text-xs text-pink-300/70">2026</span>
-            </div>
-            <p class="text-xs text-pink-200/70 mt-1">Unforgettable sunset portraits &amp; laughter.</p>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <h3 class="text-2xl font-bold text-white mb-8">Favorite Things</h3>
-        <div class="relative pl-10 space-y-8 before:content-[''] before:absolute before:left-4 before:top-3 before:bottom-3 before:w-[2px] before:bg-pink-400/25">
-          <div class="relative">
-            <span class="absolute -left-10 top-1 w-8 h-8 rounded-full bg-[#2e1328] border border-pink-400/40 flex items-center justify-center text-xs font-bold text-pink-200">1</span>
-            <span class="font-semibold text-white">Strawberry Latte &amp; Rainy Days</span>
-            <p class="text-xs text-pink-200/70 mt-1">Cozy cafe playlists &amp; soft pink aesthetics.</p>
-          </div>
-          <div class="relative">
-            <span class="absolute -left-10 top-1 w-8 h-8 rounded-full bg-[#2e1328] border border-pink-400/40 flex items-center justify-center text-xs font-bold text-pink-200">2</span>
-            <span class="font-semibold text-white">Cute Cats &amp; Polaroids</span>
-            <p class="text-xs text-pink-200/70 mt-1">Collecting little moments that matter.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- 3. INTERACTIVE 3D FOLDERS -->
     <div class="mt-24 grid grid-cols-1 md:grid-cols-3 gap-8">
       <div class="folder-card" onclick="jumpToHer('portraits')">
@@ -366,20 +328,18 @@
     </div>
   </section>
 
-  <!-- 6. "FOR MEE" — 3D GLASSY COVERFLOW CAROUSEL (Loaded from for-mee.json) -->
+  <!-- 6. "FOR MEE" — 3D GLASSY POEM / QUOTE CAROUSEL (Loaded from for-mee.json) -->
   <section id="for-mee" class="py-20 sm:py-28 px-4 sm:px-8 max-w-6xl mx-auto overflow-hidden">
     <div class="text-center mb-10">
       <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-pink-100 text-pink-600 text-xs font-bold mb-3">
-        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Glassy Carousel • JSON
+        <i data-lucide="heart" class="w-3.5 h-3.5 fill-pink-500"></i> Words For Her
       </span>
       <h3 class="text-4xl sm:text-5xl font-black text-pink-950 tracking-tight">For Mee</h3>
       <p class="text-sm text-pink-900/60 mt-2">Loaded from <code class="px-1.5 py-0.5 rounded bg-pink-100/80 text-pink-700 text-xs">for-mee.json</code></p>
     </div>
 
     <!-- 3D Coverflow Stage -->
-    <div id="glassy-stage" class="glassy-stage relative h-[430px] sm:h-[460px] w-full select-none">
-      <!-- Cards injected by JS -->
-    </div>
+    <div id="glassy-stage" class="glassy-stage relative h-[410px] sm:h-[430px] w-full select-none"></div>
 
     <!-- Bottom Glassy Pill Controller -->
     <div class="mt-4 flex justify-center">
@@ -389,7 +349,7 @@
         </button>
 
         <div class="text-center min-w-[160px] sm:min-w-[220px] px-2">
-          <p id="glassy-active-title" class="text-xs sm:text-sm font-bold text-white truncate">Loading...</p>
+          <p id="glassy-active-title" class="text-xs sm:text-sm font-bold text-white truncate">Verse 01</p>
           <div class="flex items-center justify-center gap-2 mt-1">
             <span id="glassy-active-meta" class="text-[11px] text-pink-300 font-medium"></span>
             <div id="glassy-dots" class="flex items-center gap-1"></div>
@@ -552,42 +512,67 @@
       document.getElementById('portrait-card').classList.toggle('reveal-active');
     });
 
-    // --- 3. "For Mee" 3D Glassy Coverflow Carousel (JSON) ---
-    const fallbackJsonData = [
-      { title: 'Morning Strawberry Latte', note: 'Start the day with calm lo-fi beats and sweet iced latte.', tag: 'Daily', date: 'Dec 2026', img: 'her/her-1.jpg' },
-      { title: 'Weekend Photo Walk', note: 'Capture golden hour portraits around the park with soft light.', tag: 'Hobby', date: 'Dec 2026', img: 'her/her-2.jpg' },
-      { title: 'Favorite Memory Archive', note: 'Keep all special snapshots and little notes organized cleanly.', tag: 'Memory', date: 'Dec 2026', img: 'her/her-3.jpg' },
-      { title: 'Cozy Rainy Playlist', note: 'Warm acoustic songs for quiet evenings and late-night talks.', tag: 'Mood', date: 'Dec 2026', img: 'her/her-4.jpg' },
-      { title: 'Dream Travel Bucket List', note: 'Visit cherry blossom parks and quiet seaside towns together.', tag: 'Goals', date: '2027', img: 'her/her-5.jpg' }
+    // --- 3. "For Mee" — 3D Glassy Quote / Verse Carousel (JSON) ---
+    const fallbackVerses = [
+      {
+        title: "December",
+        text: "ဒီနှစ်ဆောင်းက ပိုပြီးသဘာဝဆန်နေတယ်\nအရမ်းအေးပြီး အရမ်းလှနေတယ်\nအရမ်းဆွေးရတဲ့ရက်တွေလည်း ဖြစ်တာပေါ့"
+      },
+      {
+        title: "Snow Flower",
+        text: "ခု ဒီဇင်ဘာက ပန်းတွေအလှဆုံးပွင့်တဲ့လလို့ ကြားတယ်\nကိုကို ယှဉ်ချင်ပါတယ် အဲပန်းတွေနဲ့ ကိုကို့နှင်းပန်းလေးအလှ"
+      },
+      {
+        title: "My Everything",
+        text: "မျက်စိအောက်က အပျောက်မခံနိုင်လောက်အောင်လှ\nလက်တစ်ဆုတ်စာရှိ လက်ဝါးလေးကမဝ\nကျွန်တော့် သက်ထားလေးရဲ့ အလှ\nကိုယ့်အချစ်ကလေးရှိနေခြင်းက အရာအားလုံးပိုင်ထားခြင်းမျိုးလိုပဲ"
+      }
     ];
 
     let glassyItems = [];
-    let glassyIndex = 2;
+    let glassyIndex = 0;
     let glassyCards = [];
-    const grads = ['from-pink-500 to-rose-600', 'from-fuchsia-500 to-pink-600', 'from-rose-400 to-purple-600', 'from-pink-400 to-orange-400', 'from-purple-500 to-pink-500'];
+    const glows = [
+      'from-pink-500/25 via-rose-500/10 to-transparent',
+      'from-fuchsia-500/25 via-pink-500/10 to-transparent',
+      'from-rose-400/25 via-purple-500/10 to-transparent'
+    ];
+
+    // Supports both ["verse 1", "verse 2"] AND [{ title, text / note / quote }]
+    function normalizeJsonItem(raw, idx) {
+      if (typeof raw === 'string') {
+        return { title: `Note #${String(idx + 1).padStart(2, '0')}`, text: raw };
+      }
+      return {
+        title: raw.title || `Note #${String(idx + 1).padStart(2, '0')}`,
+        text: raw.text || raw.note || raw.quote || raw.message || ''
+      };
+    }
 
     function buildGlassyCarousel() {
       const stage = document.getElementById('glassy-stage');
       stage.innerHTML = '';
       glassyCards = glassyItems.map((item, idx) => {
         const card = document.createElement('div');
-        card.className = 'glassy-card';
-        const grad = grads[idx % grads.length];
+        card.className = 'glassy-card p-6 sm:p-7';
+        const glow = glows[idx % glows.length];
         card.innerHTML = `
-          <div class="relative h-[58%] w-full bg-gradient-to-br ${grad} overflow-hidden">
-            ${item.img ? `<img src="${item.img}" alt="${item.title}" onerror="this.style.display='none'" class="w-full h-full object-cover" />` : ''}
-            <div class="absolute inset-0 bg-gradient-to-t from-[#1a0917] via-transparent to-transparent"></div>
-            <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-[11px] font-bold text-pink-200">${item.tag || 'Note'}</span>
+          <div class="absolute inset-0 bg-gradient-to-br ${glow} pointer-events-none"></div>
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/30 text-[11px] font-bold text-pink-200">
+              ${item.title}
+            </span>
+            <span class="text-2xl font-serif text-pink-300/60 leading-none">“</span>
           </div>
-          <div class="p-5 flex flex-col justify-between h-[42%]">
-            <div>
-              <h4 class="text-lg font-extrabold text-white leading-snug line-clamp-1">${item.title}</h4>
-              <p class="text-xs text-pink-100/75 mt-1.5 leading-relaxed line-clamp-3">${item.note}</p>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-white/10 text-[11px] text-pink-300/80 font-medium">
-              <span>#${String(idx + 1).padStart(2, '0')}</span>
-              <span>${item.date || ''}</span>
-            </div>
+
+          <div class="relative z-10 my-auto py-4">
+            <p class="text-sm sm:text-[15px] text-pink-50/95 font-medium leading-[1.9] whitespace-pre-line text-center">
+              ${item.text}
+            </p>
+          </div>
+
+          <div class="relative z-10 flex items-center justify-between pt-3 border-t border-white/10 text-[11px] text-pink-300/80 font-medium">
+            <span>#${String(idx + 1).padStart(2, '0')}</span>
+            <span class="inline-flex items-center gap-1 text-pink-300">♥ For Her</span>
           </div>
         `;
         card.addEventListener('click', () => {
@@ -626,12 +611,12 @@
         if (abs > 3) {
           card.style.opacity = '0';
           card.style.pointerEvents = 'none';
-          card.style.transform = `translate(-50%, -50%) translateX(${offset * 140}px) scale(0.55)`;
+          card.style.transform = `translate(-50%, -50%) translateX(${offset * 150}px) scale(0.55)`;
           return;
         }
 
-        const xShift = offset * 175;
-        const zShift = -abs * 110;
+        const xShift = offset * 190;
+        const zShift = -abs * 115;
         const rotY = offset === 0 ? 0 : (offset > 0 ? -24 : 24);
         const scale = isActive ? 1 : Math.max(0.68, 1 - abs * 0.14);
 
@@ -644,7 +629,7 @@
 
       const activeItem = glassyItems[glassyIndex];
       document.getElementById('glassy-active-title').textContent = activeItem.title;
-      document.getElementById('glassy-active-meta').textContent = `${activeItem.tag || ''} • ${activeItem.date || ''}`;
+      document.getElementById('glassy-active-meta').textContent = `${glassyIndex + 1} / ${total}`;
 
       document.querySelectorAll('#glassy-dots button').forEach((dot, idx) => {
         const active = idx === glassyIndex;
@@ -667,7 +652,6 @@
       updateGlassyCarousel();
     });
 
-    // Touch swipe support for Glassy Carousel
     let touchStartX = 0;
     const stageEl = document.getElementById('glassy-stage');
     stageEl.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
@@ -682,12 +666,13 @@
     }, { passive: true });
 
     async function loadForMeeCarousel() {
-      glassyItems = fallbackJsonData;
+      let raw = fallbackVerses;
       try {
         const res = await fetch('for-mee.json');
-        if (res.ok) glassyItems = await res.json();
+        if (res.ok) raw = await res.json();
       } catch (_) {}
-      glassyIndex = Math.min(2, Math.floor(glassyItems.length / 2));
+      glassyItems = raw.map(normalizeJsonItem);
+      glassyIndex = Math.min(1, Math.floor(glassyItems.length / 2));
       buildGlassyCarousel();
     }
 
