@@ -1,0 +1,40 @@
+name: Send OneSignal Notification on JSON Update
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'for-mee.json'
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Send OneSignal Push
+        env:
+          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+        run: |
+          TITLE=$(jq -r '.[-1].title // "For Mee 💌"' for-mee.json)
+          BODY=$(jq -r '.[-1].text // "စာအသစ်လေး ရောက်နေပါတယ် 💖"' for-mee.json | tr '\n' ' ' | cut -c1-120)
+
+          jq -n \
+            --arg app_id "$ONESIGNAL_APP_ID" \
+            --arg heading "💌 $TITLE" \
+            --arg content "$BODY" \
+            '{
+              app_id: $app_id,
+              included_segments: ["Total Subscriptions"],
+              headings: { en: $heading },
+              contents: { en: $content },
+              url: "https://formee-five.vercel.app/#for-mee"
+            }' > payload.json
+
+          curl -s -X POST "https://api.onesignal.com/notifications" \
+            -H "Authorization: Key $ONESIGNAL_REST_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d @payload.json
