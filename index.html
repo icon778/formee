@@ -17,6 +17,18 @@
   <!-- OneSignal Web SDK v16 -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
+    // Remove old non-OneSignal service workers so OneSignalSDKWorker.js can handle background push
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((reg) => {
+          const url = (reg.active && reg.active.scriptURL) || '';
+          if (url && !url.includes('OneSignal')) {
+            reg.unregister();
+          }
+        });
+      });
+    }
+
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.init({
@@ -1258,16 +1270,7 @@
       if (!('Notification' in window)) {
         openMiniModal(`
           <div class="text-4xl mb-3">🔔</div>
-          <p class="font-myanmar text-sm text-pink-100">iPhone ဆိုရင် Safari ကနေ "Add to Home Screen" လုပ်ပြီး Home Screen ကနေ ဖွင့်မှ Push Noti ဖွင့်လို့ရပါမယ် 💖</p>
-        `);
-        return;
-      }
-
-      if (Notification.permission === 'granted') {
-        openMiniModal(`
-          <div class="text-4xl mb-3">🔔</div>
-          <h3 class="font-serif text-lg font-bold text-pink-100 mb-2">Push Notifications On</h3>
-          <p class="font-myanmar text-sm text-pink-200/90">စာအသစ်တင်တိုင်း ဖုန်းထဲကို Push Noti တန်းတက်ဖို့ ဖွင့်ထားပြီးသားပါ 💖</p>
+          <p class="font-myanmar text-sm text-pink-100">iPhone ဆိုရင် Safari ကနေ "Add to Home Screen" လုပ်ပြီး Home Screen App ကနေ ဖွင့်မှ Push Noti ဖွင့်လို့ရပါမယ် 💖</p>
         `);
         return;
       }
@@ -1283,14 +1286,20 @@
 
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       OneSignalDeferred.push(async function(OneSignal) {
-        await OneSignal.Notifications.requestPermission();
-        updateNotiDot();
-        if (Notification.permission === 'granted') {
-          openMiniModal(`
-            <div class="text-4xl mb-3">🔔✨</div>
-            <h3 class="font-serif text-lg font-bold text-pink-100 mb-2">Enabled!</h3>
-            <p class="font-myanmar text-sm text-pink-100">စာအသစ်တင်တိုင်း ဖုန်းထဲ Push Noti တက်ပါမယ် 💖</p>
-          `);
+        try {
+          await OneSignal.Notifications.requestPermission();
+          await OneSignal.User.PushSubscription.optIn();
+          updateNotiDot();
+
+          if (OneSignal.User.PushSubscription.optedIn || Notification.permission === 'granted') {
+            openMiniModal(`
+              <div class="text-4xl mb-3">🔔✨</div>
+              <h3 class="font-serif text-lg font-bold text-pink-100 mb-2">Push Ready!</h3>
+              <p class="font-myanmar text-sm text-pink-100">OneSignal Push Noti ချိတ်ဆက်ပြီးပါပြီ 💖</p>
+            `);
+          }
+        } catch (err) {
+          openMiniModal(`<p class="font-myanmar text-sm text-rose-200">Noti ချိတ်မရသေးပါ (${err.message || 'Check OneSignal Setup'})</p>`);
         }
       });
     });
