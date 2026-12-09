@@ -1,912 +1,1055 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="my" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Her' — Interactive Portfolio &amp; For Mee</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <title>Her' World — For Mee</title>
+
+  <!-- Fonts: Playfair Display, Plus Jakarta Sans & Noto Sans Myanmar / Padauk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Padauk:wght@400;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Myanmar"', '"Padauk"', 'sans-serif'],
+            serif: ['"Playfair Display"', '"Noto Sans Myanmar"', 'serif'],
+            myanmar: ['"Noto Sans Myanmar"', '"Padauk"', 'sans-serif'],
+          },
+          colors: {
+            plum: {
+              950: '#120810',
+              900: '#1d0d1a',
+              800: '#2b1224',
+            },
+            blush: {
+              300: '#ffb8d9',
+              400: '#ff85c0',
+              500: '#ff4fa3',
+            },
+            rosegold: {
+              200: '#ffe4ec',
+              300: '#ffc2d4',
+              400: '#f5a7b8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
-    :root { --bg-dark: #160b14; --bg-light: #fff5f8; --accent: #ec4899; }
-    * { box-sizing: border-box; }
+    :root {
+      --bg-current: #120810;
+      --accent-pink: #ff69b4;
+      --accent-rosegold: #f6b2c6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-dark);
-      color: #fdf2f8;
+      margin: 0;
+      background-color: #120810;
+      color: #fde8f2;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', 'Padauk', sans-serif;
       overflow-x: hidden;
-      transition: background-color 0.65s ease, color 0.65s ease;
-    }
-    body.light-theme { background-color: var(--bg-light); color: #3b0722; }
-
-    .topo-dark {
-      background-image: url("data:image/svg+xml,%3Csvg width='600' height='600' viewBox='0 0 600 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23f472b6' stroke-opacity='0.08' stroke-width='1.2'%3E%3Cpath d='M0 120 Q 150 60 300 130 T 600 110'/%3E%3Cpath d='M0 220 Q 180 150 340 230 T 600 200'/%3E%3Cpath d='M0 320 Q 120 270 280 340 T 600 310'/%3E%3Cpath d='M0 440 Q 200 380 380 450 T 600 420'/%3E%3Ccircle cx='470' cy='170' r='90'/%3E%3Ccircle cx='120' cy='430' r='80'/%3E%3C/g%3E%3C/svg%3E");
-    }
-    .topo-light {
-      background-image: url("data:image/svg+xml,%3Csvg width='600' height='600' viewBox='0 0 600 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23be185d' stroke-opacity='0.065' stroke-width='1.2'%3E%3Cpath d='M0 120 Q 150 60 300 130 T 600 110'/%3E%3Cpath d='M0 220 Q 180 150 340 230 T 600 200'/%3E%3Cpath d='M0 320 Q 120 270 280 340 T 600 310'/%3E%3Cpath d='M0 440 Q 200 380 380 450 T 600 420'/%3E%3Ccircle cx='470' cy='170' r='90'/%3E%3Ccircle cx='120' cy='430' r='80'/%3E%3C/g%3E%3C/svg%3E");
+      transition: background-color 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Floating Pill Navbar */
-    .floating-nav {
-      background: rgba(38, 16, 34, 0.78);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(244, 114, 182, 0.22);
-      box-shadow: 0 12px 32px rgba(20, 5, 16, 0.45);
-      transition: all 0.45s ease;
+    body.rose-velvet-mode {
+      background-color: #291122;
     }
-    body.light-theme .floating-nav {
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(236, 72, 153, 0.18);
-      box-shadow: 0 12px 32px rgba(236, 72, 153, 0.14);
-    }
-    .nav-link { color: rgba(253, 242, 248, 0.8); transition: color 0.3s ease; white-space: nowrap; }
-    body.light-theme .nav-link { color: #831843; }
-    .nav-link.active { color: #ffffff !important; }
-    #nav-indicator { transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.32s ease; }
 
-    @keyframes catBob {
-      0%, 100% { transform: translate(-50%, 0px) rotate(-2deg); }
-      50% { transform: translate(-50%, -3px) rotate(2deg); }
+    /* Subtle Topographic Rose-Gold Pattern */
+    .topo-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%23ff94c8' stroke-width='1'%3E%3Cpath d='M-40 120 C 120 40, 240 200, 420 110 S 580 60, 660 150'/%3E%3Cpath d='M-40 200 C 110 120, 260 280, 440 190 S 570 140, 660 230'/%3E%3Cpath d='M-40 280 C 140 200, 250 360, 430 270 S 590 220, 660 310'/%3E%3Cpath d='M-40 360 C 120 290, 270 440, 450 350 S 580 300, 660 390'/%3E%3Cpath d='M-40 440 C 130 370, 240 520, 420 430 S 570 380, 660 470'/%3E%3Cpath d='M-40 520 C 150 450, 280 590, 460 510 S 600 460, 660 550'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 600px 600px;
     }
-    .cat-bob { animation: catBob 2.2s ease-in-out infinite; }
 
-    /* Portrait Hover Reveal */
-    .portrait-wrap { position: relative; overflow: hidden; border-radius: 24px; }
-    .reveal-overlay {
-      position: absolute; inset: 0; pointer-events: none;
-      clip-path: circle(0% at 50% 34%);
-      transition: clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    /* Ambient Soft Glows */
+    .ambient-glow {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+    }
+
+    /* Floating Glass Pill Navbar */
+    .glass-nav {
+      background: rgba(31, 13, 27, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 166, 209, 0.25);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 105, 180, 0.14);
+    }
+
+    .nav-link {
+      white-space: nowrap;
+      transition: all 0.28s ease;
+    }
+
+    .nav-link.active {
+      background: linear-gradient(135deg, #ff69b4, #e84393);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(255, 105, 180, 0.42);
+    }
+
+    /* Cute Cat Mascot Bobbing */
+    @keyframes catFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-5px) rotate(2deg); }
+    }
+    .cat-mascot {
+      animation: catFloat 3.2s ease-in-out infinite;
+    }
+
+    /* Hero Icon Buttons */
+    .hero-icon-btn {
+      background: rgba(34, 14, 30, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 175, 215, 0.32);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .hero-icon-btn:hover {
+      transform: scale(1.08) translateY(-2px);
+      border-color: rgba(255, 120, 185, 0.75);
+      box-shadow: 0 10px 28px rgba(255, 105, 180, 0.35);
+    }
+    .hero-icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 3D Folder Cards */
+    .folder-card {
+      background: linear-gradient(155deg, rgba(64, 24, 52, 0.85), rgba(32, 12, 27, 0.92));
+      border: 1px solid rgba(255, 175, 215, 0.22);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .folder-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: rgba(255, 126, 182, 0.6);
+      box-shadow: 0 18px 36px rgba(255, 105, 180, 0.22);
+    }
+
+    /* Portrait Hover/Tap Sparkle Reveal */
+    .portrait-wrap .portrait-overlay {
       opacity: 0;
+      transition: opacity 0.4s ease;
     }
-    .portrait-wrap:hover .reveal-overlay,
-    .portrait-wrap.reveal-active .reveal-overlay {
-      clip-path: circle(85% at 50% 42%);
+    .portrait-wrap:hover .portrait-overlay,
+    .portrait-wrap.revealed .portrait-overlay {
       opacity: 1;
     }
 
-    /* 3D Interactive Folder Cards */
-    .folder-card { position: relative; height: 220px; cursor: pointer; perspective: 1000px; }
-    .folder-back {
-      position: absolute; inset: 22px 0 0 0; border-radius: 20px;
-      background: linear-gradient(145deg, #3b1734, #1e0b1a);
-      border: 1px solid rgba(244, 114, 182, 0.16);
+    /* Category Tabs */
+    .cat-tab {
+      border: 1px solid rgba(255, 175, 215, 0.24);
+      background: rgba(45, 18, 38, 0.55);
+      color: #f8cde2;
+      transition: all 0.28s ease;
     }
-    .folder-tab {
-      position: absolute; top: 6px; left: 0; width: 110px; height: 28px;
-      border-radius: 14px 14px 0 0; background: #3b1734;
-      border: 1px solid rgba(244, 114, 182, 0.16); border-bottom: none;
+    .cat-tab.active {
+      background: linear-gradient(135deg, #ff69b4, #d93888);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(255, 105, 180, 0.38);
     }
-    .folder-preview {
-      position: absolute; left: 16px; right: 16px; height: 120px; border-radius: 14px;
-      overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .folder-preview-1 { top: 28px; transform: rotate(-3deg) scale(0.92); z-index: 2; }
-    .folder-preview-2 { top: 24px; transform: rotate(2deg) scale(0.96); z-index: 3; }
-    .folder-card:hover .folder-preview-1 { transform: translateY(-48px) translateX(-14px) rotate(-8deg) scale(0.97); }
-    .folder-card:hover .folder-preview-2 { transform: translateY(-56px) translateX(12px) rotate(6deg) scale(1); }
-    .folder-front {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 148px; border-radius: 20px;
-      background: linear-gradient(160deg, rgba(64, 23, 55, 0.92), rgba(28, 10, 24, 0.97));
-      backdrop-filter: blur(14px); border: 1px solid rgba(244, 114, 182, 0.22);
-      z-index: 4; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      transition: transform 0.35s ease, border-color 0.35s ease;
-    }
-    .folder-card:hover .folder-front { transform: translateY(4px); border-color: rgba(236, 72, 153, 0.7); }
 
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* 3D Glassy Coverflow Carousel */
+    .coverflow-stage {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
 
-    /* Scroll-Driven Scattered Photo Collage */
-    .collage-stage {
-      position: sticky; top: 0; height: 100vh; width: 100%;
-      overflow: hidden; display: flex; align-items: center; justify-content: center;
-    }
-    .collage-card {
-      position: absolute; border-radius: 18px; overflow: hidden;
-      background: #ffffff; padding: 6px;
-      box-shadow: 0 22px 48px rgba(190, 24, 93, 0.16), 0 4px 12px rgba(190, 24, 93, 0.08);
-      will-change: transform, opacity;
-      transition: box-shadow 0.3s ease;
-      cursor: pointer;
-    }
-    .collage-card:hover { box-shadow: 0 28px 60px rgba(236, 72, 153, 0.35); z-index: 40 !important; }
-    .collage-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 13px; display: block; }
-
-    /* Glassy 3D Coverflow Quote Carousel */
-    .glassy-stage {
-      perspective: 1300px;
-      transform-style: preserve-3d;
-    }
     .glassy-card {
       position: absolute;
-      left: 50%;
-      top: 50%;
       width: min(86vw, 355px);
       height: 430px;
       border-radius: 28px;
-      overflow: hidden;
-      cursor: pointer;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      box-shadow: 0 24px 55px rgba(15, 23, 42, 0.18);
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, filter 0.55s ease, box-shadow 0.45s ease;
-      will-change: transform, opacity;
+      padding: 26px 24px 24px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.55s ease,
+                  filter 0.55s ease,
+                  box-shadow 0.55s ease;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
     }
-    .glassy-card.is-active {
-      box-shadow: 0 28px 65px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
-    }
-    .glassy-scroll::-webkit-scrollbar { width: 4px; }
-    .glassy-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
 
-    .glassy-pill {
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+    .glassy-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      padding: 1px;
+      background: linear-gradient(145deg, rgba(255, 210, 232, 0.48), rgba(255, 255, 255, 0.06));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .card-quote-body {
+      font-family: 'Noto Sans Myanmar', 'Padauk', sans-serif;
+      font-size: 0.96rem;
+      line-height: 1.95;
+      text-align: left;
+      display: -webkit-box;
+      -webkit-line-clamp: 9;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: pre-line;
+    }
+
+    /* Bottom Glassy Pill Controller */
+    .coverflow-pill {
+      background: rgba(29, 12, 25, 0.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 175, 215, 0.26);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Birthday Modal Animations */
+    @keyframes floatSparkle {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.85; }
+      50% { transform: translateY(-8px) scale(1.18); opacity: 1; }
+    }
+    .sparkle-float {
+      animation: floatSparkle 2.6s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Hide Scrollbar for Horizontal Gallery */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
   </style>
 </head>
-<body class="topo-dark antialiased selection:bg-pink-500 selection:text-white">
+<body class="antialiased selection:bg-pink-500/40 selection:text-white">
+
+  <!-- Topographic SVG & Soft Ambient Glows -->
+  <div class="topo-bg"></div>
+  <div class="ambient-glow w-80 h-80 bg-pink-500/30 top-[-60px] left-[-60px]"></div>
+  <div class="ambient-glow w-96 h-96 bg-fuchsia-600/20 bottom-[-80px] right-[-80px]"></div>
 
   <!-- Floating Pill Navbar with Cute Cat Mascot -->
-  <header class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-fit max-w-[95vw]">
-    <nav class="floating-nav relative flex items-center gap-1 p-1.5 rounded-full">
-      <div id="nav-indicator" class="absolute top-1.5 left-1.5 h-[36px] rounded-full bg-pink-500 shadow-lg shadow-pink-500/40 pointer-events-none">
-        <div class="cat-bob absolute -top-6 left-1/2 pointer-events-none">
-          <svg width="32" height="28" viewBox="0 0 36 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M7 14L6 4L14 10H7Z" fill="#FFFFFF" stroke="#FBCFE8" stroke-width="1.2" stroke-linejoin="round"/>
-            <path d="M29 14L30 4L22 10H29Z" fill="#FFFFFF" stroke="#FBCFE8" stroke-width="1.2" stroke-linejoin="round"/>
-            <path d="M8.5 11.5L8 6.5L12 10H8.5Z" fill="#F472B6"/>
-            <path d="M27.5 11.5L28 6.5L24 10H27.5Z" fill="#F472B6"/>
-            <rect x="5" y="9" width="26" height="20" rx="11" fill="#FFFFFF" stroke="#FBCFE8" stroke-width="1.2"/>
-            <circle cx="13" cy="18" r="2.1" fill="#3B0722"/>
-            <circle cx="23" cy="18" r="2.1" fill="#3B0722"/>
-            <circle cx="13.7" cy="17.3" r="0.7" fill="#FFFFFF"/>
-            <circle cx="23.7" cy="17.3" r="0.7" fill="#FFFFFF"/>
-            <ellipse cx="9.5" cy="21" rx="2.3" ry="1.3" fill="#F472B6" fill-opacity="0.7"/>
-            <ellipse cx="26.5" cy="21" rx="2.3" ry="1.3" fill="#F472B6" fill-opacity="0.7"/>
-            <path d="M17 19.8H19L18 21L17 19.8Z" fill="#EC4899"/>
-            <path d="M15.5 22C16.3 23 17.5 22.8 18 21.8C18.5 22.8 19.7 23 20.5 22" stroke="#3B0722" stroke-width="1.3" stroke-linecap="round"/>
-            <path d="M3 18.5H7.5M3 21.5H7.5M28.5 18.5H33M28.5 21.5H33" stroke="#F472B6" stroke-width="1.1" stroke-linecap="round"/>
-          </svg>
-        </div>
+  <header class="fixed top-4 left-0 right-0 z-50 flex justify-center px-3 pointer-events-none">
+    <nav class="glass-nav relative pointer-events-auto rounded-full px-2.5 py-1.5 flex items-center gap-1 sm:gap-2">
+      <!-- Animated Cute White Cat Mascot -->
+      <div class="cat-mascot absolute -top-6 right-5 pointer-events-none select-none" aria-hidden="true">
+        <svg width="36" height="32" viewBox="0 0 64 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 24 L10 6 L24 16 C28 14.5 36 14.5 40 16 L54 6 L52 24 C56 29 57 36 53 43 C49 50 40 53 32 53 C24 53 15 50 11 43 C7 36 8 29 12 24 Z" fill="#FFF7FB" stroke="#FF8AC2" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M15 20 L14 11 L21 17 Z" fill="#FFB3D6"/>
+          <path d="M49 20 L50 11 L43 17 Z" fill="#FFB3D6"/>
+          <circle cx="23" cy="31" r="2.8" fill="#2A1022"/>
+          <circle cx="41" cy="31" r="2.8" fill="#2A1022"/>
+          <circle cx="24" cy="30" r="0.9" fill="#FFFFFF"/>
+          <circle cx="42" cy="30" r="0.9" fill="#FFFFFF"/>
+          <ellipse cx="17" cy="36" rx="3.5" ry="2" fill="#FF9BC9" opacity="0.7"/>
+          <ellipse cx="47" cy="36" rx="3.5" ry="2" fill="#FF9BC9" opacity="0.7"/>
+          <path d="M29 35 Q32 38 35 35" stroke="#FF5E9F" stroke-width="2" stroke-linecap="round"/>
+        </svg>
       </div>
 
-      <a href="#home" data-section="home" class="nav-link active relative z-10 px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-semibold rounded-full">Home</a>
-      <a href="#about" data-section="about" class="nav-link relative z-10 px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-semibold rounded-full">About</a>
-      <a href="#her" data-section="her" class="nav-link relative z-10 px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-semibold rounded-full">Her'</a>
-      <a href="#for-mee" data-section="for-mee" class="nav-link relative z-10 px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-semibold rounded-full">For Mee</a>
+      <a href="#home" class="nav-link active px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-pink-100" data-nav="home">Home</a>
+      <a href="#about" class="nav-link px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-pink-100/80 hover:text-white" data-nav="about">About</a>
+      <a href="#her" class="nav-link px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-pink-100/80 hover:text-white" data-nav="her">Her'</a>
+      <a href="#for-mee" class="nav-link px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-pink-100/80 hover:text-white" data-nav="for-mee">For Mee</a>
     </nav>
   </header>
 
-  <!-- 1. HERO SECTION -->
-  <section id="home" class="relative h-[165vh]">
-    <div class="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center bg-gradient-to-b from-rose-950 via-[#2a0f22] to-[#160b14]">
-      <img src="her/hero.jpg" alt="Hero Background" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover scale-105" />
-      <div class="absolute inset-0 bg-gradient-to-b from-pink-950/35 via-rose-950/25 to-[#160b14]"></div>
+  <!-- Vertical Top-Right Hero Action Icons (Birthday Cake + Envelope) -->
+  <div class="fixed top-20 right-4 sm:right-6 z-40 flex flex-col items-center gap-3">
+    <!-- 1. Birthday Cake Button -->
+    <button id="cake-btn" type="button" title="အချစ်လေးမွေးနေ့" class="hero-icon-btn w-11 h-11 rounded-2xl flex items-center justify-center relative group">
+      <svg class="w-6 h-6 text-pink-300 group-hover:text-pink-200 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/>
+        <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/>
+        <path d="M2 21h20"/>
+        <path d="M7 8v3"/>
+        <path d="M12 8v3"/>
+        <path d="M17 8v3"/>
+        <path d="M7 4h.01"/>
+        <path d="M12 4h.01"/>
+        <path d="M17 4h.01"/>
+      </svg>
+      <span class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-pink-400 animate-ping opacity-75"></span>
+      <span class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-pink-400 border border-[#1a0a16]"></span>
+    </button>
 
-      <!-- Top-Right Cute Birthday Cake & Envelope Icons -->
-      <div class="absolute top-24 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-2.5">
-        <!-- Birthday Cake Button -->
-        <button id="cake-btn" aria-label="Birthday Countdown" class="w-11 h-11 rounded-2xl bg-white/15 hover:bg-pink-500/80 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg transition hover:scale-105 active:scale-95">
-          <i data-lucide="cake" class="w-5 h-5 text-pink-200"></i>
-        </button>
+    <!-- 2. Envelope Button + Badge -->
+    <button id="envelope-btn" type="button" title="ဒီနေ့အတွက် စာများ" class="hero-icon-btn w-11 h-11 rounded-2xl flex items-center justify-center relative group">
+      <svg class="w-5 h-5 text-rose-200 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="20" height="16" x="2" y="4" rx="2"/>
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+      </svg>
+      <span id="envelope-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow-md border border-[#1a0a16]">0</span>
+    </button>
+  </div>
 
-        <!-- Envelope Button with Unread Count Badge -->
-        <button id="envelope-btn" aria-label="Today's Letters" class="relative w-11 h-11 rounded-2xl bg-white/15 hover:bg-pink-500/80 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg transition hover:scale-105 active:scale-95">
-          <i data-lucide="mail" class="w-5 h-5 text-pink-200"></i>
-          <span id="envelope-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-pink-500 border-2 border-[#160b14] text-[10px] font-extrabold text-white flex items-center justify-center shadow">0</span>
-        </button>
+  <main class="relative z-10">
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden px-5 pt-24 pb-16">
+      <!-- Background Hero Image -->
+      <div class="absolute inset-0 z-0">
+        <img src="her/hero.jpg" alt="Her World" class="w-full h-full object-cover object-center opacity-45 scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-b from-[#120810]/70 via-[#1d0d1a]/55 to-[#120810]"></div>
       </div>
 
-      <div id="hero-title-wrap" class="relative z-10 text-center px-4 select-none pointer-events-none">
-        <h1 class="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight text-white drop-shadow-2xl leading-[0.95]">
-          WELCOME TO<br />HER' WORLD
+      <!-- Scroll-Zoom Hero Title -->
+      <div id="hero-title-wrap" class="relative z-10 text-center max-w-4xl mx-auto transition-transform duration-150 will-change-transform">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs tracking-[0.2em] uppercase font-semibold bg-pink-500/15 border border-pink-300/30 text-pink-200 mb-6">
+          ✨ Little Universe of Love
+        </span>
+        <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-100 via-rose-200 to-pink-300 drop-shadow-[0_6px_28px_rgba(255,105,180,0.35)] leading-tight">
+          WELCOME TO<br/>HER' WORLD
         </h1>
-      </div>
-      <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-pink-200/80 text-xs tracking-widest uppercase">
-        <span>Scroll Down</span>
-        <div class="w-5 h-8 rounded-full border-2 border-pink-300/45 flex justify-center p-1">
-          <div class="w-1 h-2 bg-pink-300 rounded-full animate-bounce"></div>
+        <p class="mt-5 text-sm sm:text-base text-pink-100/80 max-w-md mx-auto font-myanmar leading-relaxed">
+          အမှတ်တရလေးတွေ၊ အပြုံးလေးတွေနဲ့ ကိုယ့်နှလုံးသားထဲက စာသားလေးတွေ စုစည်းထားတဲ့ ကမ္ဘာငယ်လေး
+        </p>
+        <div class="mt-8 flex justify-center gap-3">
+          <a href="#her" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-semibold shadow-lg shadow-pink-500/30 hover:scale-105 transition-transform">
+            Explore Her'
+          </a>
+          <a href="#for-mee" class="px-6 py-2.5 rounded-full bg-pink-950/60 border border-pink-300/30 text-pink-100 text-sm font-semibold hover:bg-pink-900/60 transition-colors">
+            Read Letters 💌
+          </a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 2. ABOUT SECTION -->
-  <section id="about" class="relative py-24 sm:py-32 px-4 sm:px-8 max-w-6xl mx-auto">
-    <h2 class="text-center text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-14 sm:mb-20">About Her</h2>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-4 text-center lg:text-left space-y-5">
-        <div>
-          <p class="text-2xl sm:text-3xl font-bold text-pink-400">Meet</p>
-          <h3 class="text-3xl sm:text-5xl font-extrabold text-white leading-tight mt-1">Her<br />Story</h3>
+    <!-- ==================== ABOUT HER SECTION ==================== -->
+    <section id="about" class="py-20 sm:py-28 px-5 max-w-5xl mx-auto">
+      <div class="grid md:grid-cols-12 gap-10 items-center">
+        <!-- Portrait with Sparkle/Heart Reveal -->
+        <div class="md:col-span-5 flex justify-center">
+          <div id="portrait-card" class="portrait-wrap relative w-64 sm:w-72 aspect-[3/4] rounded-[28px] overflow-hidden border border-pink-300/30 shadow-2xl shadow-pink-950/60 cursor-pointer group">
+            <img src="her/her-1.jpg" alt="About Her" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <div class="portrait-overlay absolute inset-0 bg-gradient-to-t from-[#240b1d]/90 via-pink-500/20 to-transparent flex flex-col justify-end p-5">
+              <div class="flex items-center gap-2 text-pink-200 text-sm font-semibold">
+                <span>💖</span>
+                <span>Always Shining Bright</span>
+              </div>
+              <p class="text-xs text-pink-100/80 mt-1 font-myanmar">ကြည့်လိုက်တိုင်း ရင်ခုန်ရတဲ့ အပြုံးပိုင်ရှင်လေး</p>
+            </div>
+          </div>
         </div>
-        <div class="flex justify-center lg:justify-start gap-3">
-          <button id="toggle-reveal-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-sm font-semibold shadow-lg shadow-pink-500/30 transition">
-            <i data-lucide="sparkles" class="w-4 h-4"></i> Sparkle Mode
+
+        <!-- About Text + 3D Folders -->
+        <div class="md:col-span-7 space-y-6">
+          <div>
+            <p class="text-xs uppercase tracking-[0.25em] text-pink-300/80 font-semibold">About Her</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-pink-50 mt-2">
+              The Prettiest Chapter
+            </h2>
+            <p class="mt-4 text-pink-100/80 text-sm sm:text-base font-myanmar leading-[1.9]">
+              အသေးစိတ်လေးကအစ ချစ်ဖို့ကောင်းနေတတ်သူလေး။ သူမရဲ့ အပြုံးတစ်ပွင့်က ကိုယ့်ရဲ့ နေ့ရက်တိုင်းကို အလှဆုံးဖြစ်စေတဲ့ အကြောင်းပြချက်ပါပဲ။
+            </p>
+          </div>
+
+          <!-- 3 Interactive 3D Folders -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-2">
+            <button type="button" data-folder-tab="Portraits" class="folder-card rounded-2xl p-4 text-left">
+              <div class="text-2xl mb-2">🌸</div>
+              <div class="text-sm font-bold text-pink-100">Portraits</div>
+              <div class="text-[11px] text-pink-200/70 mt-0.5">Sweet smiles</div>
+            </button>
+            <button type="button" data-folder-tab="Aesthetics" class="folder-card rounded-2xl p-4 text-left">
+              <div class="text-2xl mb-2">✨</div>
+              <div class="text-sm font-bold text-pink-100">Aesthetics</div>
+              <div class="text-[11px] text-pink-200/70 mt-0.5">Soft moments</div>
+            </button>
+            <button type="button" data-folder-tab="Favorites" class="folder-card rounded-2xl p-4 text-left">
+              <div class="text-2xl mb-2">🌷</div>
+              <div class="text-sm font-bold text-pink-100">Favorites</div>
+              <div class="text-[11px] text-pink-200/70 mt-0.5">Precious picks</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HER' GALLERY SECTION (Dreamy Velvet Rose, No White) ==================== -->
+    <section id="her" class="py-20 sm:py-28 px-5 max-w-6xl mx-auto">
+      <div class="text-center mb-10">
+        <p class="text-xs uppercase tracking-[0.28em] text-pink-300/80 font-semibold">Gallery</p>
+        <h2 class="font-serif text-5xl sm:text-7xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-100 via-rose-300 to-pink-200 mt-1">
+          HER'
+        </h2>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="flex flex-wrap justify-center gap-2.5 mb-8">
+        <button type="button" class="cat-tab active px-5 py-2 rounded-full text-xs sm:text-sm font-semibold" data-category="Portraits">Portraits</button>
+        <button type="button" class="cat-tab px-5 py-2 rounded-full text-xs sm:text-sm font-semibold" data-category="Aesthetics">Aesthetics</button>
+        <button type="button" class="cat-tab px-5 py-2 rounded-full text-xs sm:text-sm font-semibold" data-category="Favorites">Favorites</button>
+      </div>
+
+      <!-- Horizontal Photo Carousel -->
+      <div id="gallery-carousel" class="flex gap-5 overflow-x-auto no-scrollbar pb-4 snap-x snap-mandatory justify-start sm:justify-center">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== SCROLL-DRIVEN COLLAGE ==================== -->
+    <section id="scroll-collage-section" class="py-20 sm:py-28 px-5 max-w-5xl mx-auto overflow-hidden">
+      <div class="text-center mb-12">
+        <span class="text-xs uppercase tracking-[0.25em] text-pink-300/80 font-semibold">Memories</span>
+        <h3 class="font-serif text-3xl sm:text-4xl font-bold text-pink-100 mt-2">Every Angle of Her</h3>
+      </div>
+
+      <div id="collage-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
+        <div class="collage-item rounded-2xl overflow-hidden border border-pink-300/25 shadow-xl aspect-[3/4] transition-transform duration-300">
+          <img src="her/her-1.jpg" alt="Her 1" class="w-full h-full object-cover" />
+        </div>
+        <div class="collage-item rounded-2xl overflow-hidden border border-pink-300/25 shadow-xl aspect-[3/4] transition-transform duration-300 sm:translate-y-4">
+          <img src="her/her-2.jpg" alt="Her 2" class="w-full h-full object-cover" />
+        </div>
+        <div class="collage-item rounded-2xl overflow-hidden border border-pink-300/25 shadow-xl aspect-[3/4] transition-transform duration-300">
+          <img src="her/her-3.jpg" alt="Her 3" class="w-full h-full object-cover" />
+        </div>
+        <div class="collage-item rounded-2xl overflow-hidden border border-pink-300/25 shadow-xl aspect-[3/4] transition-transform duration-300 sm:translate-y-4">
+          <img src="her/her-4.jpg" alt="Her 4" class="w-full h-full object-cover" />
+        </div>
+        <div class="collage-item rounded-2xl overflow-hidden border border-pink-300/25 shadow-xl aspect-[3/4] transition-transform duration-300">
+          <img src="her/her-5.jpg" alt="Her 5" class="w-full h-full object-cover" />
+        </div>
+        <div class="collage-item rounded-2xl overflow-hidden border border-pink-300/25 shadow-xl aspect-[3/4] transition-transform duration-300 sm:translate-y-4">
+          <img src="her/her-6.jpg" alt="Her 6" class="w-full h-full object-cover" />
+        </div>
+        <div class="collage-item rounded-2xl overflow-hidden border border-pink-300/25 shadow-xl aspect-[3/4] transition-transform duration-300">
+          <img src="her/her-7.jpg" alt="Her 7" class="w-full h-full object-cover" />
+        </div>
+        <div class="collage-item rounded-2xl overflow-hidden border border-pink-300/25 shadow-xl aspect-[3/4] transition-transform duration-300 sm:translate-y-4">
+          <img src="her/her-8.jpg" alt="Her 8" class="w-full h-full object-cover" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FOR MEE (3D GLASSY COVERFLOW CAROUSEL) ==================== -->
+    <section id="for-mee" class="py-20 sm:py-28 px-4 max-w-5xl mx-auto">
+      <div class="text-center mb-8">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-pink-500/15 border border-pink-300/25 text-pink-200 mb-3">
+          💌 From My Heart
+        </span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold text-pink-50">For Mee</h2>
+        <p class="mt-2 text-xs sm:text-sm text-pink-200/75 font-myanmar">
+          ဖတ်ချင်တဲ့ Card လေးကို နှိပ်ပြီး အပြည့်အစုံ ဖတ်ကြည့်လို့ရပါတယ်
+        </p>
+      </div>
+
+      <!-- 3D Coverflow Stage -->
+      <div id="coverflow-stage" class="coverflow-stage">
+        <div id="coverflow-empty" class="text-center text-pink-200/70 text-sm font-myanmar px-6">
+          for-mee.json မှ စာသားများ ဖတ်နေပါသည်...
+        </div>
+      </div>
+
+      <!-- Bottom Glassy Pill Controller -->
+      <div class="mt-4 flex justify-center">
+        <div class="coverflow-pill rounded-full px-3 py-2 flex items-center gap-3 sm:gap-4 max-w-full">
+          <button id="prev-card-btn" type="button" class="w-9 h-9 rounded-full bg-pink-500/20 hover:bg-pink-500/40 text-pink-100 flex items-center justify-center transition-colors" aria-label="Previous">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+
+          <div class="text-center min-w-[125px] max-w-[190px]">
+            <div id="active-card-title" class="text-xs sm:text-sm font-semibold text-pink-50 truncate">For Mee</div>
+            <div class="flex items-center justify-center gap-2 mt-1">
+              <span id="card-counter" class="text-[11px] text-pink-300/80 font-medium">0 / 0</span>
+              <div id="card-dots" class="flex items-center gap-1"></div>
+            </div>
+          </div>
+
+          <button id="next-card-btn" type="button" class="w-9 h-9 rounded-full bg-pink-500/20 hover:bg-pink-500/40 text-pink-100 flex items-center justify-center transition-colors" aria-label="Next">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
         </div>
       </div>
+    </section>
+  </main>
 
-      <!-- Center Portrait -->
-      <div class="lg:col-span-4 flex justify-center">
-        <div id="portrait-card" class="portrait-wrap w-64 sm:w-72 aspect-[3/4] shadow-2xl border border-pink-300/20 bg-gradient-to-b from-rose-900/50 to-[#160b14]">
-          <img src="her/her-1.jpg" alt="Her Portrait" onerror="this.style.display='none'" class="w-full h-full object-cover" />
-          <div class="reveal-overlay flex items-center justify-center bg-gradient-to-t from-pink-500/45 via-rose-500/20 to-fuchsia-500/30">
-            <i data-lucide="heart" class="w-20 h-20 text-white/95 fill-pink-400 drop-shadow-[0_0_24px_rgba(244,114,182,0.95)]"></i>
-          </div>
-        </div>
-      </div>
+  <footer class="relative z-10 py-10 text-center text-xs text-pink-200/50 border-t border-pink-300/10">
+    Made with 💖 for Mee
+  </footer>
 
-      <div class="lg:col-span-4 text-center lg:text-left space-y-5">
-        <p class="text-pink-100/80 text-sm sm:text-base leading-relaxed">
-          Every smile, every little moment, and every favorite memory captured in one place. Scroll down to explore her gallery.
-        </p>
-        <a href="#her" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-sm font-semibold shadow-lg shadow-pink-500/30 transition">
-          <i data-lucide="camera" class="w-4 h-4"></i> View Photos
-        </a>
-      </div>
-    </div>
-
-    <!-- 3. INTERACTIVE 3D FOLDERS -->
-    <div class="mt-24 grid grid-cols-1 md:grid-cols-3 gap-8">
-      <div class="folder-card" onclick="jumpToHer('portraits')">
-        <div class="folder-tab"></div><div class="folder-back"></div>
-        <div class="folder-preview folder-preview-1 bg-gradient-to-br from-pink-400 to-rose-600">
-          <img src="her/her-1.jpg" alt="Portrait 1" onerror="this.style.display='none'" class="w-full h-full object-cover" />
-        </div>
-        <div class="folder-preview folder-preview-2 bg-gradient-to-br from-fuchsia-400 to-pink-600">
-          <img src="her/her-2.jpg" alt="Portrait 2" onerror="this.style.display='none'" class="w-full h-full object-cover" />
-        </div>
-        <div class="folder-front p-6 flex items-end justify-between">
-          <div><p class="text-3xl font-extrabold text-white">6</p><p class="text-sm text-pink-200">Portraits</p></div>
-          <span class="px-2.5 py-1 rounded-full bg-pink-400/20 text-pink-200 text-xs">•••</span>
-        </div>
-      </div>
-
-      <div class="folder-card" onclick="jumpToHer('aesthetics')">
-        <div class="folder-tab"></div><div class="folder-back"></div>
-        <div class="folder-preview folder-preview-1 bg-gradient-to-br from-rose-400 to-pink-600">
-          <img src="her/her-3.jpg" alt="Aesthetic 1" onerror="this.style.display='none'" class="w-full h-full object-cover" />
-        </div>
-        <div class="folder-preview folder-preview-2 bg-gradient-to-br from-pink-300 to-rose-500">
-          <img src="her/her-4.jpg" alt="Aesthetic 2" onerror="this.style.display='none'" class="w-full h-full object-cover" />
-        </div>
-        <div class="folder-front p-6 flex items-end justify-between">
-          <div><p class="text-3xl font-extrabold text-white">6</p><p class="text-sm text-pink-200">Aesthetics</p></div>
-          <span class="px-2.5 py-1 rounded-full bg-pink-400/20 text-pink-200 text-xs">•••</span>
-        </div>
-      </div>
-
-      <div class="folder-card" onclick="jumpToHer('favorites')">
-        <div class="folder-tab"></div><div class="folder-back"></div>
-        <div class="folder-preview folder-preview-1 bg-gradient-to-br from-pink-500 to-purple-600">
-          <img src="her/her-5.jpg" alt="Favorite 1" onerror="this.style.display='none'" class="w-full h-full object-cover" />
-        </div>
-        <div class="folder-preview folder-preview-2 bg-gradient-to-br from-rose-400 to-fuchsia-600">
-          <img src="her/her-6.jpg" alt="Favorite 2" onerror="this.style.display='none'" class="w-full h-full object-cover" />
-        </div>
-        <div class="folder-front p-6 flex items-end justify-between">
-          <div><p class="text-3xl font-extrabold text-white">5</p><p class="text-sm text-pink-200">Favorites</p></div>
-          <span class="px-2.5 py-1 rounded-full bg-pink-400/20 text-pink-200 text-xs">•••</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. GIANT "HER'" TITLE + PHOTO CAROUSEL -->
-  <section id="her" class="pt-16 pb-20">
-    <div id="her-banner" class="py-16 sm:py-24 flex items-center justify-center overflow-hidden">
-      <h2 id="giant-her-text" class="text-6xl sm:text-8xl md:text-[10rem] font-black tracking-tighter uppercase select-none text-pink-950">HER'</h2>
-    </div>
-
-    <div class="max-w-6xl mx-auto px-4 sm:px-8">
-      <div class="flex justify-center mb-10">
-        <div class="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white shadow-md border border-pink-100">
-          <button data-tab="portraits" class="her-tab px-5 py-2.5 rounded-xl text-sm font-semibold bg-pink-500 text-white transition">Portraits</button>
-          <button data-tab="aesthetics" class="her-tab px-5 py-2.5 rounded-xl text-sm font-semibold text-pink-900/70 transition">Aesthetics</button>
-          <button data-tab="favorites" class="her-tab px-5 py-2.5 rounded-xl text-sm font-semibold text-pink-900/70 transition">Favorites</button>
-        </div>
-      </div>
-
-      <div class="relative">
-        <button id="carousel-prev" class="hidden sm:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-pink-500 hover:bg-pink-600 text-white items-center justify-center shadow-lg shadow-pink-500/30">
-          <i data-lucide="chevron-left" class="w-5 h-5"></i>
-        </button>
-        <div id="her-carousel" class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth py-3 px-1"></div>
-        <button id="carousel-next" class="hidden sm:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-pink-500 hover:bg-pink-600 text-white items-center justify-center shadow-lg shadow-pink-500/30">
-          <i data-lucide="chevron-right" class="w-5 h-5"></i>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. SCROLL-DRIVEN SCATTERED PHOTO COLLAGE -->
-  <section id="scroll-collage-section" class="relative h-[220vh]">
-    <div class="collage-stage">
-      <div class="text-center pointer-events-none z-0 px-4">
-        <p class="text-xs font-bold uppercase tracking-[0.25em] text-pink-500 mb-2">Captured Moments</p>
-        <h3 class="text-3xl sm:text-5xl font-black text-pink-900/15 select-none">HER' MOMENTS</h3>
-      </div>
-      <div id="collage-container" class="absolute inset-0 pointer-events-none"></div>
-    </div>
-  </section>
-
-  <!-- 6. "FOR MEE" — 3D GLASSY LETTER / QUOTE CAROUSEL -->
-  <section id="for-mee" class="py-24 sm:py-28 px-4 sm:px-8 max-w-6xl mx-auto overflow-hidden">
-    <div class="text-center mb-8">
-      <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-900/5 text-slate-700 text-xs font-bold mb-3">
-        <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Tap a card to read
-      </span>
-      <h3 class="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight">For Mee</h3>
-    </div>
-
-    <div id="glassy-stage" class="glassy-stage relative h-[460px] w-full select-none flex items-center justify-center"></div>
-
-    <div class="mt-4 flex justify-center relative z-40">
-      <div class="glassy-pill inline-flex items-center gap-4 px-3 py-2 rounded-full text-white">
-        <button id="glassy-prev" aria-label="Previous" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition">
-          <i data-lucide="chevron-left" class="w-4 h-4"></i>
-        </button>
-
-        <div class="text-center min-w-[160px] sm:min-w-[220px] px-2">
-          <p id="glassy-active-title" class="text-xs sm:text-sm font-bold text-white truncate">Loading...</p>
-          <div class="flex items-center justify-center gap-2 mt-1">
-            <span id="glassy-active-meta" class="text-[11px] text-slate-300 font-medium"></span>
-            <div id="glassy-dots" class="flex items-center gap-1"></div>
-          </div>
-        </div>
-
-        <button id="glassy-next" aria-label="Next" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition">
-          <i data-lucide="chevron-right" class="w-4 h-4"></i>
-        </button>
-      </div>
-    </div>
-
-    <footer class="mt-16 text-center text-xs text-slate-500">
-      &copy; 2026 Her' World. All Rights Reserved.
-    </footer>
-  </section>
-
-  <!-- Mini Popup Modal (Birthday Countdown & Envelope Today Status) -->
-  <div id="mini-modal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
-    <div class="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-pink-100 text-center relative">
-      <button id="close-mini-modal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-pink-50 hover:bg-pink-100 flex items-center justify-center text-pink-600">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-      <div id="mini-modal-icon" class="w-14 h-14 mx-auto rounded-2xl bg-pink-50 text-pink-500 flex items-center justify-center mb-4"></div>
-      <h4 id="mini-modal-title" class="text-xl font-extrabold text-slate-900"></h4>
-      <p id="mini-modal-body" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
-      <button id="mini-modal-action" class="hidden mt-5 w-full py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold transition"></button>
+  <!-- ==================== PHOTO LIGHTBOX MODAL ==================== -->
+  <div id="photo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="relative max-w-lg w-full rounded-3xl overflow-hidden border border-pink-300/30 bg-[#1e0c1a] shadow-2xl modal-pop">
+      <button id="close-photo-modal" type="button" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/50 text-pink-100 hover:bg-pink-500 transition-colors flex items-center justify-center">✕</button>
+      <img id="modal-photo-img" src="" alt="Preview" class="w-full max-h-[75vh] object-cover" />
+      <div id="modal-photo-caption" class="p-4 text-center text-sm text-pink-100 font-myanmar"></div>
     </div>
   </div>
 
-  <!-- Photo Lightbox Modal -->
-  <div id="photo-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-rose-950/75 backdrop-blur-sm p-4">
-    <div class="bg-white text-pink-950 rounded-3xl max-w-md w-full p-5 shadow-2xl border border-pink-100 relative">
-      <button id="close-modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-pink-50 hover:bg-pink-100 flex items-center justify-center text-pink-600">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-      <img id="modal-img" src="" alt="" class="w-full h-72 object-cover rounded-2xl mb-4" />
-      <h4 id="modal-title" class="text-xl font-extrabold text-pink-950"></h4>
-      <p id="modal-desc" class="text-sm text-pink-900/65 mt-1"></p>
+  <!-- ==================== FULL LETTER READER MODAL ==================== -->
+  <div id="letter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div id="letter-modal-box" class="relative max-w-lg w-full max-h-[85vh] rounded-[28px] border border-pink-300/35 bg-gradient-to-br from-[#2a1023] via-[#1d0b18] to-[#150812] shadow-2xl shadow-pink-500/20 flex flex-col overflow-hidden modal-pop">
+      <!-- Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-pink-300/15">
+        <div>
+          <h3 id="letter-modal-title" class="text-base sm:text-lg font-bold text-pink-100">For Mee</h3>
+          <p id="letter-modal-date" class="text-[11px] text-pink-300/75 mt-0.5"></p>
+        </div>
+        <button id="close-letter-modal" type="button" class="w-9 h-9 rounded-full bg-pink-500/20 hover:bg-pink-500/40 text-pink-100 flex items-center justify-center transition-colors">✕</button>
+      </div>
+      <!-- Scrollable Body -->
+      <div class="px-6 py-5 overflow-y-auto flex-1">
+        <p id="letter-modal-body" class="font-myanmar text-[15px] sm:text-base leading-[2.0] text-pink-50/95 whitespace-pre-line text-left"></p>
+      </div>
+      <!-- Footer Prev/Next -->
+      <div class="px-6 py-3.5 border-t border-pink-300/15 flex items-center justify-between bg-black/20">
+        <button id="letter-prev-btn" type="button" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-pink-500/20 hover:bg-pink-500/40 text-pink-100 transition-colors">← Prev</button>
+        <span id="letter-modal-index" class="text-xs text-pink-200/70 font-medium">1 / 1</span>
+        <button id="letter-next-btn" type="button" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-pink-500/20 hover:bg-pink-500/40 text-pink-100 transition-colors">Next →</button>
+      </div>
     </div>
   </div>
 
-  <!-- Full Letter Reader Modal -->
-  <div id="letter-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
-    <div id="letter-modal-box" class="w-full max-w-xl max-h-[85vh] rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col relative transition-all">
-      <div class="flex items-center justify-between pb-4 border-b" id="letter-modal-header">
-        <div class="flex items-center gap-2.5">
-          <span id="letter-modal-badge" class="px-3.5 py-1 rounded-full border text-xs font-bold"></span>
-          <span id="letter-modal-num" class="text-xs font-semibold"></span>
-        </div>
-        <button id="close-letter-modal" class="w-9 h-9 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
+  <!-- ==================== MINI MODAL (BIRTHDAY VIBE & ENVELOPE) — DARK ROSE-GOLD, NO WHITE ==================== -->
+  <div id="mini-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div id="mini-modal-card" class="relative max-w-sm w-full rounded-[30px] border border-pink-300/35 bg-gradient-to-br from-[#35132b] via-[#220b1b] to-[#160712] p-6 sm:p-7 text-center shadow-[0_20px_60px_rgba(255,105,180,0.3)] overflow-hidden modal-pop">
+      <!-- Decorative Birthday Glows -->
+      <div class="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-pink-500/25 blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-10 -right-10 w-32 h-32 rounded-full bg-amber-300/15 blur-2xl pointer-events-none"></div>
 
-      <div class="glassy-scroll flex-1 overflow-y-auto my-5 pr-2">
-        <p id="letter-modal-text" class="text-base sm:text-[17px] font-medium leading-[2.05] whitespace-pre-line text-left"></p>
-      </div>
+      <button id="close-mini-modal" type="button" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-pink-400/15 hover:bg-pink-400/30 text-pink-100 flex items-center justify-center text-sm transition-colors">✕</button>
 
-      <div class="flex items-center justify-between pt-4 border-t" id="letter-modal-footer">
-        <button id="letter-prev" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black/10 hover:bg-black/20 text-xs font-bold transition">
-          <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
-        </button>
-        <span id="letter-modal-count" class="text-xs font-semibold"></span>
-        <button id="letter-next" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black/10 hover:bg-black/20 text-xs font-bold transition">
-          Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
-        </button>
-      </div>
+      <div id="mini-modal-content" class="relative z-10"></div>
     </div>
   </div>
 
   <script>
-    lucide.createIcons();
+    // ==================== 1. SCROLL THEME (DARK PLUM -> DREAMY VELVET ROSE, NO WHITE) ====================
+    const heroTitleWrap = document.getElementById('hero-title-wrap');
+    const herSection = document.getElementById('her');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = ['home', 'about', 'her', 'for-mee'].map(id => document.getElementById(id));
 
-    // --- 0. Hero Birthday Cake (Nov 10) & Envelope (Today's JSON Updates) ---
-    const miniModal = document.getElementById('mini-modal');
-    const miniActionBtn = document.getElementById('mini-modal-action');
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY;
 
-    function openMiniModal(iconName, title, bodyHtml, actionLabel, actionCb) {
-      document.getElementById('mini-modal-icon').innerHTML = `<i data-lucide="${iconName}" class="w-7 h-7"></i>`;
-      document.getElementById('mini-modal-title').textContent = title;
-      document.getElementById('mini-modal-body').innerHTML = bodyHtml;
-      if (actionLabel && actionCb) {
-        miniActionBtn.textContent = actionLabel;
-        miniActionBtn.classList.remove('hidden');
-        miniActionBtn.onclick = () => { closeMiniModal(); actionCb(); };
-      } else {
-        miniActionBtn.classList.add('hidden');
+      // Hero gentle zoom on scroll
+      if (heroTitleWrap && scrollY < window.innerHeight) {
+        const scale = 1 + Math.min(scrollY / 1800, 0.2);
+        const opacity = Math.max(1 - scrollY / 650, 0);
+        heroTitleWrap.style.transform = `scale(${scale})`;
+        heroTitleWrap.style.opacity = opacity;
       }
-      miniModal.classList.remove('hidden');
-      miniModal.classList.add('flex');
-      lucide.createIcons();
-    }
 
-    function closeMiniModal() {
-      miniModal.classList.add('hidden');
-      miniModal.classList.remove('flex');
-    }
-    document.getElementById('close-mini-modal').addEventListener('click', closeMiniModal);
-    miniModal.addEventListener('click', (e) => { if (e.target === miniModal) closeMiniModal(); });
-
-    // Birthday Cake Click -> Countdown to November 10 (10/11)
-    document.getElementById('cake-btn').addEventListener('click', () => {
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      let target = new Date(now.getFullYear(), 10, 10); // Month 10 = November, Day 10
-      if (today > target) {
-        target = new Date(now.getFullYear() + 1, 10, 10);
+      // Transition to Romantic Velvet Rose (never white) when reaching Her'
+      if (herSection) {
+        const herTop = herSection.getBoundingClientRect().top;
+        if (herTop < window.innerHeight * 0.65) {
+          document.body.classList.add('rose-velvet-mode');
+        } else {
+          document.body.classList.remove('rose-velvet-mode');
+        }
       }
-      const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
 
-      if (diffDays === 0) {
-        openMiniModal('cake', 'Happy Birthday! 🎂', 'ဒီနေ့က နိုဝင်ဘာ ၁၀ ရက်နေ့ မွေးနေ့လေးပါ။ ပျော်ရွှင်စရာ မွေးနေ့ဖြစ်ပါစေ ♥');
-      } else {
-        openMiniModal(
-          'cake',
-          'Birthday Countdown 🎂',
-          `နိုဝင်ဘာ ၁၀ ရက်နေ့ (၁၀.၁၁) ရောက်ဖို့<br><span class="inline-block mt-2 text-3xl font-black text-pink-500">${diffDays}</span> <span class="font-bold text-pink-600">ရက်</span> လိုပါသေးတယ် ♥`
-        );
-      }
-    });
-
-    // Envelope Logic -> Checks items in for-mee.json with today's date (YYYY-MM-DD)
-    let todayNewIndices = [];
-    function getTodayISO() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    function updateEnvelopeBadge(rawItems) {
-      const todayStr = getTodayISO();
-      todayNewIndices = [];
-      rawItems.forEach((item, idx) => {
-        if (item && typeof item === 'object' && item.date === todayStr) {
-          todayNewIndices.push(idx);
+      // Active Nav Pill Highlight
+      let current = 'home';
+      sections.forEach(sec => {
+        if (sec) {
+          const top = sec.offsetTop - 180;
+          if (scrollY >= top) current = sec.id;
         }
       });
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.dataset.nav === current);
+      });
 
-      const badge = document.getElementById('envelope-badge');
-      if (todayNewIndices.length > 0) {
-        badge.textContent = String(todayNewIndices.length);
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
+      // Scroll Collage gentle parallax
+      document.querySelectorAll('.collage-item').forEach((item, idx) => {
+        const rect = item.getBoundingClientRect();
+        const offset = (window.innerHeight / 2 - rect.top) * 0.03 * (idx % 2 === 0 ? 1 : -1);
+        item.style.transform = `translateY(${offset.toFixed(1)}px)`;
+      });
+    }, { passive: true });
 
-    document.getElementById('envelope-btn').addEventListener('click', () => {
-      if (todayNewIndices.length > 0) {
-        openMiniModal(
-          'mail',
-          'New Letter Today 💌',
-          `ဒီနေ့အတွက် စာအသစ် <strong class="text-pink-600">${todayNewIndices.length}</strong> စောင် ရောက်နေပါတယ် ♥`,
-          'စာသွားဖတ်မယ်',
-          () => {
-            document.getElementById('for-mee').scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => openLetterReader(todayNewIndices[0]), 450);
-          }
-        );
-      } else {
-        openMiniModal('mail', 'For Mee ✉️', 'ဒီနေ့အတွက် မရှိပါ');
-      }
+    // Portrait Tap Reveal on Mobile
+    document.getElementById('portrait-card')?.addEventListener('click', function () {
+      this.classList.toggle('revealed');
     });
 
-    // --- 1. Her' Photo Collections ---
-    const herPhotosData = {
-      portraits: [
-        { title: 'Golden Hour Smile', desc: 'Warm afternoon light portrait.', img: 'her/her-1.jpg', grad: 'from-pink-400 to-rose-500' },
-        { title: 'Soft Candid', desc: 'Natural candid moment.', img: 'her/her-2.jpg', grad: 'from-fuchsia-400 to-pink-600' },
-        { title: 'Mirror Selfie', desc: 'Favorite mirror shot.', img: 'her/her-3.jpg', grad: 'from-rose-400 to-pink-500' },
-        { title: 'Cafe Mood', desc: 'Cozy weekend coffee.', img: 'her/her-4.jpg', grad: 'from-pink-300 to-rose-400' }
+    // ==================== 2. HER' GALLERY & PHOTO LIGHTBOX ====================
+    const galleryData = {
+      Portraits: [
+        { src: 'her/her-1.jpg', caption: 'Sweetest Smile 🌸' },
+        { src: 'her/her-2.jpg', caption: 'Soft Daylight ✨' },
+        { src: 'her/her-3.jpg', caption: 'Pure Elegance 💖' },
       ],
-      aesthetics: [
-        { title: 'Pastel Vibes', desc: 'Minimalist aesthetic frame.', img: 'her/her-5.jpg', grad: 'from-pink-400 to-fuchsia-500' },
-        { title: 'City Lights', desc: 'Evening walk aesthetic.', img: 'her/her-6.jpg', grad: 'from-rose-500 to-purple-600' },
-        { title: 'Sunset Glow', desc: 'Sky & silhouette.', img: 'her/her-7.jpg', grad: 'from-pink-400 to-orange-400' }
+      Aesthetics: [
+        { src: 'her/her-4.jpg', caption: 'Dreamy Vibe 🌷' },
+        { src: 'her/her-5.jpg', caption: 'Golden Hour 🌙' },
+        { src: 'her/her-6.jpg', caption: 'Warm Memories 🎀' },
       ],
-      favorites: [
-        { title: 'Best Memory', desc: 'Unforgettable day together.', img: 'her/her-8.jpg', grad: 'from-rose-400 to-pink-600' },
-        { title: 'Sweetest Laugh', desc: 'Pure happiness captured.', img: 'her/her-1.jpg', grad: 'from-pink-500 to-rose-500' },
-        { title: 'Special Day', desc: 'Celebration moment.', img: 'her/her-2.jpg', grad: 'from-fuchsia-500 to-pink-500' }
+      Favorites: [
+        { src: 'her/her-7.jpg', caption: 'My Favorite View 💫' },
+        { src: 'her/her-8.jpg', caption: 'Always Cherished 🌹' },
+        { src: 'her/her-1.jpg', caption: 'Forever Pretty 💕' },
       ]
     };
 
-    const carouselEl = document.getElementById('her-carousel');
-    function renderCarousel(tab) {
-      document.querySelectorAll('.her-tab').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('bg-pink-500', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('text-pink-900/70', !active);
-      });
-      carouselEl.innerHTML = herPhotosData[tab].map((item, idx) => `
-        <article class="min-w-[270px] max-w-[310px] bg-white rounded-3xl p-4 shadow-lg shadow-pink-100/70 border border-pink-100 shrink-0 hover:-translate-y-1 transition duration-300">
-          <div class="h-56 rounded-2xl bg-gradient-to-br ${item.grad} overflow-hidden mb-4">
-            <img src="${item.img}" alt="${item.title}" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+    const galleryCarousel = document.getElementById('gallery-carousel');
+    const catTabs = document.querySelectorAll('.cat-tab');
+    const photoModal = document.getElementById('photo-modal');
+    const modalPhotoImg = document.getElementById('modal-photo-img');
+    const modalPhotoCaption = document.getElementById('modal-photo-caption');
+
+    function renderGallery(category) {
+      const items = galleryData[category] || [];
+      galleryCarousel.innerHTML = items.map(item => `
+        <div class="snap-center shrink-0 w-64 sm:w-72 aspect-[3/4] rounded-[24px] overflow-hidden border border-pink-300/25 bg-plum-900/70 shadow-xl cursor-pointer group relative"
+             onclick="openPhotoModal('${item.src}', '${item.caption.replace(/'/g, "\\'")}')">
+          <img src="${item.src}" alt="${item.caption}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#190814]/90 via-[#190814]/40 to-transparent">
+            <p class="text-xs sm:text-sm font-medium text-pink-100">${item.caption}</p>
           </div>
-          <h4 class="text-base font-extrabold text-pink-950">${item.title}</h4>
-          <p class="text-xs text-pink-900/60 mt-1">${item.desc}</p>
-          <button onclick="openPhotoModal('${tab}', ${idx})" class="mt-3 px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-semibold transition">View Photo</button>
-        </article>
+        </div>
       `).join('');
     }
 
-    document.querySelectorAll('.her-tab').forEach(btn => btn.addEventListener('click', () => renderCarousel(btn.dataset.tab)));
-    document.getElementById('carousel-prev').addEventListener('click', () => carouselEl.scrollBy({ left: -330, behavior: 'smooth' }));
-    document.getElementById('carousel-next').addEventListener('click', () => carouselEl.scrollBy({ left: 330, behavior: 'smooth' }));
-    window.jumpToHer = (tab) => { renderCarousel(tab); document.getElementById('her').scrollIntoView({ behavior: 'smooth' }); };
-    renderCarousel('portraits');
-
-    const modal = document.getElementById('photo-modal');
-    window.openPhotoModal = (tab, idx) => {
-      const item = herPhotosData[tab][idx];
-      document.getElementById('modal-img').src = item.img;
-      document.getElementById('modal-title').textContent = item.title;
-      document.getElementById('modal-desc').textContent = item.desc;
-      modal.classList.remove('hidden'); modal.classList.add('flex');
+    window.openPhotoModal = function (src, caption) {
+      modalPhotoImg.src = src;
+      modalPhotoCaption.textContent = caption;
+      photoModal.classList.remove('hidden');
+      photoModal.classList.add('flex');
     };
-    document.getElementById('close-modal').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
 
-    // --- 2. Scroll-Driven Scattered Photo Collage ---
-    const collagePhotos = [
-      { img: 'her/her-1.jpg', grad: 'from-pink-400 to-rose-500', w: 220, h: 170, tx: -34, ty: -22, rot: -8, z: 12 },
-      { img: 'her/her-2.jpg', grad: 'from-fuchsia-400 to-pink-600', w: 195, h: 240, tx: 30, ty: -24, rot: 7, z: 14 },
-      { img: 'her/her-3.jpg', grad: 'from-rose-400 to-pink-500', w: 240, h: 180, tx: -28, ty: 24, rot: 5, z: 15 },
-      { img: 'her/her-4.jpg', grad: 'from-pink-300 to-rose-400', w: 210, h: 160, tx: 28, ty: 22, rot: -6, z: 13 },
-      { img: 'her/her-5.jpg', grad: 'from-pink-400 to-fuchsia-500', w: 175, h: 225, tx: -2, ty: -28, rot: -3, z: 11 },
-      { img: 'her/her-6.jpg', grad: 'from-rose-500 to-purple-600', w: 235, h: 155, tx: 4, ty: 28, rot: 4, z: 16 },
-      { img: 'her/her-7.jpg', grad: 'from-pink-400 to-orange-400', w: 190, h: 145, tx: -42, ty: 2, rot: -12, z: 10 },
-      { img: 'her/her-8.jpg', grad: 'from-rose-400 to-pink-600', w: 195, h: 150, tx: 41, ty: 0, rot: 10, z: 10 }
-    ];
-
-    const collageContainer = document.getElementById('collage-container');
-    const collageEls = collagePhotos.map((p, i) => {
-      const card = document.createElement('div');
-      card.className = 'collage-card pointer-events-auto';
-      card.style.cssText = `width:${p.w}px;height:${p.h}px;left:50%;top:50%;z-index:${p.z};`;
-      card.innerHTML = `<div class="w-full h-full rounded-[13px] bg-gradient-to-br ${p.grad} overflow-hidden"><img src="${p.img}" alt="Her Moment ${i + 1}" onerror="this.style.display='none'" /></div>`;
-      collageContainer.appendChild(card);
-      return { el: card, cfg: p, idx: i };
+    document.getElementById('close-photo-modal').addEventListener('click', () => {
+      photoModal.classList.add('hidden');
+      photoModal.classList.remove('flex');
     });
-
-    function updateScrollEffects() {
-      const scrollY = window.scrollY;
-      const vh = window.innerHeight;
-
-      const heroP = Math.min(1, Math.max(0, scrollY / (vh * 0.65)));
-      const heroTitle = document.getElementById('hero-title-wrap');
-      heroTitle.style.transform = `scale(${0.72 + heroP * 0.35})`;
-      heroTitle.style.opacity = Math.min(1, 0.25 + heroP * 1.15);
-
-      const isLight = document.getElementById('her').getBoundingClientRect().top < vh * 0.62;
-      document.body.classList.toggle('light-theme', isLight);
-      document.body.classList.toggle('topo-light', isLight);
-      document.body.classList.toggle('topo-dark', !isLight);
-
-      const cSection = document.getElementById('scroll-collage-section');
-      const total = cSection.offsetHeight - vh;
-      const p = Math.min(1, Math.max(0, total > 0 ? (-cSection.getBoundingClientRect().top / total) : 0));
-      const spread = Math.min(1, p / 0.68);
-      const ease = 1 - Math.pow(1 - spread, 3);
-      const drift = Math.max(0, (p - 0.68) / 0.32);
-
-      collageEls.forEach(({ el, cfg, idx }) => {
-        const xVw = cfg.tx * (ease + drift * 0.35);
-        const yVh = cfg.ty * (ease + drift * 0.25) - drift * (10 + idx * 2);
-        const scale = 0.35 + ease * 0.72 + drift * 0.12;
-        const rot = cfg.rot * ease;
-        const opacity = p < 0.03 ? p * 30 : (drift > 0.75 ? Math.max(0.15, 1 - (drift - 0.75) * 3) : 1);
-        el.style.opacity = Math.min(1, Math.max(0, opacity));
-        el.style.transform = `translate(calc(-50% + ${xVw}vw), calc(-50% + ${yVh}vh)) rotate(${rot}deg) scale(${scale})`;
-      });
-
-      let activeId = 'home';
-      ['home', 'about', 'her', 'for-mee'].forEach(id => {
-        if (document.getElementById(id).getBoundingClientRect().top <= vh * 0.45) activeId = id;
-      });
-      const activeLink = document.querySelector(`.nav-link[data-section="${activeId}"]`);
-      if (activeLink) {
-        document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l === activeLink));
-        const ind = document.getElementById('nav-indicator');
-        ind.style.width = `${activeLink.offsetWidth}px`;
-        ind.style.transform = `translateX(${activeLink.offsetLeft - 6}px)`;
+    photoModal.addEventListener('click', (e) => {
+      if (e.target === photoModal) {
+        photoModal.classList.add('hidden');
+        photoModal.classList.remove('flex');
       }
-    }
-
-    window.addEventListener('scroll', () => requestAnimationFrame(updateScrollEffects), { passive: true });
-    window.addEventListener('resize', updateScrollEffects);
-    window.addEventListener('load', updateScrollEffects);
-
-    document.getElementById('toggle-reveal-btn').addEventListener('click', () => {
-      document.getElementById('portrait-card').classList.toggle('reveal-active');
     });
 
-    // --- 3. "For Mee" — Mood-Matched Glassy Cards + Full Reader Modal ---
-    let glassyItems = [];
-    let glassyIndex = 0;
-    let glassyCards = [];
+    catTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        catTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        renderGallery(tab.dataset.category);
+      });
+    });
 
+    document.querySelectorAll('[data-folder-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.folderTab;
+        catTabs.forEach(t => t.classList.toggle('active', t.dataset.category === cat));
+        renderGallery(cat);
+        document.getElementById('her').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    renderGallery('Portraits');
+
+    // ==================== 3. FOR MEE (STRICTLY FROM for-mee.json) ====================
+    let lettersData = [];
+    let activeIdx = 0;
+
+    // Mood-matched dark/rich readable themes (no harsh white, no monotonous pink)
     const cardThemes = [
       {
-        bg: 'linear-gradient(155deg, rgba(240, 249, 255, 0.96), rgba(224, 242, 254, 0.95))',
-        border: 'rgba(125, 211, 252, 0.7)',
-        badgeBg: 'bg-sky-100 text-sky-700 border-sky-200',
-        text: 'text-slate-800',
-        muted: 'text-sky-700/80',
-        divider: 'border-sky-200/70'
+        bg: 'linear-gradient(145deg, rgba(22, 34, 62, 0.92), rgba(13, 20, 38, 0.96))',
+        badge: 'bg-sky-400/15 text-sky-200 border-sky-300/30',
+        text: 'text-sky-50',
+        tag: '❄️ Winter Sky'
       },
       {
-        bg: 'linear-gradient(155deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.97))',
-        border: 'rgba(148, 163, 184, 0.35)',
-        badgeBg: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/30',
-        text: 'text-slate-100',
-        muted: 'text-indigo-300/80',
-        divider: 'border-white/10'
+        bg: 'linear-gradient(145deg, rgba(46, 20, 48, 0.92), rgba(24, 10, 28, 0.96))',
+        badge: 'bg-pink-400/15 text-pink-200 border-pink-300/30',
+        text: 'text-pink-50',
+        tag: '🌸 Blossom'
       },
       {
-        bg: 'linear-gradient(155deg, rgba(255, 251, 235, 0.97), rgba(254, 243, 199, 0.95))',
-        border: 'rgba(252, 211, 77, 0.65)',
-        badgeBg: 'bg-amber-100 text-amber-800 border-amber-200',
-        text: 'text-stone-800',
-        muted: 'text-amber-800/80',
-        divider: 'border-amber-200/70'
+        bg: 'linear-gradient(145deg, rgba(48, 30, 22, 0.92), rgba(26, 15, 11, 0.96))',
+        badge: 'bg-amber-300/15 text-amber-200 border-amber-300/30',
+        text: 'text-amber-50',
+        tag: '🕯️ Warmth'
       },
       {
-        bg: 'linear-gradient(155deg, rgba(240, 253, 244, 0.96), rgba(220, 252, 231, 0.95))',
-        border: 'rgba(134, 239, 172, 0.65)',
-        badgeBg: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-        text: 'text-slate-800',
-        muted: 'text-emerald-700/80',
-        divider: 'border-emerald-200/70'
+        bg: 'linear-gradient(145deg, rgba(18, 44, 42, 0.92), rgba(10, 24, 24, 0.96))',
+        badge: 'bg-emerald-300/15 text-emerald-200 border-emerald-300/30',
+        text: 'text-emerald-50',
+        tag: '🌿 Serene'
       },
       {
-        bg: 'linear-gradient(155deg, rgba(250, 245, 255, 0.96), rgba(243, 232, 255, 0.95))',
-        border: 'rgba(216, 180, 254, 0.65)',
-        badgeBg: 'bg-purple-100 text-purple-700 border-purple-200',
-        text: 'text-slate-800',
-        muted: 'text-purple-700/80',
-        divider: 'border-purple-200/70'
+        bg: 'linear-gradient(145deg, rgba(32, 22, 58, 0.92), rgba(18, 12, 36, 0.96))',
+        badge: 'bg-violet-300/15 text-violet-200 border-violet-300/30',
+        text: 'text-violet-50',
+        tag: '🌙 Starlight'
       }
     ];
 
-    function normalizeJsonItem(raw, idx) {
-      if (typeof raw === 'string') {
-        return { title: `Note #${String(idx + 1).padStart(2, '0')}`, text: raw };
-      }
-      return {
-        title: raw.title || `Note #${String(idx + 1).padStart(2, '0')}`,
-        text: raw.text || raw.note || raw.quote || raw.message || ''
-      };
-    }
-
-    function pickTheme(item, idx) {
-      const t = (item.title + ' ' + item.text).toLowerCase();
-      if (t.includes('dream') || t.includes('night') || t.includes('အိပ်မက်')) return cardThemes[1];
-      if (t.includes('snow') || t.includes('december') || t.includes('နှင်း') || t.includes('ဆောင်း')) return cardThemes[0];
-      if (t.includes('old') || t.includes('sun') || t.includes('နေရောင်') || t.includes('မနက်')) return cardThemes[2];
-      if (t.includes('flower') || t.includes('ပန်း') || t.includes('သဘာဝ')) return cardThemes[3];
+    function pickTheme(text, idx) {
+      if (/ဆောင်း|နှင်း|အေး|မိုး|ကောင်းကင်/.test(text)) return cardThemes[0];
+      if (/ပန်း|အပြုံး|ချစ်|နှလုံးသား|သက်ထား/.test(text)) return cardThemes[1];
+      if (/နေရောင်|နွေး|မနက်|အိမ်မက်/.test(text)) return cardThemes[2];
+      if (/သဘာဝ|လေပြေ|တိတ်ဆိတ်/.test(text)) return cardThemes[3];
       return cardThemes[idx % cardThemes.length];
     }
 
-    const letterModal = document.getElementById('letter-modal');
-    function openLetterReader(idx) {
-      glassyIndex = idx;
-      updateGlassyCarousel();
-      const item = glassyItems[idx];
-      const theme = pickTheme(item, idx);
-      const box = document.getElementById('letter-modal-box');
-
-      box.style.background = theme.bg;
-      box.style.border = `1px solid ${theme.border}`;
-      box.className = `w-full max-w-xl max-h-[85vh] rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col relative ${theme.text}`;
-
-      document.getElementById('letter-modal-header').className = `flex items-center justify-between pb-4 border-b ${theme.divider}`;
-      document.getElementById('letter-modal-footer').className = `flex items-center justify-between pt-4 border-t ${theme.divider}`;
-
-      const badge = document.getElementById('letter-modal-badge');
-      badge.className = `px-3.5 py-1 rounded-full border text-xs font-bold ${theme.badgeBg}`;
-      badge.textContent = item.title;
-
-      document.getElementById('letter-modal-num').className = `text-xs font-semibold ${theme.muted}`;
-      document.getElementById('letter-modal-num').textContent = `#${String(idx + 1).padStart(2, '0')}`;
-      document.getElementById('letter-modal-text').textContent = item.text;
-      document.getElementById('letter-modal-count').textContent = `${idx + 1} / ${glassyItems.length}`;
-
-      letterModal.classList.remove('hidden');
-      letterModal.classList.add('flex');
-      document.body.style.overflow = 'hidden';
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
-    function closeLetterReader() {
-      letterModal.classList.add('hidden');
-      letterModal.classList.remove('flex');
-      document.body.style.overflow = '';
+    function normalizeLetters(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.map((item, i) => {
+        if (typeof item === 'string') {
+          return { title: `Letter #${i + 1}`, text: item.trim(), date: '' };
+        }
+        return {
+          title: item.title || `Letter #${i + 1}`,
+          text: (item.text || '').trim(),
+          date: item.date || ''
+        };
+      }).filter(item => item.text.length > 0);
     }
 
-    document.getElementById('close-letter-modal').addEventListener('click', closeLetterReader);
-    letterModal.addEventListener('click', (e) => { if (e.target === letterModal) closeLetterReader(); });
-    document.getElementById('letter-prev').addEventListener('click', () => {
-      openLetterReader((glassyIndex - 1 + glassyItems.length) % glassyItems.length);
-    });
-    document.getElementById('letter-next').addEventListener('click', () => {
-      openLetterReader((glassyIndex + 1) % glassyItems.length);
-    });
+    const coverflowStage = document.getElementById('coverflow-stage');
+    const activeCardTitle = document.getElementById('active-card-title');
+    const cardCounter = document.getElementById('card-counter');
+    const cardDots = document.getElementById('card-dots');
 
-    function buildGlassyCarousel() {
-      const stage = document.getElementById('glassy-stage');
-      stage.innerHTML = '';
-      glassyCards = glassyItems.map((item, idx) => {
-        const theme = pickTheme(item, idx);
+    function renderCoverflow() {
+      if (!lettersData.length) {
+        coverflowStage.innerHTML = `<div class="text-center text-pink-200/75 text-sm font-myanmar px-6">for-mee.json ထဲတွင် စာသားများ မရှိသေးပါ</div>`;
+        activeCardTitle.textContent = 'For Mee';
+        cardCounter.textContent = '0 / 0';
+        cardDots.innerHTML = '';
+        return;
+      }
+
+      coverflowStage.innerHTML = '';
+      lettersData.forEach((item, i) => {
+        const theme = pickTheme(item.text, i);
         const card = document.createElement('div');
-        card.className = 'glassy-card p-5 sm:p-6';
+        card.className = 'glassy-card';
         card.style.background = theme.bg;
-        card.style.border = `1px solid ${theme.border}`;
-        card.innerHTML = `
-          <div class="flex items-center justify-between pb-3 border-b ${theme.divider} shrink-0">
-            <span class="px-3 py-1 rounded-full border text-[11px] font-bold ${theme.badgeBg}">
-              ${item.title}
-            </span>
-            <span class="text-xs font-semibold ${theme.muted}">#${String(idx + 1).padStart(2, '0')}</span>
-          </div>
 
-          <div class="glassy-scroll flex-1 overflow-hidden my-3 pr-1">
-            <p class="text-[13.5px] sm:text-[14.5px] ${theme.text} font-medium leading-[1.95] whitespace-pre-line text-left line-clamp-[9]">
-              ${item.text}
-            </p>
-          </div>
+        const offset = i - activeIdx;
+        const absOffset = Math.abs(offset);
 
-          <div class="flex items-center justify-between pt-2.5 border-t ${theme.divider} text-[11px] ${theme.muted} font-semibold shrink-0">
-            <span>Tap to read full</span>
-            <span class="inline-flex items-center gap-1">Read <i data-lucide="maximize-2" class="w-3 h-3"></i></span>
-          </div>
-        `;
-        card.addEventListener('click', () => {
-          if (idx === glassyIndex) {
-            openLetterReader(idx);
-          } else {
-            glassyIndex = idx;
-            updateGlassyCarousel();
-          }
-        });
-        stage.appendChild(card);
-        return card;
-      });
-      lucide.createIcons();
-
-      const dotsEl = document.getElementById('glassy-dots');
-      dotsEl.innerHTML = glassyItems.map((_, idx) => `
-        <button data-dot="${idx}" class="w-1.5 h-1.5 rounded-full bg-white/30 transition-all"></button>
-      `).join('');
-      dotsEl.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          glassyIndex = Number(btn.dataset.dot);
-          updateGlassyCarousel();
-        });
-      });
-
-      updateGlassyCarousel();
-    }
-
-    function updateGlassyCarousel() {
-      const total = glassyCards.length;
-      if (!total) return;
-
-      glassyCards.forEach((card, idx) => {
-        const offset = idx - glassyIndex;
-        const abs = Math.abs(offset);
-        const isActive = offset === 0;
-
-        card.classList.toggle('is-active', isActive);
-
-        if (abs > 3) {
+        if (absOffset > 2) {
           card.style.opacity = '0';
           card.style.pointerEvents = 'none';
-          card.style.transform = `translate(-50%, -50%) translateX(${offset * 150}px) scale(0.55)`;
-          return;
+          card.style.transform = `translateX(${offset * 160}px) scale(0.7)`;
+        } else {
+          const translateX = offset * 215;
+          const scale = offset === 0 ? 1 : Math.max(0.82, 1 - absOffset * 0.14);
+          const rotateY = offset * -24;
+          const zIndex = 20 - absOffset;
+          const opacity = offset === 0 ? 1 : Math.max(0.45, 1 - absOffset * 0.35);
+          const blur = offset === 0 ? 0 : absOffset * 1.2;
+
+          card.style.transform = `translateX(${translateX}px) scale(${scale}) rotateY(${rotateY}deg)`;
+          card.style.zIndex = zIndex;
+          card.style.opacity = opacity;
+          card.style.filter = `blur(${blur}px)`;
+          card.style.boxShadow = offset === 0
+            ? '0 24px 50px rgba(0, 0, 0, 0.55), 0 0 32px rgba(255, 105, 180, 0.18)'
+            : '0 14px 30px rgba(0, 0, 0, 0.4)';
         }
 
-        const xShift = offset * 195;
-        const zShift = -abs * 115;
-        const rotY = offset === 0 ? 0 : (offset > 0 ? -22 : 22);
-        const scale = isActive ? 1 : Math.max(0.68, 1 - abs * 0.14);
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-[11px] font-semibold border ${theme.badge}">${item.title}</span>
+              <span class="text-[11px] opacity-70 text-pink-200">${item.date || theme.tag}</span>
+            </div>
+            <p class="card-quote-body ${theme.text}">${item.text}</p>
+          </div>
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-pink-200/80">
+            <span>Tap to read full</span>
+            <span>💌</span>
+          </div>
+        `;
 
-        card.style.zIndex = String(30 - abs);
-        card.style.opacity = isActive ? '1' : String(Math.max(0.35, 0.85 - abs * 0.22));
-        card.style.filter = isActive ? 'brightness(1)' : `brightness(${Math.max(0.65, 0.9 - abs * 0.12)})`;
-        card.style.pointerEvents = 'auto';
-        card.style.transform = `translate(-50%, -50%) translate3d(${xShift}px, 0px, ${zShift}px) rotateY(${rotY}deg) scale(${scale})`;
+        card.addEventListener('click', () => {
+          if (i === activeIdx) {
+            openLetterModal(i);
+          } else {
+            activeIdx = i;
+            renderCoverflow();
+          }
+        });
+
+        coverflowStage.appendChild(card);
       });
 
-      const activeItem = glassyItems[glassyIndex];
-      document.getElementById('glassy-active-title').textContent = activeItem.title;
-      document.getElementById('glassy-active-meta').textContent = `${glassyIndex + 1} / ${total}`;
+      const current = lettersData[activeIdx];
+      activeCardTitle.textContent = current.title;
+      cardCounter.textContent = `${activeIdx + 1} / ${lettersData.length}`;
 
-      document.querySelectorAll('#glassy-dots button').forEach((dot, idx) => {
-        const active = idx === glassyIndex;
-        dot.classList.toggle('bg-white', active);
-        dot.classList.toggle('w-4', active);
-        dot.classList.toggle('bg-white/30', !active);
-        dot.classList.toggle('w-1.5', !active);
-      });
+      // Render up to 7 dots cleanly
+      const maxDots = Math.min(lettersData.length, 7);
+      cardDots.innerHTML = Array.from({ length: maxDots }, (_, idx) => {
+        const isDotActive = idx === (activeIdx % maxDots);
+        return `<span class="h-1.5 rounded-full transition-all ${isDotActive ? 'w-4 bg-pink-400' : 'w-1.5 bg-pink-200/30'}"></span>`;
+      }).join('');
     }
 
-    document.getElementById('glassy-prev').addEventListener('click', () => {
-      if (!glassyItems.length) return;
-      glassyIndex = (glassyIndex - 1 + glassyItems.length) % glassyItems.length;
-      updateGlassyCarousel();
+    document.getElementById('prev-card-btn').addEventListener('click', () => {
+      if (!lettersData.length) return;
+      activeIdx = (activeIdx - 1 + lettersData.length) % lettersData.length;
+      renderCoverflow();
     });
 
-    document.getElementById('glassy-next').addEventListener('click', () => {
-      if (!glassyItems.length) return;
-      glassyIndex = (glassyIndex + 1) % glassyItems.length;
-      updateGlassyCarousel();
+    document.getElementById('next-card-btn').addEventListener('click', () => {
+      if (!lettersData.length) return;
+      activeIdx = (activeIdx + 1) % lettersData.length;
+      renderCoverflow();
     });
 
+    // Swipe support on Coverflow
     let touchStartX = 0;
-    const stageEl = document.getElementById('glassy-stage');
-    stageEl.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-    stageEl.addEventListener('touchend', (e) => {
+    coverflowStage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    coverflowStage.addEventListener('touchend', (e) => {
       const diff = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(diff) > 40) {
-        glassyIndex = diff < 0
-          ? (glassyIndex + 1) % glassyItems.length
-          : (glassyIndex - 1 + glassyItems.length) % glassyItems.length;
-        updateGlassyCarousel();
+      if (Math.abs(diff) > 45 && lettersData.length) {
+        if (diff < 0) activeIdx = (activeIdx + 1) % lettersData.length;
+        else activeIdx = (activeIdx - 1 + lettersData.length) % lettersData.length;
+        renderCoverflow();
       }
     }, { passive: true });
 
-    async function loadForMeeCarousel() {
+    // ==================== 4. FULL LETTER READER MODAL ====================
+    const letterModal = document.getElementById('letter-modal');
+    const letterModalTitle = document.getElementById('letter-modal-title');
+    const letterModalDate = document.getElementById('letter-modal-date');
+    const letterModalBody = document.getElementById('letter-modal-body');
+    const letterModalIndex = document.getElementById('letter-modal-index');
+    let modalLetterIdx = 0;
+
+    function openLetterModal(idx) {
+      if (!lettersData.length) return;
+      modalLetterIdx = idx;
+      const item = lettersData[idx];
+      letterModalTitle.textContent = item.title;
+      letterModalDate.textContent = item.date || 'For Mee 💌';
+      letterModalBody.textContent = item.text;
+      letterModalIndex.textContent = `${idx + 1} / ${lettersData.length}`;
+      letterModal.classList.remove('hidden');
+      letterModal.classList.add('flex');
+    }
+
+    document.getElementById('close-letter-modal').addEventListener('click', () => {
+      letterModal.classList.add('hidden');
+      letterModal.classList.remove('flex');
+    });
+    letterModal.addEventListener('click', (e) => {
+      if (e.target === letterModal) {
+        letterModal.classList.add('hidden');
+        letterModal.classList.remove('flex');
+      }
+    });
+    document.getElementById('letter-prev-btn').addEventListener('click', () => {
+      modalLetterIdx = (modalLetterIdx - 1 + lettersData.length) % lettersData.length;
+      openLetterModal(modalLetterIdx);
+    });
+    document.getElementById('letter-next-btn').addEventListener('click', () => {
+      modalLetterIdx = (modalLetterIdx + 1) % lettersData.length;
+      openLetterModal(modalLetterIdx);
+    });
+
+    // ==================== 5. BIRTHDAY CAKE & ENVELOPE POPUPS ====================
+    const miniModal = document.getElementById('mini-modal');
+    const miniModalContent = document.getElementById('mini-modal-content');
+    const envelopeBadge = document.getElementById('envelope-badge');
+    let todaysLetters = [];
+
+    function openMiniModal(html) {
+      miniModalContent.innerHTML = html;
+      miniModal.classList.remove('hidden');
+      miniModal.classList.add('flex');
+    }
+
+    document.getElementById('close-mini-modal').addEventListener('click', () => {
+      miniModal.classList.add('hidden');
+      miniModal.classList.remove('flex');
+    });
+    miniModal.addEventListener('click', (e) => {
+      if (e.target === miniModal) {
+        miniModal.classList.add('hidden');
+        miniModal.classList.remove('flex');
+      }
+    });
+
+    // Birthday Calculation (November 10 = 10/11)
+    function getDaysUntilBirthday() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let bday = new Date(now.getFullYear(), 10, 10); // Month 10 = November
+      if (today > bday) {
+        bday = new Date(now.getFullYear() + 1, 10, 10);
+      }
+      const diffMs = bday - today;
+      return Math.round(diffMs / (1000 * 60 * 60 * 24));
+    }
+
+    document.getElementById('cake-btn').addEventListener('click', () => {
+      const days = getDaysUntilBirthday();
+      if (days === 0) {
+        openMiniModal(`
+          <div class="sparkle-float text-5xl mb-3">🎂</div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-300/35 text-[11px] font-semibold text-pink-200 mb-3">
+            ✨ 10 . 11 . Special Day ✨
+          </div>
+          <h3 class="font-serif text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-amber-200 to-pink-300">
+            Happy Birthday!
+          </h3>
+          <p class="mt-3 font-myanmar text-sm sm:text-base text-pink-100 leading-relaxed">
+            ဒီနေ့ဟာ အချစ်လေးရဲ့ မွေးနေ့လေးပါ 💖🎉<br/>အမြဲတမ်း ပျော်ရွှင်ကျန်းမာပါစေ
+          </p>
+        `);
+      } else {
+        openMiniModal(`
+          <div class="flex justify-center gap-3 text-xl mb-1 opacity-90">
+            <span class="sparkle-float">✨</span>
+            <span class="text-4xl">🎂</span>
+            <span class="sparkle-float" style="animation-delay:0.6s">🎈</span>
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-300/30 text-[11px] font-semibold text-pink-200 mt-2 mb-4">
+            🕯️ 10 November
+          </div>
+          <p class="font-myanmar text-base sm:text-lg font-medium text-pink-100 leading-relaxed">
+            အချစ်လေးမွေးနေ့ ရောက်ရန်
+          </p>
+          <div class="my-3 py-3 px-5 rounded-2xl bg-gradient-to-r from-pink-500/20 via-rose-400/20 to-amber-300/15 border border-pink-300/30 inline-block shadow-inner">
+            <span class="font-serif text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-rose-200 to-amber-200">${days}</span>
+            <span class="font-myanmar text-base font-semibold text-pink-100 ml-1.5">ရက် လိုတယ်</span>
+          </div>
+          <p class="mt-2 text-xs text-pink-200/75 font-myanmar">
+            အထူးနေ့လေးကို ရင်ခုန်စွာ စောင့်မျှော်နေမယ်နော် 💖
+          </p>
+        `);
+      }
+    });
+
+    // Envelope Click
+    document.getElementById('envelope-btn').addEventListener('click', () => {
+      if (todaysLetters.length === 0) {
+        openMiniModal(`
+          <div class="text-4xl mb-3">💌</div>
+          <h3 class="font-serif text-lg font-bold text-pink-100 mb-2">Today's Letters</h3>
+          <p class="font-myanmar text-sm sm:text-base text-pink-200/90 py-3 px-4 rounded-2xl bg-pink-500/10 border border-pink-300/20">
+            ဒီနေ့အတွက် မရှိပါ
+          </p>
+        `);
+      } else {
+        const listHtml = todaysLetters.map((item) => {
+          const globalIdx = lettersData.indexOf(item);
+          return `
+            <button type="button" onclick="jumpToTodayLetter(${globalIdx})" class="w-full text-left p-3.5 rounded-2xl bg-pink-500/15 hover:bg-pink-500/25 border border-pink-300/25 transition-colors mb-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-pink-100">${item.title}</span>
+                <span class="text-xs text-pink-300">Read →</span>
+              </div>
+              <p class="text-xs text-pink-200/80 font-myanmar mt-1 line-clamp-2">${item.text}</p>
+            </button>
+          `;
+        }).join('');
+
+        openMiniModal(`
+          <div class="text-4xl mb-2">💌</div>
+          <h3 class="font-serif text-lg font-bold text-pink-100 mb-1">Today's New Letters (${todaysLetters.length})</h3>
+          <p class="text-xs text-pink-200/75 font-myanmar mb-4">ဒီနေ့အတွက် စာအသစ်လေးတွေ ရောက်နေပါတယ်</p>
+          <div class="max-h-60 overflow-y-auto text-left">${listHtml}</div>
+        `);
+      }
+    });
+
+    window.jumpToTodayLetter = function (idx) {
+      miniModal.classList.add('hidden');
+      miniModal.classList.remove('flex');
+      if (idx >= 0) {
+        activeIdx = idx;
+        renderCoverflow();
+        openLetterModal(idx);
+      }
+    };
+
+    // ==================== 6. FETCH for-mee.json ====================
+    async function loadForMeeJson() {
       try {
-        const res = await fetch('for-mee.json');
+        const res = await fetch(`for-mee.json?t=${Date.now()}`);
         if (!res.ok) throw new Error('JSON not found');
-        const raw = await res.json();
-        updateEnvelopeBadge(raw);
-        glassyItems = raw.map(normalizeJsonItem);
-        if (!glassyItems.length) throw new Error('Empty JSON');
-        glassyIndex = 0;
-        buildGlassyCarousel();
+        const json = await res.json();
+        lettersData = normalizeLetters(json);
+
+        const todayISO = getTodayISO();
+        todaysLetters = lettersData.filter(item => item.date === todayISO);
+
+        if (todaysLetters.length > 0) {
+          envelopeBadge.textContent = todaysLetters.length;
+          envelopeBadge.classList.remove('hidden');
+        } else {
+          envelopeBadge.classList.add('hidden');
+        }
+
+        renderCoverflow();
       } catch (err) {
-        document.getElementById('glassy-stage').innerHTML =
-          '<p class="text-sm text-slate-700 bg-white/90 px-5 py-3 rounded-2xl border border-slate-200">for-mee.json ဖိုင်ကို Live Server သို့မဟုတ် GitHub/Vercel မှတစ်ဆင့် ဖွင့်ကြည့်ပါ။</p>';
-        document.getElementById('glassy-active-title').textContent = 'for-mee.json';
+        coverflowStage.innerHTML = `
+          <div class="text-center text-pink-200/80 text-sm font-myanmar px-6">
+            for-mee.json ဖိုင်ကို ဖတ်မရသေးပါ (Server / Vercel ပေါ်တွင် တင်ပြီး စစ်ဆေးပါ)
+          </div>
+        `;
       }
     }
 
-    loadForMeeCarousel();
+    loadForMeeJson();
   </script>
 </body>
 </html>
