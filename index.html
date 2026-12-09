@@ -158,18 +158,27 @@
       opacity: 1;
     }
 
-    /* Heart-Shaped Photo Collage */
-    .heart-glow-wrap {
-      filter: drop-shadow(0 10px 22px rgba(255, 105, 180, 0.32));
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    /* Heart Mosaic Tile */
+    .mosaic-tile {
+      position: absolute;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 160, 208, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(255, 105, 180, 0.18);
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, z-index 0s;
+      background: rgba(65, 24, 52, 0.7);
     }
-    .heart-glow-wrap:hover {
-      transform: scale(1.04);
-      filter: drop-shadow(0 14px 28px rgba(255, 125, 195, 0.55));
+    .mosaic-tile:hover {
+      transform: scale(1.08);
+      border-color: rgba(255, 120, 185, 0.9);
+      z-index: 25;
     }
-    .heart-photo-clip {
-      clip-path: url(#heart-clip);
-      -webkit-clip-path: url(#heart-clip);
+    .mosaic-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     /* Category Tabs */
@@ -252,7 +261,7 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
-    /* Birthday Modal Animations */
+    /* Animations */
     @keyframes floatSparkle {
       0%, 100% { transform: translateY(0) scale(1); opacity: 0.85; }
       50% { transform: translateY(-8px) scale(1.18); opacity: 1; }
@@ -269,7 +278,14 @@
       animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Hide Scrollbar for Horizontal Gallery */
+    @keyframes toastSlideDown {
+      0% { opacity: 0; transform: translateY(-24px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastSlideDown 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -281,20 +297,26 @@
 </head>
 <body class="antialiased selection:bg-pink-500/40 selection:text-white">
 
-  <!-- Hidden SVG Heart ClipPath Definition -->
-  <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
-    <defs>
-      <clipPath id="heart-clip" clipPathUnits="objectBoundingBox">
-        <path d="M0.5,0.92 C0.47,0.90,0.04,0.62,0.04,0.31 C0.04,0.14,0.18,0.04,0.32,0.04 C0.41,0.04,0.47,0.09,0.5,0.16 C0.53,0.09,0.59,0.04,0.68,0.04 C0.82,0.04,0.96,0.14,0.96,0.31 C0.96,0.62,0.53,0.90,0.5,0.92 Z" />
-      </clipPath>
-    </defs>
-  </svg>
-
   <!-- Topographic SVG, Soft Ambient Glows & Galaxy Starlight Canvas -->
   <div class="topo-bg"></div>
   <canvas id="galaxy-canvas"></canvas>
   <div class="ambient-glow w-80 h-80 bg-pink-500/30 top-[-60px] left-[-60px]"></div>
   <div class="ambient-glow w-96 h-96 bg-fuchsia-600/20 bottom-[-80px] right-[-80px]"></div>
+
+  <!-- In-App New Letter Toast Notification -->
+  <div id="noti-toast-wrap" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[92vw] max-w-sm hidden">
+    <div class="toast-enter rounded-2xl border border-pink-300/40 bg-gradient-to-r from-[#38132d]/95 via-[#280d20]/95 to-[#1f0a19]/95 backdrop-blur-xl p-3.5 shadow-[0_14px_40px_rgba(255,105,180,0.38)] flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-pink-500/25 border border-pink-300/30 flex items-center justify-center text-xl shrink-0">💌</div>
+      <div class="flex-1 min-w-0">
+        <div id="noti-toast-title" class="text-xs font-bold text-pink-100 truncate">စာအသစ် ရောက်နေပါတယ်</div>
+        <div id="noti-toast-body" class="text-[11px] text-pink-200/80 font-myanmar truncate mt-0.5"></div>
+      </div>
+      <button id="noti-toast-read" type="button" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[11px] font-semibold shrink-0 hover:scale-105 transition-transform">
+        ဖတ်မယ်
+      </button>
+      <button id="noti-toast-close" type="button" class="text-pink-200/60 hover:text-white text-xs px-1">✕</button>
+    </div>
+  </div>
 
   <!-- Floating Pill Navbar with Cute Cat Mascot -->
   <header class="fixed top-4 left-0 right-0 z-50 flex justify-center px-3 pointer-events-none">
@@ -322,7 +344,7 @@
     </nav>
   </header>
 
-  <!-- Vertical Top-Right Hero Action Icons (Birthday Cake + Envelope) -->
+  <!-- Vertical Top-Right Hero Action Icons (Birthday Cake + Envelope + Notification Bell) -->
   <div class="fixed top-20 right-4 sm:right-6 z-40 flex flex-col items-center gap-3">
     <!-- 1. Birthday Cake Button -->
     <button id="cake-btn" type="button" title="အချစ်လေးမွေးနေ့" class="hero-icon-btn w-11 h-11 rounded-2xl flex items-center justify-center relative group">
@@ -349,19 +371,26 @@
       </svg>
       <span id="envelope-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow-md border border-[#1a0a16]">0</span>
     </button>
+
+    <!-- 3. Notification Bell Button -->
+    <button id="noti-bell-btn" type="button" title="Noti ဖွင့်မယ်" class="hero-icon-btn w-11 h-11 rounded-2xl flex items-center justify-center relative group">
+      <svg class="w-5 h-5 text-pink-200 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+      </svg>
+      <span id="noti-status-dot" class="absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-300 border border-[#1a0a16]"></span>
+    </button>
   </div>
 
   <main class="relative z-10">
 
     <!-- ==================== HERO SECTION ==================== -->
     <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden px-5 pt-24 pb-16">
-      <!-- Background Hero Image -->
       <div class="absolute inset-0 z-0">
         <img src="her/hero.jpg" alt="Her World" class="w-full h-full object-cover object-center opacity-45 scale-105" />
         <div class="absolute inset-0 bg-gradient-to-b from-[#120810]/70 via-[#1d0d1a]/55 to-[#120810]"></div>
       </div>
 
-      <!-- Scroll-Zoom Hero Title -->
       <div id="hero-title-wrap" class="relative z-10 text-center max-w-4xl mx-auto transition-transform duration-150 will-change-transform">
         <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs tracking-[0.2em] uppercase font-semibold bg-pink-500/15 border border-pink-300/30 text-pink-200 mb-6">
           ✨ Little Universe of Love
@@ -386,7 +415,6 @@
     <!-- ==================== ABOUT HER SECTION ==================== -->
     <section id="about" class="py-20 sm:py-28 px-5 max-w-5xl mx-auto">
       <div class="grid md:grid-cols-12 gap-10 items-center">
-        <!-- Portrait with Sparkle/Heart Reveal -->
         <div class="md:col-span-5 flex justify-center">
           <div id="portrait-card" class="portrait-wrap relative w-64 sm:w-72 aspect-[3/4] rounded-[28px] overflow-hidden border border-pink-300/30 shadow-2xl shadow-pink-950/60 cursor-pointer group">
             <img src="her/her-1.jpg" alt="About Her" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -400,7 +428,6 @@
           </div>
         </div>
 
-        <!-- About Text + 3D Folders -->
         <div class="md:col-span-7 space-y-6">
           <div>
             <p class="text-xs uppercase tracking-[0.25em] text-pink-300/80 font-semibold">About Her</p>
@@ -412,7 +439,6 @@
             </p>
           </div>
 
-          <!-- 3 Interactive 3D Folders -->
           <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-2">
             <button type="button" data-folder-tab="Portraits" class="folder-card rounded-2xl p-4 text-left">
               <div class="text-2xl mb-2">🌸</div>
@@ -443,67 +469,34 @@
         </h2>
       </div>
 
-      <!-- Category Tabs -->
       <div class="flex flex-wrap justify-center gap-2.5 mb-8">
         <button type="button" class="cat-tab active px-5 py-2 rounded-full text-xs sm:text-sm font-semibold" data-category="Portraits">Portraits</button>
         <button type="button" class="cat-tab px-5 py-2 rounded-full text-xs sm:text-sm font-semibold" data-category="Aesthetics">Aesthetics</button>
         <button type="button" class="cat-tab px-5 py-2 rounded-full text-xs sm:text-sm font-semibold" data-category="Favorites">Favorites</button>
       </div>
 
-      <!-- Horizontal Photo Carousel -->
       <div id="gallery-carousel" class="flex gap-5 overflow-x-auto no-scrollbar pb-4 snap-x snap-mandatory justify-start sm:justify-center">
-        <!-- Populated dynamically by JS -->
       </div>
     </section>
 
-    <!-- ==================== HEART-SHAPED SCROLL COLLAGE ==================== -->
-    <section id="scroll-collage-section" class="py-20 sm:py-28 px-5 max-w-5xl mx-auto overflow-hidden">
-      <div class="text-center mb-12">
+    <!-- ==================== HEART PHOTO MOSAIC COLLAGE (CAPCUT TEMPLATE STYLE) ==================== -->
+    <section id="scroll-collage-section" class="py-20 sm:py-28 px-4 max-w-5xl mx-auto overflow-hidden">
+      <div class="text-center mb-10">
         <span class="text-xs uppercase tracking-[0.25em] text-pink-300/80 font-semibold">Memories</span>
         <h3 class="font-serif text-3xl sm:text-4xl font-bold text-pink-100 mt-2">Every Angle of Her 💖</h3>
       </div>
 
-      <div id="collage-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-5 sm:gap-7">
-        <div class="collage-item heart-glow-wrap cursor-pointer" onclick="openPhotoModal('her/her-1.jpg', 'Her 💖')">
-          <div class="heart-photo-clip aspect-square bg-gradient-to-br from-pink-400/40 to-rose-500/40 p-[2px]">
-            <img src="her/her-1.jpg" alt="Her 1" class="heart-photo-clip w-full h-full object-cover" />
-          </div>
-        </div>
-        <div class="collage-item heart-glow-wrap cursor-pointer sm:translate-y-4" onclick="openPhotoModal('her/her-2.jpg', 'Her 💕')">
-          <div class="heart-photo-clip aspect-square bg-gradient-to-br from-pink-400/40 to-rose-500/40 p-[2px]">
-            <img src="her/her-2.jpg" alt="Her 2" class="heart-photo-clip w-full h-full object-cover" />
-          </div>
-        </div>
-        <div class="collage-item heart-glow-wrap cursor-pointer" onclick="openPhotoModal('her/her-3.jpg', 'Her 🌸')">
-          <div class="heart-photo-clip aspect-square bg-gradient-to-br from-pink-400/40 to-rose-500/40 p-[2px]">
-            <img src="her/her-3.jpg" alt="Her 3" class="heart-photo-clip w-full h-full object-cover" />
-          </div>
-        </div>
-        <div class="collage-item heart-glow-wrap cursor-pointer sm:translate-y-4" onclick="openPhotoModal('her/her-4.jpg', 'Her ✨')">
-          <div class="heart-photo-clip aspect-square bg-gradient-to-br from-pink-400/40 to-rose-500/40 p-[2px]">
-            <img src="her/her-4.jpg" alt="Her 4" class="heart-photo-clip w-full h-full object-cover" />
-          </div>
-        </div>
-        <div class="collage-item heart-glow-wrap cursor-pointer" onclick="openPhotoModal('her/her-5.jpg', 'Her 🌷')">
-          <div class="heart-photo-clip aspect-square bg-gradient-to-br from-pink-400/40 to-rose-500/40 p-[2px]">
-            <img src="her/her-5.jpg" alt="Her 5" class="heart-photo-clip w-full h-full object-cover" />
-          </div>
-        </div>
-        <div class="collage-item heart-glow-wrap cursor-pointer sm:translate-y-4" onclick="openPhotoModal('her/her-6.jpg', 'Her 🎀')">
-          <div class="heart-photo-clip aspect-square bg-gradient-to-br from-pink-400/40 to-rose-500/40 p-[2px]">
-            <img src="her/her-6.jpg" alt="Her 6" class="heart-photo-clip w-full h-full object-cover" />
-          </div>
-        </div>
-        <div class="collage-item heart-glow-wrap cursor-pointer" onclick="openPhotoModal('her/her-7.jpg', 'Her 💫')">
-          <div class="heart-photo-clip aspect-square bg-gradient-to-br from-pink-400/40 to-rose-500/40 p-[2px]">
-            <img src="her/her-7.jpg" alt="Her 7" class="heart-photo-clip w-full h-full object-cover" />
-          </div>
-        </div>
-        <div class="collage-item heart-glow-wrap cursor-pointer sm:translate-y-4" onclick="openPhotoModal('her/her-8.jpg', 'Her 🌹')">
-          <div class="heart-photo-clip aspect-square bg-gradient-to-br from-pink-400/40 to-rose-500/40 p-[2px]">
-            <img src="her/her-8.jpg" alt="Her 8" class="heart-photo-clip w-full h-full object-cover" />
-          </div>
-        </div>
+      <div id="heart-mosaic-stage" class="relative w-full max-w-[390px] sm:max-w-[540px] mx-auto aspect-[1/0.95] select-none">
+        <!-- Decorative Tulips around the Heart -->
+        <div class="sparkle-float absolute top-[2%] left-[8%] text-2xl sm:text-4xl pointer-events-none z-20">🌷</div>
+        <div class="sparkle-float absolute top-[2%] right-[8%] text-2xl sm:text-4xl pointer-events-none z-20" style="animation-delay:0.5s">🌷</div>
+        <div class="sparkle-float absolute bottom-[4%] left-[8%] text-2xl sm:text-4xl pointer-events-none z-20" style="animation-delay:0.9s">🌷</div>
+        <div class="sparkle-float absolute bottom-[4%] right-[8%] text-2xl sm:text-4xl pointer-events-none z-20" style="animation-delay:1.3s">🌷</div>
+
+        <!-- Center Cute Ribbon Bow -->
+        <div class="absolute left-1/2 top-[47.5%] -translate-x-1/2 -translate-y-1/2 text-3xl sm:text-5xl z-30 pointer-events-none drop-shadow-[0_4px_12px_rgba(255,60,120,0.6)]">🎀</div>
+
+        <!-- Populated dynamically into exact Heart Mosaic tiles -->
       </div>
     </section>
 
@@ -519,14 +512,12 @@
         </p>
       </div>
 
-      <!-- 3D Coverflow Stage -->
       <div id="coverflow-stage" class="coverflow-stage">
         <div id="coverflow-empty" class="text-center text-pink-200/70 text-sm font-myanmar px-6">
           for-mee.json မှ စာသားများ ဖတ်နေပါသည်...
         </div>
       </div>
 
-      <!-- Bottom Glassy Pill Controller -->
       <div class="mt-4 flex justify-center">
         <div class="coverflow-pill rounded-full px-3 py-2 flex items-center gap-3 sm:gap-4 max-w-full">
           <button id="prev-card-btn" type="button" class="w-9 h-9 rounded-full bg-pink-500/20 hover:bg-pink-500/40 text-pink-100 flex items-center justify-center transition-colors" aria-label="Previous">
@@ -562,13 +553,13 @@
     </div>
   </div>
 
-  <!-- ==================== FULL LETTER READER MODAL ==================== -->
+  <!-- ==================== FULL LETTER READER MODAL (NO DATE SHOWN) ==================== -->
   <div id="letter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
     <div id="letter-modal-box" class="relative max-w-lg w-full max-h-[85vh] rounded-[28px] border border-pink-300/35 bg-gradient-to-br from-[#2a1023] via-[#1d0b18] to-[#150812] shadow-2xl shadow-pink-500/20 flex flex-col overflow-hidden modal-pop">
       <div class="flex items-center justify-between px-6 py-4 border-b border-pink-300/15">
         <div>
           <h3 id="letter-modal-title" class="text-base sm:text-lg font-bold text-pink-100">For Mee</h3>
-          <p id="letter-modal-date" class="text-[11px] text-pink-300/75 mt-0.5"></p>
+          <p id="letter-modal-sub" class="text-[11px] text-pink-300/75 mt-0.5">For Mee 💌</p>
         </div>
         <button id="close-letter-modal" type="button" class="w-9 h-9 rounded-full bg-pink-500/20 hover:bg-pink-500/40 text-pink-100 flex items-center justify-center transition-colors">✕</button>
       </div>
@@ -583,7 +574,7 @@
     </div>
   </div>
 
-  <!-- ==================== MINI MODAL (BIRTHDAY VIBE & ENVELOPE) ==================== -->
+  <!-- ==================== MINI MODAL (BIRTHDAY VIBE, ENVELOPE & NOTI) ==================== -->
   <div id="mini-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
     <div id="mini-modal-card" class="relative max-w-sm w-full rounded-[30px] border border-pink-300/35 bg-gradient-to-br from-[#35132b] via-[#220b1b] to-[#160712] p-6 sm:p-7 text-center shadow-[0_20px_60px_rgba(255,105,180,0.3)] overflow-hidden modal-pop">
       <div class="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-pink-500/25 blur-2xl pointer-events-none"></div>
@@ -610,7 +601,6 @@
       resize();
       window.addEventListener('resize', resize);
 
-      // Twinkling white galaxy stars
       const starCount = Math.min(95, Math.floor((window.innerWidth * window.innerHeight) / 11000) + 45);
       const stars = Array.from({ length: starCount }, () => ({
         x: Math.random() * w,
@@ -622,7 +612,6 @@
         driftY: Math.random() * 0.12 + 0.03
       }));
 
-      // Falling white light beams / shooting stars
       const streaks = [];
       function spawnStreak() {
         streaks.push({
@@ -630,7 +619,7 @@
           y: -40 - Math.random() * 120,
           len: Math.random() * 75 + 45,
           speed: Math.random() * 3.2 + 2.2,
-          angle: Math.PI / 2 + (Math.random() * 0.35 - 0.175), // gentle downward fall
+          angle: Math.PI / 2 + (Math.random() * 0.35 - 0.175),
           alpha: Math.random() * 0.45 + 0.35,
           width: Math.random() * 1.4 + 0.8
         });
@@ -645,7 +634,6 @@
         ctx.clearRect(0, 0, w, h);
         frame++;
 
-        // Draw twinkling stars
         for (const s of stars) {
           s.y += s.driftY;
           if (s.y > h + 5) {
@@ -663,7 +651,6 @@
           ctx.fill();
         }
 
-        // Draw falling white light beams
         ctx.shadowBlur = 10;
         ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
         for (let i = streaks.length - 1; i >= 0; i--) {
@@ -740,19 +727,78 @@
       navLinks.forEach(link => {
         link.classList.toggle('active', link.dataset.nav === current);
       });
-
-      document.querySelectorAll('.collage-item').forEach((item, idx) => {
-        const rect = item.getBoundingClientRect();
-        const offset = (window.innerHeight / 2 - rect.top) * 0.025 * (idx % 2 === 0 ? 1 : -1);
-        item.style.transform = `translateY(${offset.toFixed(1)}px)`;
-      });
     }, { passive: true });
 
     document.getElementById('portrait-card')?.addEventListener('click', function () {
       this.classList.toggle('revealed');
     });
 
-    // ==================== 2. HER' GALLERY & PHOTO LIGHTBOX ====================
+    // ==================== 2. HEART MOSAIC COLLAGE (CAPCUT TEMPLATE STYLE) ====================
+    (function buildHeartMosaic() {
+      const stage = document.getElementById('heart-mosaic-stage');
+      if (!stage) return;
+
+      const fallbackPool = [
+        'her/her-1.jpg',
+        'her/her-2.jpg',
+        'her/her-3.jpg',
+        'her/her-4.jpg',
+        'her/her-6.jpg',
+        'her/her-7.jpg'
+      ];
+
+      const tiles = [
+        // Upper Left Lobe
+        { left: '8%', top: '13%', width: '9%', height: '10%', src: 'her/her-3.jpg', label: 'Her ✨' },
+        { left: '18.5%', top: '6%', width: '19%', height: '22%', src: 'her/her-2.jpg', label: 'Her 🌸' },
+        { left: '39%', top: '15%', width: '10%', height: '13%', src: 'her/her-4.jpg', label: 'Her 💕' },
+        // Upper Right Lobe
+        { left: '51%', top: '15%', width: '10%', height: '13%', src: 'her/her-6.jpg', label: 'Her 🌷' },
+        { left: '62.5%', top: '6%', width: '19%', height: '22%', src: 'her/her-7.jpg', label: 'Her 💫' },
+        { left: '83%', top: '13%', width: '9%', height: '10%', src: 'her/her-1.jpg', label: 'Her 💖' },
+        // Middle Left Outer + Center-Left Hero
+        { left: '2%', top: '25%', width: '15%', height: '17%', src: 'her/her-4.jpg', label: 'Her 🎀' },
+        { left: '5%', top: '44%', width: '12%', height: '13%', src: 'her/her-6.jpg', label: 'Her 🌹' },
+        { left: '9%', top: '58.5%', width: '8%', height: '9%', src: 'her/her-2.jpg', label: 'Her 💖' },
+        { left: '18.5%', top: '30%', width: '30.5%', height: '35%', src: 'her/her-1.jpg', label: 'My Everything 💖' },
+        // Center-Right Hero + Middle Right Outer
+        { left: '51%', top: '30%', width: '30.5%', height: '35%', src: 'her/her-6.jpg', label: 'Prettiest Smile 🌸' },
+        { left: '83%', top: '25%', width: '15%', height: '17%', src: 'her/her-3.jpg', label: 'Her ✨' },
+        { left: '83%', top: '44%', width: '12%', height: '13%', src: 'her/her-7.jpg', label: 'Her 💕' },
+        { left: '83%', top: '58.5%', width: '8%', height: '9%', src: 'her/her-4.jpg', label: 'Her 🌷' },
+        // Bottom Tapering Row
+        { left: '20%', top: '67%', width: '8%', height: '9.5%', src: 'her/her-1.jpg', label: 'Her 🌸' },
+        { left: '29.5%', top: '67%', width: '11%', height: '12.5%', src: 'her/her-3.jpg', label: 'Her ✨' },
+        { left: '42%', top: '67%', width: '16%', height: '17.5%', src: 'her/her-5.jpg', label: 'Her 💖' },
+        { left: '59.5%', top: '67%', width: '11%', height: '12.5%', src: 'her/her-8.jpg', label: 'Her 🌹' },
+        { left: '72%', top: '67%', width: '8%', height: '9.5%', src: 'her/her-2.jpg', label: 'Her 💕' },
+        // Bottom Tip
+        { left: '45.5%', top: '86%', width: '9%', height: '10%', src: 'her/her-7.jpg', label: 'Always Her 💫' }
+      ];
+
+      tiles.forEach((t, idx) => {
+        const div = document.createElement('div');
+        div.className = 'mosaic-tile';
+        div.style.left = t.left;
+        div.style.top = t.top;
+        div.style.width = t.width;
+        div.style.height = t.height;
+
+        const img = document.createElement('img');
+        img.src = t.src;
+        img.alt = t.label;
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = fallbackPool[idx % fallbackPool.length];
+        };
+
+        div.appendChild(img);
+        div.addEventListener('click', () => openPhotoModal(img.src, t.label));
+        stage.appendChild(div);
+      });
+    })();
+
+    // ==================== 3. HER' GALLERY & PHOTO LIGHTBOX ====================
     const galleryData = {
       Portraits: [
         { src: 'her/her-1.jpg', caption: 'Sweetest Smile 🌸' },
@@ -761,12 +807,12 @@
       ],
       Aesthetics: [
         { src: 'her/her-4.jpg', caption: 'Dreamy Vibe 🌷' },
-        { src: 'her/her-5.jpg', caption: 'Golden Hour 🌙' },
         { src: 'her/her-6.jpg', caption: 'Warm Memories 🎀' },
+        { src: 'her/her-7.jpg', caption: 'Golden Hour 🌙' },
       ],
       Favorites: [
         { src: 'her/her-7.jpg', caption: 'My Favorite View 💫' },
-        { src: 'her/her-8.jpg', caption: 'Always Cherished 🌹' },
+        { src: 'her/her-6.jpg', caption: 'Always Cherished 🌹' },
         { src: 'her/her-1.jpg', caption: 'Forever Pretty 💕' },
       ]
     };
@@ -827,7 +873,7 @@
 
     renderGallery('Portraits');
 
-    // ==================== 3. FOR MEE (STRICTLY FROM for-mee.json) ====================
+    // ==================== 4. FOR MEE (STRICTLY FROM for-mee.json, NO DATE SHOWN ON CARDS) ====================
     let lettersData = [];
     let activeIdx = 0;
 
@@ -908,6 +954,8 @@
         return;
       }
 
+      if (activeIdx >= lettersData.length) activeIdx = lettersData.length - 1;
+
       coverflowStage.innerHTML = '';
       lettersData.forEach((item, i) => {
         const theme = pickTheme(item.text, i);
@@ -939,11 +987,12 @@
             : '0 14px 30px rgba(0, 0, 0, 0.4)';
         }
 
+        // No date shown on cards—only mood tag
         card.innerHTML = `
           <div>
             <div class="flex items-center justify-between gap-2 mb-4">
               <span class="px-3 py-1 rounded-full text-[11px] font-semibold border ${theme.badge}">${item.title}</span>
-              <span class="text-[11px] opacity-70 text-pink-200">${item.date || theme.tag}</span>
+              <span class="text-[11px] opacity-75 text-pink-200">${theme.tag}</span>
             </div>
             <p class="card-quote-body ${theme.text}">${item.text}</p>
           </div>
@@ -1001,10 +1050,9 @@
       }
     }, { passive: true });
 
-    // ==================== 4. FULL LETTER READER MODAL ====================
+    // ==================== 5. FULL LETTER READER MODAL (NO DATE SHOWN) ====================
     const letterModal = document.getElementById('letter-modal');
     const letterModalTitle = document.getElementById('letter-modal-title');
-    const letterModalDate = document.getElementById('letter-modal-date');
     const letterModalBody = document.getElementById('letter-modal-body');
     const letterModalIndex = document.getElementById('letter-modal-index');
     let modalLetterIdx = 0;
@@ -1014,7 +1062,6 @@
       modalLetterIdx = idx;
       const item = lettersData[idx];
       letterModalTitle.textContent = item.title;
-      letterModalDate.textContent = item.date || 'For Mee 💌';
       letterModalBody.textContent = item.text;
       letterModalIndex.textContent = `${idx + 1} / ${lettersData.length}`;
       letterModal.classList.remove('hidden');
@@ -1040,11 +1087,37 @@
       openLetterModal(modalLetterIdx);
     });
 
-    // ==================== 5. BIRTHDAY CAKE & ENVELOPE POPUPS ====================
+    // ==================== 6. BIRTHDAY CAKE, ENVELOPE & NOTIFICATIONS ====================
     const miniModal = document.getElementById('mini-modal');
     const miniModalContent = document.getElementById('mini-modal-content');
     const envelopeBadge = document.getElementById('envelope-badge');
+    const notiStatusDot = document.getElementById('noti-status-dot');
+    const notiToastWrap = document.getElementById('noti-toast-wrap');
+    const notiToastTitle = document.getElementById('noti-toast-title');
+    const notiToastBody = document.getElementById('noti-toast-body');
+    let latestNewLetterIdx = 0;
+    let toastTimer = null;
     let todaysLetters = [];
+
+    const ENVELOPE_READ_KEY = 'for_mee_envelope_read_sig';
+    const SEEN_COUNT_KEY = 'for_mee_seen_count';
+
+    function getTodaysSignature() {
+      return `${getTodayISO()}::${todaysLetters.map(l => l.title).join('|')}`;
+    }
+
+    function markEnvelopeAsRead() {
+      if (todaysLetters.length > 0) {
+        localStorage.setItem(ENVELOPE_READ_KEY, getTodaysSignature());
+      }
+      envelopeBadge.classList.add('hidden');
+      notiToastWrap.classList.add('hidden');
+    }
+
+    function isEnvelopeRead() {
+      if (todaysLetters.length === 0) return true;
+      return localStorage.getItem(ENVELOPE_READ_KEY) === getTodaysSignature();
+    }
 
     function openMiniModal(html) {
       miniModalContent.innerHTML = html;
@@ -1107,7 +1180,10 @@
       }
     });
 
+    // Envelope Click: show today's letters & clear badge/noti once viewed
     document.getElementById('envelope-btn').addEventListener('click', () => {
+      markEnvelopeAsRead();
+
       if (todaysLetters.length === 0) {
         openMiniModal(`
           <div class="text-4xl mb-3">💌</div>
@@ -1142,6 +1218,7 @@
     window.jumpToTodayLetter = function (idx) {
       miniModal.classList.add('hidden');
       miniModal.classList.remove('flex');
+      markEnvelopeAsRead();
       if (idx >= 0) {
         activeIdx = idx;
         renderCoverflow();
@@ -1149,35 +1226,164 @@
       }
     };
 
-    // ==================== 6. FETCH for-mee.json ====================
-    async function loadForMeeJson() {
+    function showInAppToast(title, body, idx) {
+      latestNewLetterIdx = idx;
+      notiToastTitle.textContent = title;
+      notiToastBody.textContent = body;
+      notiToastWrap.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        notiToastWrap.classList.add('hidden');
+      }, 9000);
+    }
+
+    document.getElementById('noti-toast-close').addEventListener('click', () => {
+      notiToastWrap.classList.add('hidden');
+    });
+    document.getElementById('noti-toast-read').addEventListener('click', () => {
+      markEnvelopeAsRead();
+      activeIdx = latestNewLetterIdx;
+      renderCoverflow();
+      document.getElementById('for-mee').scrollIntoView({ behavior: 'smooth' });
+      openLetterModal(latestNewLetterIdx);
+    });
+
+    function updateNotiDot() {
+      if (!('Notification' in window)) {
+        notiStatusDot.className = 'absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full bg-gray-400 border border-[#1a0a16]';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        notiStatusDot.className = 'absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-[#1a0a16]';
+      } else if (Notification.permission === 'denied') {
+        notiStatusDot.className = 'absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 border border-[#1a0a16]';
+      } else {
+        notiStatusDot.className = 'absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-300 border border-[#1a0a16]';
+      }
+    }
+
+    function sendSystemNotification(title, body, idx) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          const n = new Notification(title, {
+            body: body.slice(0, 120),
+            icon: 'her/hero.jpg'
+          });
+          n.onclick = () => {
+            window.focus();
+            markEnvelopeAsRead();
+            activeIdx = idx;
+            renderCoverflow();
+            openLetterModal(idx);
+          };
+        } catch (_) {}
+      }
+    }
+
+    document.getElementById('noti-bell-btn').addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        openMiniModal(`
+          <div class="text-4xl mb-3">🔔</div>
+          <p class="font-myanmar text-sm text-pink-100">ဒီ Browser မှာ System Notification ကို Support မလုပ်ပါ။ Web ဖွင့်ကြည့်တိုင်း Toast Noti တော့ ပေါ်ပေးပါမယ် 💖</p>
+        `);
+        return;
+      }
+
+      if (Notification.permission === 'granted') {
+        openMiniModal(`
+          <div class="text-4xl mb-3">🔔</div>
+          <h3 class="font-serif text-lg font-bold text-pink-100 mb-2">Notifications On</h3>
+          <p class="font-myanmar text-sm text-pink-200/90">စာအသစ်တင်တိုင်း Notification ပြပေးဖို့ ဖွင့်ထားပြီးသားပါ 💖</p>
+        `);
+        return;
+      }
+
+      if (Notification.permission === 'denied') {
+        openMiniModal(`
+          <div class="text-4xl mb-3">🔕</div>
+          <h3 class="font-serif text-lg font-bold text-pink-100 mb-2">Notifications Blocked</h3>
+          <p class="font-myanmar text-sm text-pink-200/90">Browser Settings ထဲက Notifications ကို Allow ပြန်ဖွင့်ပေးမှ System Noti တက်မှာပါ။</p>
+        `);
+        return;
+      }
+
+      const perm = await Notification.requestPermission();
+      updateNotiDot();
+      if (perm === 'granted') {
+        sendSystemNotification('For Mee 💌', 'စာအသစ်တင်တိုင်း Noti ပြပေးပါမယ်နော် 💖', activeIdx);
+        openMiniModal(`
+          <div class="text-4xl mb-3">🔔✨</div>
+          <h3 class="font-serif text-lg font-bold text-pink-100 mb-2">Enabled!</h3>
+          <p class="font-myanmar text-sm text-pink-100">Notification ဖွင့်ပြီးပါပြီ 💖</p>
+        `);
+      }
+    });
+
+    updateNotiDot();
+
+    // ==================== 7. FETCH & WATCH for-mee.json ====================
+    async function loadForMeeJson(isBackgroundPoll = false) {
       try {
         const res = await fetch(`for-mee.json?t=${Date.now()}`);
         if (!res.ok) throw new Error('JSON not found');
         const json = await res.json();
-        lettersData = normalizeLetters(json);
+        const freshLetters = normalizeLetters(json);
+
+        const prevCountRaw = localStorage.getItem(SEEN_COUNT_KEY);
+        const prevCount = prevCountRaw !== null ? parseInt(prevCountRaw, 10) : null;
+
+        lettersData = freshLetters;
 
         const todayISO = getTodayISO();
         todaysLetters = lettersData.filter(item => item.date === todayISO);
 
-        if (todaysLetters.length > 0) {
+        // Only show badge/noti if today's letters haven't been viewed yet in the envelope
+        if (todaysLetters.length > 0 && !isEnvelopeRead()) {
           envelopeBadge.textContent = todaysLetters.length;
           envelopeBadge.classList.remove('hidden');
         } else {
           envelopeBadge.classList.add('hidden');
         }
 
-        renderCoverflow();
+        if (lettersData.length > 0) {
+          if (prevCount !== null && lettersData.length > prevCount) {
+            const newCount = lettersData.length - prevCount;
+            const newestIdx = lettersData.length - 1;
+            const newest = lettersData[newestIdx];
+            const msgTitle = `💌 စာအသစ် ${newCount} စောင် ရောက်နေပါတယ်`;
+            if (!isEnvelopeRead() || newest.date !== todayISO) {
+              showInAppToast(msgTitle, newest.text, newestIdx);
+              sendSystemNotification(msgTitle, newest.text, newestIdx);
+            }
+            localStorage.setItem(SEEN_COUNT_KEY, String(lettersData.length));
+          } else if (prevCount === null) {
+            localStorage.setItem(SEEN_COUNT_KEY, String(lettersData.length));
+            if (todaysLetters.length > 0 && !isBackgroundPoll && !isEnvelopeRead()) {
+              const newestToday = todaysLetters[todaysLetters.length - 1];
+              const newestIdx = lettersData.indexOf(newestToday);
+              showInAppToast(`💌 ဒီနေ့အတွက် စာအသစ် (${todaysLetters.length})`, newestToday.text, newestIdx);
+            }
+          } else if (lettersData.length < prevCount) {
+            localStorage.setItem(SEEN_COUNT_KEY, String(lettersData.length));
+          }
+        }
+
+        if (!isBackgroundPoll || (prevCount !== null && lettersData.length !== prevCount)) {
+          renderCoverflow();
+        }
       } catch (err) {
-        coverflowStage.innerHTML = `
-          <div class="text-center text-pink-200/80 text-sm font-myanmar px-6">
-            for-mee.json ဖိုင်ကို ဖတ်မရသေးပါ (Server / Vercel ပေါ်တွင် တင်ပြီး စစ်ဆေးပါ)
-          </div>
-        `;
+        if (!isBackgroundPoll) {
+          coverflowStage.innerHTML = `
+            <div class="text-center text-pink-200/80 text-sm font-myanmar px-6">
+              for-mee.json ဖိုင်ကို ဖတ်မရသေးပါ (Server / Vercel ပေါ်တွင် တင်ပြီး စစ်ဆေးပါ)
+            </div>
+          `;
+        }
       }
     }
 
-    loadForMeeJson();
+    loadForMeeJson(false);
+    setInterval(() => loadForMeeJson(true), 60000);
   </script>
 </body>
 </html>
