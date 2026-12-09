@@ -14,6 +14,19 @@
   <meta name="apple-mobile-web-app-title" content="Her' World" />
   <link rel="apple-touch-icon" href="her/hero.jpg" />
 
+  <!-- OneSignal Web SDK v16 -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "eb67509d-6126-4cbe-80b0-ed91dd29c4d5",
+        notifyButton: { enable: false },
+        allowLocalhostAsSecureOrigin: true
+      });
+    });
+  </script>
+
   <!-- Fonts: Playfair Display, Plus Jakarta Sans & Noto Sans Myanmar / Padauk -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -338,7 +351,7 @@
     </nav>
   </header>
 
-  <!-- Vertical Top-Right Hero Action Icons (Birthday Cake + Envelope + Notification Bell) -->
+  <!-- Vertical Top-Right Hero Action Icons -->
   <div class="fixed top-20 right-4 sm:right-6 z-40 flex flex-col items-center gap-3">
     <button id="cake-btn" type="button" title="အချစ်လေးမွေးနေ့" class="hero-icon-btn w-11 h-11 rounded-2xl flex items-center justify-center relative group">
       <svg class="w-6 h-6 text-pink-300 group-hover:text-pink-200 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -364,7 +377,7 @@
       <span id="envelope-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow-md border border-[#1a0a16]">0</span>
     </button>
 
-    <button id="noti-bell-btn" type="button" title="Noti ဖွင့်မယ်" class="hero-icon-btn w-11 h-11 rounded-2xl flex items-center justify-center relative group">
+    <button id="noti-bell-btn" type="button" title="Push Noti ဖွင့်မယ်" class="hero-icon-btn w-11 h-11 rounded-2xl flex items-center justify-center relative group">
       <svg class="w-5 h-5 text-pink-200 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
@@ -574,13 +587,6 @@
   </div>
 
   <script>
-    // Register Service Worker for Home Screen Install (PWA)
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
-      });
-    }
-
     // ==================== 0. GALAXY TWINKLING STARS & FALLING WHITE LIGHT STREAKS ====================
     (function initGalaxy() {
       const canvas = document.getElementById('galaxy-canvas');
@@ -1074,7 +1080,7 @@
       openLetterModal(modalLetterIdx);
     });
 
-    // ==================== 6. BIRTHDAY CAKE, ENVELOPE & NOTIFICATIONS ====================
+    // ==================== 6. BIRTHDAY CAKE, ENVELOPE & ONESIGNAL NOTIFICATIONS ====================
     const miniModal = document.getElementById('mini-modal');
     const miniModalContent = document.getElementById('mini-modal-content');
     const envelopeBadge = document.getElementById('envelope-badge');
@@ -1248,29 +1254,11 @@
       }
     }
 
-    function sendSystemNotification(title, body, idx) {
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          const n = new Notification(title, {
-            body: body.slice(0, 120),
-            icon: 'her/hero.jpg'
-          });
-          n.onclick = () => {
-            window.focus();
-            markEnvelopeAsRead();
-            activeIdx = idx;
-            renderCoverflow();
-            openLetterModal(idx);
-          };
-        } catch (_) {}
-      }
-    }
-
     document.getElementById('noti-bell-btn').addEventListener('click', async () => {
       if (!('Notification' in window)) {
         openMiniModal(`
           <div class="text-4xl mb-3">🔔</div>
-          <p class="font-myanmar text-sm text-pink-100">ဒီ Browser မှာ System Notification ကို Support မလုပ်ပါ။ Web ဖွင့်ကြည့်တိုင်း Toast Noti တော့ ပေါ်ပေးပါမယ် 💖</p>
+          <p class="font-myanmar text-sm text-pink-100">iPhone ဆိုရင် Safari ကနေ "Add to Home Screen" လုပ်ပြီး Home Screen ကနေ ဖွင့်မှ Push Noti ဖွင့်လို့ရပါမယ် 💖</p>
         `);
         return;
       }
@@ -1278,8 +1266,8 @@
       if (Notification.permission === 'granted') {
         openMiniModal(`
           <div class="text-4xl mb-3">🔔</div>
-          <h3 class="font-serif text-lg font-bold text-pink-100 mb-2">Notifications On</h3>
-          <p class="font-myanmar text-sm text-pink-200/90">စာအသစ်တင်တိုင်း Notification ပြပေးဖို့ ဖွင့်ထားပြီးသားပါ 💖</p>
+          <h3 class="font-serif text-lg font-bold text-pink-100 mb-2">Push Notifications On</h3>
+          <p class="font-myanmar text-sm text-pink-200/90">စာအသစ်တင်တိုင်း ဖုန်းထဲကို Push Noti တန်းတက်ဖို့ ဖွင့်ထားပြီးသားပါ 💖</p>
         `);
         return;
       }
@@ -1288,21 +1276,23 @@
         openMiniModal(`
           <div class="text-4xl mb-3">🔕</div>
           <h3 class="font-serif text-lg font-bold text-pink-100 mb-2">Notifications Blocked</h3>
-          <p class="font-myanmar text-sm text-pink-200/90">Browser Settings ထဲက Notifications ကို Allow ပြန်ဖွင့်ပေးမှ System Noti တက်မှာပါ။</p>
+          <p class="font-myanmar text-sm text-pink-200/90">Browser Settings ထဲက Notifications ကို Allow ပြန်ဖွင့်ပေးပါနော်။</p>
         `);
         return;
       }
 
-      const perm = await Notification.requestPermission();
-      updateNotiDot();
-      if (perm === 'granted') {
-        sendSystemNotification('For Mee 💌', 'စာအသစ်တင်တိုင်း Noti ပြပေးပါမယ်နော် 💖', activeIdx);
-        openMiniModal(`
-          <div class="text-4xl mb-3">🔔✨</div>
-          <h3 class="font-serif text-lg font-bold text-pink-100 mb-2">Enabled!</h3>
-          <p class="font-myanmar text-sm text-pink-100">Notification ဖွင့်ပြီးပါပြီ 💖</p>
-        `);
-      }
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.Notifications.requestPermission();
+        updateNotiDot();
+        if (Notification.permission === 'granted') {
+          openMiniModal(`
+            <div class="text-4xl mb-3">🔔✨</div>
+            <h3 class="font-serif text-lg font-bold text-pink-100 mb-2">Enabled!</h3>
+            <p class="font-myanmar text-sm text-pink-100">စာအသစ်တင်တိုင်း ဖုန်းထဲ Push Noti တက်ပါမယ် 💖</p>
+          `);
+        }
+      });
     });
 
     updateNotiDot();
@@ -1338,7 +1328,6 @@
             const msgTitle = `💌 စာအသစ် ${newCount} စောင် ရောက်နေပါတယ်`;
             if (!isEnvelopeRead() || newest.date !== todayISO) {
               showInAppToast(msgTitle, newest.text, newestIdx);
-              sendSystemNotification(msgTitle, newest.text, newestIdx);
             }
             localStorage.setItem(SEEN_COUNT_KEY, String(lettersData.length));
           } else if (prevCount === null) {
