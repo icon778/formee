@@ -30,7 +30,7 @@ jobs:
             --arg content "$BODY" \
             '{
               app_id: $app_id,
-              included_segments: ["Total Subscriptions"],
+              included_segments: ["Subscribed Users"],
               headings: { en: $heading },
               contents: { en: $content },
               url: "https://formee-five.vercel.app/#for-mee"
