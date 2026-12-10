@@ -283,6 +283,18 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
+    .daily-item-card {
+      background: linear-gradient(145deg, rgba(64, 24, 52, 0.65), rgba(28, 10, 23, 0.85));
+      border: 1px solid rgba(255, 175, 215, 0.22);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .daily-item-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 130, 192, 0.55);
+      box-shadow: 0 10px 26px rgba(255, 105, 180, 0.18);
+    }
+
     @keyframes floatSparkle {
       0%, 100% { transform: translateY(0) scale(1); opacity: 0.85; }
       50% { transform: translateY(-8px) scale(1.18); opacity: 1; }
@@ -395,6 +407,18 @@
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
       </svg>
       <span id="noti-status-dot" class="absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-300 border border-[#1a0a16]"></span>
+    </button>
+
+    <!-- Daily Journal / Moments Button -->
+    <button id="daily-btn" type="button" title="Daily Moments" class="hero-icon-btn w-11 h-11 rounded-2xl flex items-center justify-center relative group">
+      <svg class="w-5 h-5 text-rose-200 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="3" />
+        <path d="M16 2v4" />
+        <path d="M8 2v4" />
+        <path d="M3 10h18" />
+        <path d="M12 14.5c-.6-.9-2-.9-2.5.1-.5.9.2 2 2.5 3.4 2.3-1.4 3-2.5 2.5-3.4-.5-1-1.9-1-2.5-.1z" fill="currentColor" stroke="none"/>
+      </svg>
+      <span id="daily-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-[10px] font-bold flex items-center justify-center shadow-md border border-[#1a0a16]">0</span>
     </button>
   </div>
 
@@ -595,6 +619,31 @@
       <button id="close-mini-modal" type="button" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-pink-400/15 hover:bg-pink-400/30 text-pink-100 flex items-center justify-center text-sm transition-colors">✕</button>
 
       <div id="mini-modal-content" class="relative z-10"></div>
+    </div>
+  </div>
+
+  <!-- ==================== DAILY LIST MODAL ==================== -->
+  <div id="daily-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="relative max-w-md w-full max-h-[84vh] rounded-[30px] border border-pink-300/35 bg-gradient-to-br from-[#33122a] via-[#210b1b] to-[#140610] shadow-[0_24px_65px_rgba(255,105,180,0.28)] flex flex-col overflow-hidden modal-pop">
+      <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-pink-500/20 blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-12 -left-12 w-36 h-36 rounded-full bg-rose-400/15 blur-2xl pointer-events-none"></div>
+
+      <!-- Header -->
+      <div class="relative z-10 flex items-center justify-between px-6 py-4 border-b border-pink-300/15">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500/30 to-rose-400/20 border border-pink-300/35 flex items-center justify-center text-xl shadow-inner">🌷</div>
+          <div>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-100 via-rose-200 to-pink-300">Daily Moments</h3>
+            <p class="text-[11px] text-pink-200/75 font-myanmar">နေ့စဉ် အမှတ်တရ မှတ်တမ်းလေးများ</p>
+          </div>
+        </div>
+        <button id="close-daily-modal" type="button" class="w-8 h-8 rounded-full bg-pink-400/15 hover:bg-pink-400/35 text-pink-100 flex items-center justify-center text-sm transition-colors">✕</button>
+      </div>
+
+      <!-- Scrollable Aesthetic List -->
+      <div id="daily-list-body" class="relative z-10 px-5 py-4 overflow-y-auto flex-1 space-y-3 no-scrollbar">
+        <p class="text-center text-xs text-pink-200/70 font-myanmar py-8">daily.json ကို ဖတ်နေပါသည်...</p>
+      </div>
     </div>
   </div>
 
@@ -1368,7 +1417,103 @@
     loadForMeeJson(false);
     setInterval(() => loadForMeeJson(true), 60000);
 
-    // ==================== 8. iOS SAFARI 1:1 CENTER CROP ICON ====================
+    // ==================== 8. DAILY MOMENTS (daily.json) ====================
+    let dailyItems = [];
+    const dailyModal = document.getElementById('daily-modal');
+    const dailyListBody = document.getElementById('daily-list-body');
+    const dailyBadge = document.getElementById('daily-badge');
+    const dailyMoodPool = ['🌷', '✨', '🎀', '💖', '🌙', '🌸'];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderDailyList() {
+      if (!dailyItems.length) {
+        dailyListBody.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <div class="text-4xl mb-3">🌷</div>
+            <p class="font-myanmar text-sm text-pink-200/85">daily.json ထဲမှာ နေ့စဉ်မှတ်တမ်းလေးတွေ မရှိသေးပါ</p>
+          </div>
+        `;
+        return;
+      }
+
+      dailyListBody.innerHTML = `
+        <div class="relative pl-5 space-y-3.5 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-[2px] before:bg-gradient-to-b before:from-pink-400/70 before:via-rose-300/35 before:to-transparent">
+          ${dailyItems.map((item, idx) => {
+            const isObj = typeof item === 'object' && item !== null;
+            const title = isObj ? (item.title || `Moment #${idx + 1}`) : `Moment #${idx + 1}`;
+            const text = isObj ? (item.text || item.note || item.content || '') : String(item);
+            const dateTag = isObj ? (item.date || item.time || '') : '';
+            const mood = isObj ? (item.mood || item.emoji || dailyMoodPool[idx % dailyMoodPool.length]) : dailyMoodPool[idx % dailyMoodPool.length];
+
+            return `
+              <div class="relative">
+                <span class="absolute -left-5 top-4 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 border-2 border-[#210b1b] shadow-[0_0_10px_rgba(255,105,180,0.65)]"></span>
+                <div class="daily-item-card rounded-2xl p-4">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-base shrink-0">${escapeHtml(mood)}</span>
+                      <h4 class="text-sm font-bold text-pink-100 truncate">${escapeHtml(title)}</h4>
+                    </div>
+                    ${dateTag ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-pink-500/15 text-pink-200 border border-pink-300/25 shrink-0">${escapeHtml(dateTag)}</span>` : ''}
+                  </div>
+                  <p class="font-myanmar text-xs sm:text-[13px] text-pink-100/85 leading-[1.85] whitespace-pre-line">${escapeHtml(text)}</p>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    async function loadDailyJson() {
+      try {
+        const res = await fetch(`daily.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('daily.json not found');
+        const json = await res.json();
+        dailyItems = Array.isArray(json) ? json : [];
+        if (dailyItems.length > 0) {
+          dailyBadge.textContent = dailyItems.length;
+          dailyBadge.classList.remove('hidden');
+        } else {
+          dailyBadge.classList.add('hidden');
+        }
+        renderDailyList();
+      } catch (err) {
+        dailyItems = [];
+        dailyBadge.classList.add('hidden');
+        renderDailyList();
+      }
+    }
+
+    document.getElementById('daily-btn').addEventListener('click', () => {
+      loadDailyJson();
+      dailyModal.classList.remove('hidden');
+      dailyModal.classList.add('flex');
+    });
+
+    document.getElementById('close-daily-modal').addEventListener('click', () => {
+      dailyModal.classList.add('hidden');
+      dailyModal.classList.remove('flex');
+    });
+
+    dailyModal.addEventListener('click', (e) => {
+      if (e.target === dailyModal) {
+        dailyModal.classList.add('hidden');
+        dailyModal.classList.remove('flex');
+      }
+    });
+
+    loadDailyJson();
+
+    // ==================== 9. iOS SAFARI 1:1 CENTER CROP ICON ====================
     (function autoCropAppleIcon() {
       const img = new Image();
       img.crossOrigin = 'anonymous';
