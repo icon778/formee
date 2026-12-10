@@ -7,6 +7,7 @@ on:
       - master
     paths:
       - 'for-mee.json'
+      - 'daily.json'
   workflow_dispatch:
 
 jobs:
@@ -15,35 +16,51 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Send OneSignal Push
         env:
           ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
           ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
         run: |
-          TITLE=$(jq -r '.[-1].title // "For Mee 💌"' for-mee.json)
-          BODY=$(jq -r '.[-1].text // "စာအသစ်လေး ရောက်နေပါတယ် 💖"' for-mee.json | tr '\n' ' ' | cut -c1-120)
+          CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "")
 
-          jq -n \
+          if echo "$CHANGED_FILES" | grep -q "daily.json"; then
+            TARGET_FILE="daily.json"
+            DEFAULT_TITLE="Daily Moments 🌷"
+            DEFAULT_MSG="နေ့စဉ် မှတ်တမ်းအသစ်လေး ရောက်နေပါတယ် 💖"
+          else
+            TARGET_FILE="for-mee.json"
+            DEFAULT_TITLE="For Mee 💌"
+            DEFAULT_MSG="မီးအတွက် စာအသစ်လေး ရောက်နေပါတယ် 💖"
+          fi
+
+          TITLE=$(jq -r --arg def "$DEFAULT_TITLE" '.[-1].title // $def' "$TARGET_FILE")
+          BODY=$(jq -r --arg def "$DEFAULT_MSG" '.[-1].text // .[-1].note // .[-1].content // $def' "$TARGET_FILE" | cut -c 1-120)
+
+          PAYLOAD=$(jq -n \
             --arg app_id "$ONESIGNAL_APP_ID" \
-            --arg heading "💌 $TITLE" \
-            --arg content "$BODY" \
+            --arg title "$TITLE" \
+            --arg body "$BODY" \
+            --arg url "https://formee-five.vercel.app" \
             '{
               app_id: $app_id,
               included_segments: ["Total Users"],
-              headings: { en: $heading },
-              contents: { en: $content },
-              url: "https://formee-five.vercel.app/#for-mee"
-            }' > payload.json
+              headings: { en: $title },
+              contents: { en: $body },
+              url: $url
+            }')
 
           RESP=$(curl -s -w "\nHTTP_CODE:%{http_code}" -X POST "https://api.onesignal.com/notifications" \
+            -H "Content-Type: application/json; charset=utf-8" \
             -H "Authorization: Key $ONESIGNAL_REST_API_KEY" \
-            -H "Content-Type: application/json" \
-            -d @payload.json)
+            -d "$PAYLOAD")
 
           echo "$RESP"
 
-          HTTP_CODE=$(echo "$RESP" | grep "HTTP_CODE:" | cut -d: -f2)
-          if [ "$HTTP_CODE" -ge 400 ]; then
+          HTTP_CODE=$(echo "$RESP" | grep "HTTP_CODE:" | cut -d':' -f2)
+          if [ "${HTTP_CODE:-500}" -ge 400 ]; then
+            echo "OneSignal request failed with HTTP $HTTP_CODE"
             exit 1
           fi
