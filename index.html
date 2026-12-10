@@ -1367,6 +1367,35 @@
 
     loadForMeeJson(false);
     setInterval(() => loadForMeeJson(true), 60000);
+
+    // ==================== 8. iOS SAFARI 1:1 CENTER CROP ICON ====================
+    (function autoCropAppleIcon() {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = Math.max(0, (img.height - minSide) * 0.25);
+
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        const dataUrl = canvas.toDataURL('image/png');
+
+        let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+        if (!appleIcon) {
+          appleIcon = document.createElement('link');
+          appleIcon.rel = 'apple-touch-icon';
+          document.head.appendChild(appleIcon);
+        }
+        appleIcon.href = dataUrl;
+      };
+      img.src = 'her/hero.jpg';
+    })();
   </script>
 </body>
 </html>
