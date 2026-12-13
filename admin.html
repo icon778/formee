@@ -162,22 +162,30 @@
           </button>
         </div>
 
-        <!-- Instant Gen & Post Buttons -->
-        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-pink-300/15">
-          <button id="gen-morning-btn" type="button"
-            class="py-2.5 px-3 rounded-2xl text-xs font-semibold bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/35 text-amber-100 transition flex items-center justify-center gap-1.5">
-            <span>☀️</span>
-            <span>Gen Morning</span>
-          </button>
-          <button id="gen-night-btn" type="button"
-            class="py-2.5 px-3 rounded-2xl text-xs font-semibold bg-violet-400/15 hover:bg-violet-400/25 border border-violet-300/35 text-violet-100 transition flex items-center justify-center gap-1.5">
-            <span>🌙</span>
-            <span>Gen Night</span>
-          </button>
+        <!-- AI Preview Gen Buttons (Morning / Day / Night) -->
+        <div class="pt-2 border-t border-pink-300/15 space-y-2">
+          <p class="font-my text-[11px] text-pink-200/75">AI နဲ့ စာသားအရင်ရေးကြည့်ရန် (စိတ်ကြိုက်ပြင်ပြီးမှ တင်နိုင်သည်) —</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="gen-morning-btn" type="button"
+              class="py-2.5 px-2 rounded-2xl text-xs font-semibold bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/35 text-amber-100 transition flex items-center justify-center gap-1">
+              <span>☀️</span>
+              <span>Morning</span>
+            </button>
+            <button id="gen-day-btn" type="button"
+              class="py-2.5 px-2 rounded-2xl text-xs font-semibold bg-sky-400/15 hover:bg-sky-400/25 border border-sky-300/35 text-sky-100 transition flex items-center justify-center gap-1">
+              <span>🌤️</span>
+              <span>Day</span>
+            </button>
+            <button id="gen-night-btn" type="button"
+              class="py-2.5 px-2 rounded-2xl text-xs font-semibold bg-violet-400/15 hover:bg-violet-400/25 border border-violet-300/35 text-violet-100 transition flex items-center justify-center gap-1">
+              <span>🌙</span>
+              <span>Night</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="glass rounded-3xl p-5 space-y-3.5">
+      <div id="daily-form-card" class="glass rounded-3xl p-5 space-y-3.5">
         <div class="flex items-center justify-between">
           <h2 id="daily-form-heading" class="font-my text-sm font-bold text-pink-100">🌷 Daily မှတ်တမ်းအသစ် ထည့်ရန်</h2>
           <button id="daily-cancel-edit" type="button" class="hidden text-xs text-rose-300 underline">Cancel Edit</button>
@@ -187,10 +195,11 @@
           <label class="block text-[11px] text-pink-200/75 mb-1.5">Mood Emoji</label>
           <div class="flex flex-wrap gap-2" id="mood-picker">
             <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-pink-500/30 border border-pink-400 text-base" data-mood="🌷">🌷</button>
-            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="✨">✨</button>
-            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="🎀">🎀</button>
-            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="💖">💖</button>
+            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="☀️">☀️</button>
+            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="🌤️">🌤️</button>
             <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="🌙">🌙</button>
+            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="✨">✨</button>
+            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="💖">💖</button>
             <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="☕">☕</button>
             <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="🌸">🌸</button>
           </div>
@@ -232,7 +241,7 @@
     <!-- TAB 3: SETUP -->
     <section id="tab-settings" class="hidden space-y-4">
       <div class="glass rounded-3xl p-5 space-y-3.5">
-        <h2 class="font-my text-sm font-bold text-pink-100">⚙️ GitHub ချိတ်ဆက်မှု (သင့်ဖုန်းထဲတွင်သာ သိမ်းသည်)</h2>
+        <h2 class="font-my text-sm font-bold text-pink-100">⚙️ ချိတ်ဆက်မှုများ (သင့်ဖုန်းထဲတွင်သာ သိမ်းသည်)</h2>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -250,16 +259,20 @@
           <input id="cfg-token" type="password" placeholder="github_pat_... or ghp_..." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
 
+        <div>
+          <label class="block text-[11px] text-pink-200/75 mb-1">Gemini API Key (Daily Gen Preview အတွက်)</label>
+          <input id="cfg-gemini" type="password" placeholder="AIza..." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+
         <button id="save-cfg-btn" type="button"
           class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold text-sm">
           Save Settings
         </button>
 
         <div class="rounded-2xl bg-black/25 border border-pink-300/15 p-3.5 text-[11px] font-my text-pink-200/80 leading-relaxed space-y-1">
-          <p class="font-bold text-pink-100">GitHub Token Permissions —</p>
-          <p>1. Repository access မှာ <b>icon778/formee</b> ကို ရွေးပါ။</p>
-          <p>2. <b>Contents: Read and write</b> (စာတင်/ပြင်/ဖျက်ရန်)</p>
-          <p>3. <b>Actions: Read and write</b> (Auto Daily AI ပိတ်/ဖွင့် &amp; Gen Now နှိပ်ရန်)</p>
+          <p class="font-bold text-pink-100">မှတ်ချက် —</p>
+          <p>1. GitHub Token မှာ <b>Contents: Read and write</b> နဲ့ <b>Actions: Read and write</b> ပါရပါမယ်။</p>
+          <p>2. Gemini API Key ထည့်ထားမှ Admin ထဲက Morning / Day / Night Gen ခလုတ်တွေနဲ့ စာသားအရင်ရေးပြပေးနိုင်မှာပါ။</p>
         </div>
       </div>
     </section>
@@ -295,7 +308,8 @@
       unlocked: 'formee_admin_unlocked',
       repo: 'formee_gh_repo',
       branch: 'formee_gh_branch',
-      token: 'formee_gh_token'
+      token: 'formee_gh_token',
+      gemini: 'formee_gemini_key'
     };
 
     const lockScreen = document.getElementById('lock-screen');
@@ -360,17 +374,21 @@
       });
     });
 
-    // Mood Picker
-    document.querySelectorAll('.mood-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('.mood-chip').forEach(c => {
+    function selectMoodChip(mood) {
+      document.getElementById('dl-mood').value = mood;
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        if (c.dataset.mood === mood) {
+          c.classList.add('bg-pink-500/30', 'border-pink-400');
+          c.classList.remove('bg-white/5', 'border-pink-300/20');
+        } else {
           c.classList.remove('bg-pink-500/30', 'border-pink-400');
           c.classList.add('bg-white/5', 'border-pink-300/20');
-        });
-        chip.classList.add('bg-pink-500/30', 'border-pink-400');
-        chip.classList.remove('bg-white/5', 'border-pink-300/20');
-        document.getElementById('dl-mood').value = chip.dataset.mood;
+        }
       });
+    }
+
+    document.querySelectorAll('.mood-chip').forEach(chip => {
+      chip.addEventListener('click', () => selectMoodChip(chip.dataset.mood));
     });
 
     function getTodayISO() {
@@ -384,16 +402,19 @@
     const cfgRepo = document.getElementById('cfg-repo');
     const cfgBranch = document.getElementById('cfg-branch');
     const cfgToken = document.getElementById('cfg-token');
+    const cfgGemini = document.getElementById('cfg-gemini');
 
     cfgRepo.value = localStorage.getItem(STORAGE_KEYS.repo) || 'icon778/formee';
     cfgBranch.value = localStorage.getItem(STORAGE_KEYS.branch) || 'main';
     cfgToken.value = localStorage.getItem(STORAGE_KEYS.token) || '';
+    cfgGemini.value = localStorage.getItem(STORAGE_KEYS.gemini) || '';
 
     document.getElementById('save-cfg-btn').addEventListener('click', () => {
       localStorage.setItem(STORAGE_KEYS.repo, cfgRepo.value.trim() || 'icon778/formee');
       localStorage.setItem(STORAGE_KEYS.branch, cfgBranch.value.trim() || 'main');
       localStorage.setItem(STORAGE_KEYS.token, cfgToken.value.trim());
-      showStatus('GitHub Settings သိမ်းပြီးပါပြီ ✅');
+      localStorage.setItem(STORAGE_KEYS.gemini, cfgGemini.value.trim());
+      showStatus('Settings သိမ်းပြီးပါပြီ ✅');
       checkAutoAiStatus();
     });
 
@@ -414,11 +435,12 @@
       return {
         repo: (localStorage.getItem(STORAGE_KEYS.repo) || cfgRepo.value || 'icon778/formee').trim(),
         branch: (localStorage.getItem(STORAGE_KEYS.branch) || cfgBranch.value || 'main').trim(),
-        token: (localStorage.getItem(STORAGE_KEYS.token) || cfgToken.value || '').trim()
+        token: (localStorage.getItem(STORAGE_KEYS.token) || cfgToken.value || '').trim(),
+        geminiKey: (localStorage.getItem(STORAGE_KEYS.gemini) || cfgGemini.value || '').trim()
       };
     }
 
-    // ==================== AUTO AI WORKFLOW ON/OFF & INSTANT GEN ====================
+    // ==================== AUTO AI WORKFLOW ON/OFF ====================
     let isAutoAiActive = null;
     const autoAiStatusText = document.getElementById('auto-ai-status-text');
     const autoAiToggleBtn = document.getElementById('auto-ai-toggle-btn');
@@ -498,43 +520,66 @@
       }
     });
 
-    async function triggerInstantAI(mode) {
-      const { repo, branch, token } = getGitHubConfig();
-      if (!token) {
-        showStatus('⚙️ Setup tab မှာ GitHub Token အရင်ထည့်ပါ', true);
+    // ==================== AI PREVIEW GENERATOR (MORNING / DAY / NIGHT) ====================
+    async function genDailyPreview(mode) {
+      const { geminiKey } = getGitHubConfig();
+      if (!geminiKey) {
+        showStatus('⚙️ Setup tab မှာ Gemini API Key အရင်ထည့်ပေးပါ', true);
         return;
       }
-      const label = mode === 'morning' ? '☀️ Morning' : '🌙 Night';
-      showStatus(`${label} AI စာသား ရေးပြီး တင်နေပါသည် (၁၀ စက္ကန့်ခန့် စောင့်ပါ)...`);
 
+      const recent = dailyData.slice(-4).map(i => `${i.title}: ${i.text}`).join(' | ');
+      let prompt = '';
+      let defaultMood = '🌷';
+
+      if (mode === 'morning') {
+        defaultMood = '☀️';
+        prompt = `Write a short, sweet, romantic good-morning message in natural Burmese (မြန်မာလို ချစ်စရာကောင်းပြီး နွေးထွေးတဲ့ မနက်ခင်းနှုတ်ဆက်စကား) for a girl nicknamed 'Mee' (မီး) from her boyfriend 'Ko Ko' (ကိုကို). Keep it warm, genuine, 2-3 sentences, with 1-2 cute emojis. Avoid repeating: [${recent}]. Return ONLY valid JSON with keys: mood (single emoji like ☀️ or ☕ or 🌷), title (short title under 4 words), text (the Burmese message).`;
+      } else if (mode === 'day') {
+        defaultMood = '🌤️';
+        prompt = `Write a short, sweet, caring daytime/afternoon check-in message in natural Burmese (မြန်မာလို နေ့လယ်ခင်း ဂရုစိုက်နှုတ်ဆက်တဲ့ စကားလေး — ဥပမာ ထမင်းစားပြီးပြီလား၊ အလုပ်/စာ မပင်ပန်းနဲ့နော်၊ သတိရနေတယ်) for a girl nicknamed 'Mee' (မီး) from her boyfriend 'Ko Ko' (ကိုကို). Keep it warm, genuine, 2-3 sentences, with 1-2 cute emojis. Avoid repeating: [${recent}]. Return ONLY valid JSON with keys: mood (single emoji like 🌤️ or 🌷 or 💖), title (short title under 4 words), text (the Burmese message).`;
+      } else {
+        defaultMood = '🌙';
+        prompt = `Write a short, sweet, romantic good-night message in natural Burmese (မြန်မာလို နွေးထွေးပြီး ဂရုစိုက်တဲ့ ညအိပ်ရာဝင်စကား) for a girl nicknamed 'Mee' (မီး) from her boyfriend 'Ko Ko' (ကိုကို). Remind her gently to rest well, sleep tight, and have sweet dreams. Keep it warm, genuine, 2-3 sentences, with 1-2 cute emojis. Avoid repeating: [${recent}]. Return ONLY valid JSON with keys: mood (single emoji like 🌙 or ✨ or 💖), title (short title under 4 words), text (the Burmese message).`;
+      }
+
+      showStatus('✨ AI စာသား ရေးနေပါသည်...');
       try {
-        const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW_FILE}/dispatches`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`, {
           method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            ref: branch,
-            inputs: { mode }
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.95
+            }
           })
         });
 
+        const data = await res.json();
         if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.message || 'Workflow dispatch မအောင်မြင်ပါ (Actions permission စစ်ပါ)');
+          throw new Error(data?.error?.message || 'Gemini API Error');
         }
 
-        showStatus(`${label} AI ကို စတင်လိုက်ပါပြီ! ခဏနေရင် Daily & Noti ရောက်လာပါမယ် 🚀💖`);
-        setTimeout(() => loadAllData(), 10000);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(rawText);
+
+        selectMoodChip(parsed.mood || defaultMood);
+        document.getElementById('dl-title').value = parsed.title || 'For Mee';
+        document.getElementById('dl-date').value = getTodayISO();
+        document.getElementById('dl-text').value = parsed.text || '';
+
+        showStatus('✨ AI ရေးပြီးပါပြီ! စာသားကို စစ်ကြည့်ပြီး Add & Push to GitHub နှိပ်ပါ 💖');
+        document.getElementById('daily-form-card').scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
-        showStatus(err.message, true);
+        showStatus('AI Error: ' + err.message, true);
       }
     }
 
-    document.getElementById('gen-morning-btn').addEventListener('click', () => triggerInstantAI('morning'));
-    document.getElementById('gen-night-btn').addEventListener('click', () => triggerInstantAI('night'));
+    document.getElementById('gen-morning-btn').addEventListener('click', () => genDailyPreview('morning'));
+    document.getElementById('gen-day-btn').addEventListener('click', () => genDailyPreview('day'));
+    document.getElementById('gen-night-btn').addEventListener('click', () => genDailyPreview('night'));
 
     // ==================== GITHUB JSON HELPERS ====================
     async function fetchJsonFromGitHubOrLocal(path) {
@@ -656,11 +701,12 @@
       const copy = [...formeeData];
       copy.splice(idx, 1);
       try {
+        showStatus('⏳ ဖျက်ပြီး GitHub ပေါ် တင်နေပါပြီ...');
         formeeSha = await commitJsonToGitHub('for-mee.json', copy, formeeSha, 'Delete letter in for-mee.json');
         if (formeeSha) {
           formeeData = copy;
           renderFormeeList();
-          showStatus('ဖျက်ပြီး GitHub ပေါ် တင်ပြီးပါပြီ ✅');
+          showStatus('✅ ဖျက်ပြီး GitHub ပေါ် တင်ပြီးပါပြီ');
         }
       } catch (e) {
         showStatus(e.message, true);
@@ -684,13 +730,13 @@
       }
 
       try {
-        showStatus('GitHub ပေါ် တင်နေပါသည်...');
+        showStatus('⏳ GitHub ပေါ် တင်နေပါပြီ...');
         formeeSha = await commitJsonToGitHub('for-mee.json', copy, formeeSha, `Update for-mee.json: ${title}`);
         if (formeeSha) {
           formeeData = copy;
           renderFormeeList();
           document.getElementById('formee-cancel-edit').click();
-          showStatus('GitHub ပေါ် တင်ပြီးပါပြီ! Noti Auto ပို့ပါလိမ့်မယ် 🚀💖');
+          showStatus('✅ တင်ပြီးပါပြီ! Noti တက်ပါတော့မယ် 💌🔔');
         }
       } catch (e) {
         showStatus(e.message, true);
@@ -727,18 +773,19 @@
     window.editDaily = function (idx) {
       const item = dailyData[idx];
       dailyEditIdx = idx;
-      document.getElementById('dl-mood').value = item.mood || '🌷';
+      selectMoodChip(item.mood || '🌷');
       document.getElementById('dl-title').value = item.title || '';
       document.getElementById('dl-date').value = item.date || getTodayISO();
       document.getElementById('dl-text').value = item.text || '';
       document.getElementById('daily-form-heading').textContent = '✏️ Daily မှတ်တမ်း ပြင်ဆင်ရန်';
       document.getElementById('dl-save-btn').textContent = 'Update & Push to GitHub 🚀';
       document.getElementById('daily-cancel-edit').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('daily-form-card').scrollIntoView({ behavior: 'smooth' });
     };
 
     document.getElementById('daily-cancel-edit').addEventListener('click', () => {
       dailyEditIdx = null;
+      selectMoodChip('🌷');
       document.getElementById('dl-title').value = '';
       document.getElementById('dl-date').value = getTodayISO();
       document.getElementById('dl-text').value = '';
@@ -752,11 +799,12 @@
       const copy = [...dailyData];
       copy.splice(idx, 1);
       try {
+        showStatus('⏳ ဖျက်ပြီး GitHub ပေါ် တင်နေပါပြီ...');
         dailySha = await commitJsonToGitHub('daily.json', copy, dailySha, 'Delete item in daily.json');
         if (dailySha) {
           dailyData = copy;
           renderDailyList();
-          showStatus('ဖျက်ပြီး GitHub ပေါ် တင်ပြီးပါပြီ ✅');
+          showStatus('✅ ဖျက်ပြီး GitHub ပေါ် တင်ပြီးပါပြီ');
         }
       } catch (e) {
         showStatus(e.message, true);
@@ -781,13 +829,13 @@
       }
 
       try {
-        showStatus('GitHub ပေါ် တင်နေပါသည်...');
+        showStatus('⏳ GitHub ပေါ် တင်နေပါပြီ...');
         dailySha = await commitJsonToGitHub('daily.json', copy, dailySha, `Update daily.json: ${title}`);
         if (dailySha) {
           dailyData = copy;
           renderDailyList();
           document.getElementById('daily-cancel-edit').click();
-          showStatus('Daily တင်ပြီးပါပြီ! Noti Auto ပို့ပါလိမ့်မယ် 🌷🚀');
+          showStatus('✅ တင်ပြီးပါပြီ! Noti တက်ပါတော့မယ် 🌷🔔');
         }
       } catch (e) {
         showStatus(e.message, true);
