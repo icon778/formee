@@ -134,6 +134,21 @@
 
     <!-- TAB 2: DAILY -->
     <section id="tab-daily" class="hidden space-y-4">
+      <!-- Auto Morning & Night AI Toggle Card -->
+      <div class="glass rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base">🤖</span>
+            <h3 class="font-my text-sm font-bold text-pink-100">Auto Daily AI (6 AM &amp; 10 PM)</h3>
+          </div>
+          <p id="auto-ai-status-text" class="font-my text-[11px] text-pink-200/75 mt-1">Status စစ်ဆေးနေပါသည်...</p>
+        </div>
+        <button id="auto-ai-toggle-btn" type="button"
+          class="px-4 py-2 rounded-2xl text-xs font-bold bg-pink-500/20 border border-pink-300/30 text-pink-100 shrink-0 transition">
+          Checking...
+        </button>
+      </div>
+
       <div class="glass rounded-3xl p-5 space-y-3.5">
         <div class="flex items-center justify-between">
           <h2 id="daily-form-heading" class="font-my text-sm font-bold text-pink-100">🌷 Daily မှတ်တမ်းအသစ် ထည့်ရန်</h2>
@@ -213,18 +228,18 @@
         </button>
 
         <div class="rounded-2xl bg-black/25 border border-pink-300/15 p-3.5 text-[11px] font-my text-pink-200/80 leading-relaxed space-y-1">
-          <p class="font-bold text-pink-100">GitHub Token ယူနည်း —</p>
-          <p>1. GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens ကို နှိပ်ပါ။</p>
-          <p>2. Repository access မှာ <b>icon778/formee</b> ကို ရွေးပါ။</p>
-          <p>3. Permissions → <b>Contents: Read and write</b> ကို ရွေးပြီး Generate Token လုပ်ကာ ဒီနေရာမှာ ထည့်သိမ်းပါ။</p>
+          <p class="font-bold text-pink-100">GitHub Token Permissions —</p>
+          <p>1. Repository access မှာ <b>icon778/formee</b> ကို ရွေးပါ။</p>
+          <p>2. <b>Contents: Read and write</b> (စာတင်/ပြင်/ဖျက်ရန်)</p>
+          <p>3. <b>Actions: Read and write</b> (Auto Daily AI ကို ပိတ်/ဖွင့်လုပ်ရန်)</p>
         </div>
       </div>
     </section>
   </div>
 
   <script>
-    // Passcode (မိမိနှစ်သက်ရာ ပြောင်းနိုင်သည်)
     const ADMIN_PASSCODE = '1110';
+    const WORKFLOW_FILE = 'auto-daily.yml';
 
     const STORAGE_KEYS = {
       unlocked: 'formee_admin_unlocked',
@@ -253,6 +268,7 @@
       lockScreen.classList.add('hidden');
       adminApp.classList.remove('hidden');
       loadAllData();
+      checkAutoAiStatus();
     }
 
     if (sessionStorage.getItem(STORAGE_KEYS.unlocked) === '1') {
@@ -307,7 +323,6 @@
       });
     });
 
-    // Today YYYY-MM-DD
     function getTodayISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -329,9 +344,9 @@
       localStorage.setItem(STORAGE_KEYS.branch, cfgBranch.value.trim() || 'main');
       localStorage.setItem(STORAGE_KEYS.token, cfgToken.value.trim());
       showStatus('GitHub Settings သိမ်းပြီးပါပြီ ✅');
+      checkAutoAiStatus();
     });
 
-    // UTF-8 Safe Base64
     function utf8ToBase64(str) {
       const bytes = new TextEncoder().encode(str);
       let binary = '';
@@ -353,6 +368,87 @@
       };
     }
 
+    // ==================== AUTO AI WORKFLOW ON/OFF ====================
+    let isAutoAiActive = null;
+    const autoAiStatusText = document.getElementById('auto-ai-status-text');
+    const autoAiToggleBtn = document.getElementById('auto-ai-toggle-btn');
+
+    function renderAutoAiState() {
+      if (isAutoAiActive === true) {
+        autoAiStatusText.textContent = '🟢 ဖွင့်ထားပါတယ် (မနက် ၆:၀၀ & ည ၁၀:၀၀ Auto ပို့မည်)';
+        autoAiToggleBtn.textContent = 'Turn OFF';
+        autoAiToggleBtn.className = 'px-4 py-2 rounded-2xl text-xs font-bold bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 shrink-0 transition';
+      } else if (isAutoAiActive === false) {
+        autoAiStatusText.textContent = '🔴 ပိတ်ထားပါတယ် (Auto မပို့ပါ)';
+        autoAiToggleBtn.textContent = 'Turn ON';
+        autoAiToggleBtn.className = 'px-4 py-2 rounded-2xl text-xs font-bold bg-rose-500/25 border border-rose-400/50 text-rose-200 shrink-0 transition';
+      } else {
+        autoAiStatusText.textContent = 'Setup tab မှာ Token ထည့်ပြီးမှ စစ်နိုင်ပါမယ်';
+        autoAiToggleBtn.textContent = 'Retry';
+        autoAiToggleBtn.className = 'px-4 py-2 rounded-2xl text-xs font-bold bg-pink-500/20 border border-pink-300/30 text-pink-100 shrink-0 transition';
+      }
+    }
+
+    async function checkAutoAiStatus() {
+      const { repo, token } = getGitHubConfig();
+      if (!token) {
+        isAutoAiActive = null;
+        renderAutoAiState();
+        return;
+      }
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW_FILE}?t=${Date.now()}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json'
+          }
+        });
+        if (!res.ok) throw new Error('Workflow not found');
+        const wf = await res.json();
+        isAutoAiActive = wf.state === 'active';
+        renderAutoAiState();
+      } catch (err) {
+        autoAiStatusText.textContent = 'auto-daily.yml ဖိုင် မတွေ့သေးပါ (သို့) Actions permission စစ်ပါ';
+        autoAiToggleBtn.textContent = 'Retry';
+        isAutoAiActive = null;
+      }
+    }
+
+    autoAiToggleBtn.addEventListener('click', async () => {
+      const { repo, token } = getGitHubConfig();
+      if (!token) {
+        showStatus('⚙️ Setup tab မှာ GitHub Token အရင်ထည့်ပါ', true);
+        return;
+      }
+      if (isAutoAiActive === null) {
+        checkAutoAiStatus();
+        return;
+      }
+
+      const action = isAutoAiActive ? 'disable' : 'enable';
+      autoAiToggleBtn.textContent = '...';
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW_FILE}/${action}`, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json'
+          }
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || 'Actions permission (Read & write) လိုအပ်ပါသည်');
+        }
+        isAutoAiActive = !isAutoAiActive;
+        renderAutoAiState();
+        showStatus(isAutoAiActive ? 'Auto Daily AI ကို ဖွင့်လိုက်ပါပြီ 🟢' : 'Auto Daily AI ကို ပိတ်လိုက်ပါပြီ 🔴');
+      } catch (err) {
+        showStatus(err.message, true);
+        checkAutoAiStatus();
+      }
+    });
+
+    // ==================== GITHUB JSON HELPERS ====================
     async function fetchJsonFromGitHubOrLocal(path) {
       const { repo, branch, token } = getGitHubConfig();
       if (token) {
@@ -382,7 +478,6 @@
         return null;
       }
 
-      // Refresh latest sha if missing
       let latestSha = sha;
       if (!latestSha) {
         const check = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${branch}&t=${Date.now()}`, {
