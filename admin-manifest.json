@@ -1,1 +1,20 @@
-y
+{
+  "id": "/admin.html",
+  "name": "Her' World Admin",
+  "short_name": "Her' Admin",
+  "description": "Manage For Mee & Daily Moments",
+  "start_url": "/admin.html",
+  "scope": "/admin.html",
+  "display": "standalone",
+  "background_color": "#120810",
+  "theme_color": "#120810",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "her/hero.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
