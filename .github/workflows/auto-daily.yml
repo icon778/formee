@@ -1,0 +1,125 @@
+name: Auto Morning & Night Daily AI Post
+
+on:
+  schedule:
+    # 23:30 UTC = မြန်မာစံတော်ချိန် မနက် ၆:၀၀ နာရီ
+    - cron: '30 23 * * *'
+    # 15:30 UTC = မြန်မာစံတော်ချိန် ည ၁၀:၀၀ နာရီ
+    - cron: '30 15 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'စမ်းသပ်မည့်အချိန် ရွေးပါ (auto / morning / night)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - morning
+          - night
+
+permissions:
+  contents: write
+
+jobs:
+  daily-ai-post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Daily Message & Update daily.json
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          INPUT_MODE: ${{ github.event.inputs.mode || 'auto' }}
+        run: |
+          TODAY=$(TZ="Asia/Yangon" date +%Y-%m-%d)
+          HOUR=$(TZ="Asia/Yangon" date +%H)
+
+          if [ ! -f daily.json ]; then
+            echo "[]" > daily.json
+          fi
+
+          RECENT_TEXTS=$(jq -r '.[-4:] | map(.title + ": " + .text) | join(" | ")' daily.json 2>/dev/null || echo "")
+
+          MODE="$INPUT_MODE"
+          if [ "$MODE" = "auto" ]; then
+            if [ $((10#$HOUR)) -ge 18 ]; then
+              MODE="night"
+            else
+              MODE="morning"
+            fi
+          fi
+
+          if [ "$MODE" = "night" ]; then
+            DEFAULT_MOOD="🌙"
+            DEFAULT_TITLE="Good Night Mee"
+            PROMPT="Write a short, sweet, romantic good-night message in natural Burmese (မြန်မာလို နွေးထွေးပြီး ဂရုစိုက်တဲ့ ညအိပ်ရာဝင်စကား) for a girl nicknamed 'Mee' (မီး) from her boyfriend 'Ko Ko' (ကိုကို). Remind her gently to rest well, sleep tight, and have sweet dreams. Keep it warm, genuine, 2-3 sentences, with 1-2 cute emojis. Avoid repeating these recent messages: [$RECENT_TEXTS]. Return ONLY valid JSON with keys: mood (single night emoji like 🌙 or ✨ or 💖), title (short English or Burmese night title under 4 words), text (the Burmese message)."
+          else
+            DEFAULT_MOOD="☀️"
+            DEFAULT_TITLE="Good Morning Mee"
+            PROMPT="Write a short, sweet, romantic good-morning message in natural Burmese (မြန်မာလို ချစ်စရာကောင်းပြီး နွေးထွေးတဲ့ မနက်ခင်းနှုတ်ဆက်စကား) for a girl nicknamed 'Mee' (မီး) from her boyfriend 'Ko Ko' (ကိုကို). Keep it warm, genuine, 2-3 sentences, with 1-2 cute emojis. Avoid repeating these recent messages: [$RECENT_TEXTS]. Return ONLY valid JSON with keys: mood (single morning emoji like ☀️ or 🌷 or ☕), title (short English or Burmese morning title under 4 words), text (the Burmese message)."
+          fi
+
+          REQ_BODY=$(jq -n --arg prompt "$PROMPT" '{
+            contents: [{ parts: [{ text: $prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.9
+            }
+          }')
+
+          AI_RESP=$(curl -s -X POST \
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "$REQ_BODY")
+
+          RAW_JSON=$(echo "$AI_RESP" | jq -r '.candidates[0].content.parts[0].text // empty')
+
+          if [ -z "$RAW_JSON" ]; then
+            echo "Gemini API failed: $AI_RESP"
+            exit 1
+          fi
+
+          MOOD=$(echo "$RAW_JSON" | jq -r --arg d "$DEFAULT_MOOD" '.mood // $d')
+          TITLE=$(echo "$RAW_JSON" | jq -r --arg d "$DEFAULT_TITLE" '.title // $d')
+          TEXT=$(echo "$RAW_JSON" | jq -r '.text // empty')
+
+          if [ -z "$TEXT" ]; then
+            echo "Empty AI text: $RAW_JSON"
+            exit 1
+          fi
+
+          jq --arg date "$TODAY" \
+             --arg mood "$MOOD" \
+             --arg title "$TITLE" \
+             --arg text "$TEXT" \
+             '. + [{ date: $date, mood: $mood, title: $title, text: $text }]' \
+             daily.json > daily.tmp.json && mv daily.tmp.json daily.json
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add daily.json
+          git commit -m "Auto $MODE daily post ($TODAY)"
+          git push
+
+          PUSH_BODY=$(echo "$TEXT" | cut -c 1-120)
+          PAYLOAD=$(jq -n \
+            --arg app_id "$ONESIGNAL_APP_ID" \
+            --arg title "$MOOD $TITLE" \
+            --arg body "$PUSH_BODY" \
+            --arg url "https://formee-five.vercel.app" \
+            '{
+              app_id: $app_id,
+              included_segments: ["Total Users"],
+              headings: { en: $title },
+              contents: { en: $body },
+              url: $url
+            }')
+
+          curl -s -X POST "https://api.onesignal.com/notifications" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -H "Authorization: Key $ONESIGNAL_REST_API_KEY" \
+            -d "$PAYLOAD"
