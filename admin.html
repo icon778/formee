@@ -106,7 +106,32 @@
 
     <!-- TAB 1: FOR MEE -->
     <section id="tab-formee" class="space-y-4">
-      <div class="glass rounded-3xl p-5 space-y-3.5">
+      <!-- AI Gen Card for For Mee -->
+      <div class="glass rounded-3xl p-4 sm:p-5 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-base">✨</span>
+          <h3 class="font-my text-sm font-bold text-pink-100">AI နဲ့ For Mee စာအရင်ရေးကြည့်ရန်</h3>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="fm-gen-love" type="button"
+            class="py-2.5 px-2 rounded-2xl text-xs font-semibold bg-pink-500/20 hover:bg-pink-500/30 border border-pink-300/35 text-pink-100 transition flex items-center justify-center gap-1">
+            <span>💖</span>
+            <span>Sweet Love</span>
+          </button>
+          <button id="fm-gen-poetic" type="button"
+            class="py-2.5 px-2 rounded-2xl text-xs font-semibold bg-rose-400/15 hover:bg-rose-400/25 border border-rose-300/35 text-rose-100 transition flex items-center justify-center gap-1">
+            <span>🌸</span>
+            <span>Poetic</span>
+          </button>
+          <button id="fm-gen-miss" type="button"
+            class="py-2.5 px-2 rounded-2xl text-xs font-semibold bg-fuchsia-400/15 hover:bg-fuchsia-400/25 border border-fuchsia-300/35 text-fuchsia-100 transition flex items-center justify-center gap-1">
+            <span>🥺</span>
+            <span>Miss You</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="formee-form-card" class="glass rounded-3xl p-5 space-y-3.5">
         <div class="flex items-center justify-between">
           <h2 id="formee-form-heading" class="font-my text-sm font-bold text-pink-100">💌 စာအသစ် ထည့်ရန်</h2>
           <button id="formee-cancel-edit" type="button" class="hidden text-xs text-rose-300 underline">Cancel Edit</button>
@@ -260,7 +285,7 @@
         </div>
 
         <div>
-          <label class="block text-[11px] text-pink-200/75 mb-1">Gemini API Key (Daily Gen Preview အတွက်)</label>
+          <label class="block text-[11px] text-pink-200/75 mb-1">Gemini API Key (AI Gen Preview အတွက်)</label>
           <input id="cfg-gemini" type="password" placeholder="AIza..." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
 
@@ -272,7 +297,7 @@
         <div class="rounded-2xl bg-black/25 border border-pink-300/15 p-3.5 text-[11px] font-my text-pink-200/80 leading-relaxed space-y-1">
           <p class="font-bold text-pink-100">မှတ်ချက် —</p>
           <p>1. GitHub Token မှာ <b>Contents: Read and write</b> နဲ့ <b>Actions: Read and write</b> ပါရပါမယ်။</p>
-          <p>2. Gemini API Key ထည့်ထားမှ Admin ထဲက Morning / Day / Night Gen ခလုတ်တွေနဲ့ စာသားအရင်ရေးပြပေးနိုင်မှာပါ။</p>
+          <p>2. Gemini API Key ထည့်ထားမှ For Mee နဲ့ Daily နှစ်ခုလုံးက AI Gen ခလုတ်တွေ သုံးလို့ရမှာပါ။</p>
         </div>
       </div>
     </section>
@@ -440,6 +465,30 @@
       };
     }
 
+    async function callGeminiJSON(prompt) {
+      const { geminiKey } = getGitHubConfig();
+      if (!geminiKey) {
+        throw new Error('⚙️ Setup tab မှာ Gemini API Key အရင်ထည့်ပေးပါ');
+      }
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.95
+          }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || 'Gemini API Error');
+      }
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      return JSON.parse(rawText);
+    }
+
     // ==================== AUTO AI WORKFLOW ON/OFF ====================
     let isAutoAiActive = null;
     const autoAiStatusText = document.getElementById('auto-ai-status-text');
@@ -520,14 +569,37 @@
       }
     });
 
-    // ==================== AI PREVIEW GENERATOR (MORNING / DAY / NIGHT) ====================
-    async function genDailyPreview(mode) {
-      const { geminiKey } = getGitHubConfig();
-      if (!geminiKey) {
-        showStatus('⚙️ Setup tab မှာ Gemini API Key အရင်ထည့်ပေးပါ', true);
-        return;
+    // ==================== AI PREVIEW FOR FOR MEE ====================
+    async function genFormeePreview(style) {
+      const recent = formeeData.slice(-4).map(i => i.title).join(', ');
+      let prompt = '';
+      if (style === 'love') {
+        prompt = `Write a heartfelt, deeply romantic love letter in natural Burmese (မြန်မာလို စိတ်ထဲက လှိုက်လှိုက်လှဲလှဲ ချစ်ခြင်းမေတ္တာဖွဲ့စာ) for a girl nicknamed 'Mee' (မီး) from her boyfriend 'Ko Ko' (ကိုကို). Keep it sincere, emotional, 4-6 lines, using \n for line breaks. Avoid repeating these titles: [${recent}]. Return ONLY valid JSON with keys: title (short poetic English title like 'Pure Devotion' or 'Always Yours'), text (the Burmese letter).`;
+      } else if (style === 'poetic') {
+        prompt = `Write a soft, dreamy, poetic Burmese verse/prose (မြန်မာလို ကဗျာဆန်ဆန် နူးညံ့တဲ့ စာသား) describing her beauty and how special she is, for 'Mee' (မီး) from 'Ko Ko' (ကိုကို). 4-6 poetic lines using \n for line breaks. Avoid repeating these titles: [${recent}]. Return ONLY valid JSON with keys: title (short poetic English title), text (the Burmese poem/prose).`;
+      } else {
+        prompt = `Write a tender, warm 'missing you' message in natural Burmese (မြန်မာလို သတိရနေကြောင်း ကြင်နာစွာ ရေးဖွဲ့ထားတဲ့စာ) for 'Mee' (မီး) from 'Ko Ko' (ကိုကို). 4-5 lines using \n for line breaks. Avoid repeating these titles: [${recent}]. Return ONLY valid JSON with keys: title (short English title), text (the Burmese message).`;
       }
 
+      showStatus('✨ For Mee စာသား AI ရေးနေပါသည်...');
+      try {
+        const parsed = await callGeminiJSON(prompt);
+        document.getElementById('fm-title').value = parsed.title || 'For Mee';
+        document.getElementById('fm-date').value = getTodayISO();
+        document.getElementById('fm-text').value = parsed.text || '';
+        showStatus('✨ AI ရေးပြီးပါပြီ! စာသားကို စစ်ကြည့်ပြီး Add & Push to GitHub နှိပ်ပါ 💌');
+        document.getElementById('formee-form-card').scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        showStatus(err.message, true);
+      }
+    }
+
+    document.getElementById('fm-gen-love').addEventListener('click', () => genFormeePreview('love'));
+    document.getElementById('fm-gen-poetic').addEventListener('click', () => genFormeePreview('poetic'));
+    document.getElementById('fm-gen-miss').addEventListener('click', () => genFormeePreview('miss'));
+
+    // ==================== AI PREVIEW FOR DAILY (MORNING / DAY / NIGHT) ====================
+    async function genDailyPreview(mode) {
       const recent = dailyData.slice(-4).map(i => `${i.title}: ${i.text}`).join(' | ');
       let prompt = '';
       let defaultMood = '🌷';
@@ -543,37 +615,18 @@
         prompt = `Write a short, sweet, romantic good-night message in natural Burmese (မြန်မာလို နွေးထွေးပြီး ဂရုစိုက်တဲ့ ညအိပ်ရာဝင်စကား) for a girl nicknamed 'Mee' (မီး) from her boyfriend 'Ko Ko' (ကိုကို). Remind her gently to rest well, sleep tight, and have sweet dreams. Keep it warm, genuine, 2-3 sentences, with 1-2 cute emojis. Avoid repeating: [${recent}]. Return ONLY valid JSON with keys: mood (single emoji like 🌙 or ✨ or 💖), title (short title under 4 words), text (the Burmese message).`;
       }
 
-      showStatus('✨ AI စာသား ရေးနေပါသည်...');
+      showStatus('✨ Daily စာသား AI ရေးနေပါသည်...');
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              temperature: 0.95
-            }
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data?.error?.message || 'Gemini API Error');
-        }
-
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const parsed = JSON.parse(rawText);
-
+        const parsed = await callGeminiJSON(prompt);
         selectMoodChip(parsed.mood || defaultMood);
         document.getElementById('dl-title').value = parsed.title || 'For Mee';
         document.getElementById('dl-date').value = getTodayISO();
         document.getElementById('dl-text').value = parsed.text || '';
 
-        showStatus('✨ AI ရေးပြီးပါပြီ! စာသားကို စစ်ကြည့်ပြီး Add & Push to GitHub နှိပ်ပါ 💖');
+        showStatus('✨ AI ရေးပြီးပါပြီ! စာသားကို စစ်ကြည့်ပြီး Add & Push to GitHub နှိပ်ပါ 🌷');
         document.getElementById('daily-form-card').scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
-        showStatus('AI Error: ' + err.message, true);
+        showStatus(err.message, true);
       }
     }
 
@@ -683,7 +736,7 @@
       document.getElementById('formee-form-heading').textContent = '✏️ စာကို ပြင်ဆင်ရန်';
       document.getElementById('fm-save-btn').textContent = 'Update & Push to GitHub 🚀';
       document.getElementById('formee-cancel-edit').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('formee-form-card').scrollIntoView({ behavior: 'smooth' });
     };
 
     document.getElementById('formee-cancel-edit').addEventListener('click', () => {
