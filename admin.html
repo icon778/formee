@@ -3,920 +3,1004 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Her' World — Admin</title>
-
-  <!-- PWA Install Meta for Admin -->
-  <link rel="manifest" href="admin-manifest.json" />
+  <title>Her' Admin</title>
   <meta name="theme-color" content="#120810" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Her' Admin" />
-  <link rel="icon" type="image/jpeg" href="her/hero.jpg" />
-  <link rel="apple-touch-icon" href="her/hero.jpg" />
-  <meta name="robots" content="noindex, nofollow" />
-
+  <link rel="manifest" href="/admin-manifest.json" />
+  <link rel="apple-touch-icon" href="/her/hero.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg-dark: #120810;
+      --bg-velvet: #291122;
+      --card-bg: rgba(41, 17, 34, 0.78);
+      --border: rgba(244, 114, 182, 0.25);
+      --accent: #f472b6;
+      --accent-soft: #fda4af;
+      --text: #fdf2f8;
+      --muted: #d8b4c6;
+      --danger: #fb7185;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      background: radial-gradient(circle at top right, #291122, #120810 65%);
-      color: #fde8f2;
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
+      margin: 0;
       min-height: 100vh;
+      background: radial-gradient(circle at top right, #2e1026 0%, var(--bg-dark) 62%);
+      color: var(--text);
+      font-family: 'Noto Sans Myanmar', 'Padauk', sans-serif;
+      padding: 16px 14px 48px;
     }
-    .font-serif-disp { font-family: 'Playfair Display', serif; }
-    .font-my { font-family: 'Noto Sans Myanmar', sans-serif; }
-    .glass {
-      background: rgba(34, 13, 29, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 170, 212, 0.24);
-      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45);
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
     }
-    .input-dark {
-      background: rgba(18, 8, 16, 0.78);
-      border: 1px solid rgba(255, 170, 212, 0.25);
-      color: #fde8f2;
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--accent-soft);
+      letter-spacing: 0.5px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-soft);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: rgba(18, 8, 16, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
       outline: none;
-      transition: border-color 0.2s ease;
     }
-    .input-dark:focus {
-      border-color: #ff69b4;
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
     }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #ff69b4, #e84393);
-      color: #fff;
+
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(244, 114, 182, 0.14);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #db2777, #ec4899);
       border-color: transparent;
-      box-shadow: 0 6px 18px rgba(255, 105, 180, 0.35);
+      color: #fff;
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      border-radius: 10px;
+    }
+
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.16);
+      border-color: rgba(251, 113, 133, 0.4);
+      color: #fecdd3;
+    }
+
+    .btn-success {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: rgba(74, 222, 128, 0.4);
+      color: #bbf7d0;
+    }
+
+    .ai-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 11px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(18, 8, 16, 0.65);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(219, 39, 119, 0.35), rgba(244, 114, 182, 0.25));
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .list-item {
+      background: rgba(18, 8, 16, 0.6);
+      border: 1px solid rgba(244, 114, 182, 0.18);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .list-meta {
+      font-size: 0.76rem;
+      color: var(--accent-soft);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .list-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .list-text {
+      font-size: 0.86rem;
+      color: #f3e8ee;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      margin-bottom: 8px;
+    }
+
+    .list-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .lock-screen {
+      max-width: 380px;
+      margin: 70px auto 0;
+      text-align: center;
+    }
+
+    .status-pill {
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(18, 8, 16, 0.7);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #291122;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      z-index: 9999;
+      max-width: 92vw;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
     }
   </style>
 </head>
-<body class="p-4 sm:p-6">
-
-  <!-- PASSCODE LOCK SCREEN -->
-  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#120810]/95 backdrop-blur-xl">
-    <div class="glass rounded-3xl max-w-xs w-full p-6 text-center">
-      <div class="text-4xl mb-2">🔐</div>
-      <h1 class="font-serif-disp text-2xl font-bold text-pink-100">Admin Access</h1>
-      <p class="font-my text-xs text-pink-200/75 mt-1 mb-4">Passcode ရိုက်ထည့်ပါ</p>
-      <input id="passcode-input" type="password" inputmode="numeric" placeholder="••••"
-        class="input-dark w-full rounded-2xl px-4 py-3 text-center text-lg tracking-[0.4em] mb-3" />
-      <button id="unlock-btn" type="button"
-        class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold text-sm shadow-lg hover:opacity-95 transition">
-        Unlock
-      </button>
-      <p id="lock-error" class="hidden font-my text-xs text-rose-400 mt-2.5">Passcode မှားနေပါတယ်</p>
-    </div>
+<body>
+  <!-- Lock Screen -->
+  <div id="lock-screen" class="card lock-screen">
+    <div class="brand" style="margin-bottom: 6px;">Her' Admin</div>
+    <p style="font-size: 0.85rem; color: var(--muted); margin: 0 0 14px;">Passcode ထည့်ပြီး ဝင်ပါ</p>
+    <input id="passcode-input" type="password" inputmode="numeric" placeholder="Passcode..." />
+    <button class="btn btn-primary" onclick="unlockAdmin()">Unlock</button>
   </div>
 
-  <!-- MAIN ADMIN PANEL -->
-  <div id="admin-app" class="hidden max-w-2xl mx-auto space-y-5 pb-16">
-    <!-- Top Header -->
-    <div class="glass rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2 flex-wrap">
-      <div>
-        <h1 class="font-serif-disp text-2xl font-bold text-pink-100">Her' World Admin</h1>
-        <p class="font-my text-xs text-pink-200/70">For Mee &amp; Daily Manager</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="install-admin-btn" type="button" class="hidden px-3.5 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-md">
-          📲 Install
-        </button>
-        <a href="index.html" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-pink-500/15 border border-pink-300/25 text-pink-100 hover:bg-pink-500/30 transition">
-          View Site ↗
-        </a>
-        <button id="lock-now-btn" type="button" class="px-3 py-2 rounded-full text-xs font-semibold bg-rose-500/15 border border-rose-300/25 text-rose-200">
-          Lock
-        </button>
+  <!-- Main App -->
+  <div id="main-app" class="container hidden">
+    <div class="header">
+      <div class="brand">Her' Admin</div>
+      <div class="header-actions">
+        <button id="install-btn" class="btn btn-sm hidden" onclick="installPWA()">Install</button>
+        <button class="btn btn-sm" onclick="toggleSetup()">⚙️ Setup</button>
       </div>
     </div>
 
-    <!-- Status Toast -->
-    <div id="status-banner" class="hidden glass rounded-2xl px-4 py-3 text-xs sm:text-sm font-my text-pink-100 border-pink-400/50"></div>
+    <!-- Setup Card -->
+    <div id="setup-card" class="card hidden">
+      <div class="card-title">
+        <span>⚙️ GitHub & Gemini Setup</span>
+        <button class="btn btn-sm" onclick="toggleSetup(false)">Close</button>
+      </div>
+      <label>GitHub Repo (owner/repo)</label>
+      <input id="cfg-repo" type="text" placeholder="icon778/formee" />
+      <label>Branch</label>
+      <input id="cfg-branch" type="text" placeholder="main" />
+      <label>GitHub Fine-grained PAT (Contents + Actions: Read &amp; write)</label>
+      <input id="cfg-token" type="password" placeholder="github_pat_..." />
+      <label>Gemini API Key (AI စာသားထုတ်ရန်)</label>
+      <input id="cfg-gemini" type="password" placeholder="AIza..." />
+      <button class="btn btn-primary" onclick="saveConfig()">Save Setup</button>
+    </div>
+
+    <!-- Auto Daily AI Workflow Toggle -->
+    <div class="card">
+      <div class="card-title">
+        <span>🤖 Auto Daily AI (6 AM &amp; 8:30 PM)</span>
+        <span id="auto-status-pill" class="status-pill">Checking...</span>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button id="auto-toggle-btn" class="btn" style="flex:1;" onclick="toggleAutoDaily()">Turn ON / OFF</button>
+        <button class="btn btn-sm" onclick="checkAutoDailyStatus()">↻</button>
+      </div>
+    </div>
 
     <!-- Tabs -->
-    <div class="grid grid-cols-3 gap-2">
-      <button type="button" class="tab-btn active glass py-2.5 rounded-2xl text-xs sm:text-sm font-semibold" data-tab="formee">💌 For Mee</button>
-      <button type="button" class="tab-btn glass py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-pink-200/80" data-tab="daily">🌷 Daily</button>
-      <button type="button" class="tab-btn glass py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-pink-200/80" data-tab="settings">⚙️ Setup</button>
+    <div class="tabs">
+      <button id="tab-daily" class="tab-btn active" onclick="switchTab('daily')">🌙 Daily Moments</button>
+      <button id="tab-mee" class="tab-btn" onclick="switchTab('mee')">💌 For Mee</button>
     </div>
 
-    <!-- TAB 1: FOR MEE -->
-    <section id="tab-formee" class="space-y-4">
-      <!-- AI Gen Card for For Mee -->
-      <div class="glass rounded-3xl p-4 sm:p-5 space-y-2.5">
-        <div class="flex items-center gap-2">
-          <span class="text-base">✨</span>
-          <h3 class="font-my text-sm font-bold text-pink-100">AI နဲ့ For Mee စာအရင်ရေးကြည့်ရန်</h3>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <button id="fm-gen-love" type="button"
-            class="py-2.5 px-2 rounded-2xl text-xs font-semibold bg-pink-500/20 hover:bg-pink-500/30 border border-pink-300/35 text-pink-100 transition flex items-center justify-center gap-1">
-            <span>💖</span>
-            <span>Sweet Love</span>
-          </button>
-          <button id="fm-gen-poetic" type="button"
-            class="py-2.5 px-2 rounded-2xl text-xs font-semibold bg-rose-400/15 hover:bg-rose-400/25 border border-rose-300/35 text-rose-100 transition flex items-center justify-center gap-1">
-            <span>🌸</span>
-            <span>Poetic</span>
-          </button>
-          <button id="fm-gen-miss" type="button"
-            class="py-2.5 px-2 rounded-2xl text-xs font-semibold bg-fuchsia-400/15 hover:bg-fuchsia-400/25 border border-fuchsia-300/35 text-fuchsia-100 transition flex items-center justify-center gap-1">
-            <span>🥺</span>
-            <span>Miss You</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="formee-form-card" class="glass rounded-3xl p-5 space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h2 id="formee-form-heading" class="font-my text-sm font-bold text-pink-100">💌 စာအသစ် ထည့်ရန်</h2>
-          <button id="formee-cancel-edit" type="button" class="hidden text-xs text-rose-300 underline">Cancel Edit</button>
+    <!-- DAILY SECTION -->
+    <div id="section-daily">
+      <div class="card">
+        <div class="card-title">
+          <span id="daily-form-heading">✨ Daily အသစ်ရေးရန်</span>
+          <button id="daily-cancel-btn" class="btn btn-sm hidden" onclick="resetDailyForm()">Cancel Edit</button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label>AI Preview (နှိပ်ပြီး စာသားအရင်စစ်ပါ)</label>
+        <div class="ai-row">
+          <button type="button" class="btn btn-sm" onclick="generateDailyPreview('morning', this)">☀️ Morning</button>
+          <button type="button" class="btn btn-sm" onclick="generateDailyPreview('day', this)">🌤️ Day</button>
+          <button type="button" class="btn btn-sm" onclick="generateDailyPreview('night', this)">🌙 Night</button>
+        </div>
+
+        <div class="row-2">
           <div>
-            <label class="block text-[11px] text-pink-200/75 mb-1">Title</label>
-            <input id="fm-title" type="text" placeholder="ဥပမာ - Pure Intention" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            <label>Date (YYYY-MM-DD)</label>
+            <input id="daily-date" type="date" />
           </div>
           <div>
-            <label class="block text-[11px] text-pink-200/75 mb-1">Date (YYYY-MM-DD)</label>
-            <input id="fm-date" type="date" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            <label>Mood</label>
+            <input id="daily-mood" type="text" placeholder="☀️ Good Morning" />
           </div>
         </div>
 
-        <div>
-          <label class="block text-[11px] text-pink-200/75 mb-1">Text</label>
-          <textarea id="fm-text" rows="5" placeholder="မီးအတွက် စာသားလေး ရေးပါ..." class="input-dark font-my w-full rounded-xl px-3.5 py-2.5 text-sm leading-relaxed"></textarea>
-        </div>
+        <label>Title</label>
+        <input id="daily-title" type="text" placeholder="ခေါင်းစဉ်..." />
 
-        <button id="fm-save-btn" type="button"
-          class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold text-sm shadow-lg hover:opacity-95 transition">
-          Add &amp; Push to GitHub 🚀
-        </button>
+        <label>Message</label>
+        <textarea id="daily-text" placeholder="စာသား..."></textarea>
+
+        <button id="daily-save-btn" class="btn btn-primary" onclick="saveDailyEntry()">GitHub ပေါ် တင်မယ်</button>
       </div>
 
-      <!-- Existing For Mee List -->
-      <div class="glass rounded-3xl p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-pink-100">Saved Letters (<span id="fm-count">0</span>)</h3>
-          <button id="fm-reload-btn" type="button" class="text-xs text-pink-300 hover:underline">↻ Refresh</button>
+      <div class="card">
+        <div class="card-title">
+          <span>📜 Daily List (<span id="daily-count">0</span>)</span>
+          <button class="btn btn-sm" onclick="loadDailyList()">↻ Refresh</button>
         </div>
-        <div id="fm-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+        <div id="daily-list"></div>
       </div>
-    </section>
+    </div>
 
-    <!-- TAB 2: DAILY -->
-    <section id="tab-daily" class="hidden space-y-4">
-      <!-- Auto Morning & Night AI Control Card -->
-      <div class="glass rounded-3xl p-4 sm:p-5 space-y-3">
-        <div class="flex items-center justify-between gap-3">
+    <!-- FOR MEE SECTION -->
+    <div id="section-mee" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="mee-form-heading">💌 For Mee အသစ်ရေးရန်</span>
+          <button id="mee-cancel-btn" class="btn btn-sm hidden" onclick="resetMeeForm()">Cancel Edit</button>
+        </div>
+
+        <label>AI Preview (နှိပ်ပြီး စာသားအရင်စစ်ပါ)</label>
+        <div class="ai-row">
+          <button type="button" class="btn btn-sm" onclick="generateMeePreview('sweet', this)">💖 Sweet Love</button>
+          <button type="button" class="btn btn-sm" onclick="generateMeePreview('poetic', this)">🌸 Poetic</button>
+          <button type="button" class="btn btn-sm" onclick="generateMeePreview('miss', this)">🥺 Miss You</button>
+        </div>
+
+        <div class="row-2">
           <div>
-            <div class="flex items-center gap-2">
-              <span class="text-base">🤖</span>
-              <h3 class="font-my text-sm font-bold text-pink-100">Auto Daily AI (6 AM &amp; 10 PM)</h3>
-            </div>
-            <p id="auto-ai-status-text" class="font-my text-[11px] text-pink-200/75 mt-1">Status စစ်ဆေးနေပါသည်...</p>
-          </div>
-          <button id="auto-ai-toggle-btn" type="button"
-            class="px-4 py-2 rounded-2xl text-xs font-bold bg-pink-500/20 border border-pink-300/30 text-pink-100 shrink-0 transition">
-            Checking...
-          </button>
-        </div>
-
-        <!-- AI Preview Gen Buttons (Morning / Day / Night) -->
-        <div class="pt-2 border-t border-pink-300/15 space-y-2">
-          <p class="font-my text-[11px] text-pink-200/75">AI နဲ့ စာသားအရင်ရေးကြည့်ရန် (စိတ်ကြိုက်ပြင်ပြီးမှ တင်နိုင်သည်) —</p>
-          <div class="grid grid-cols-3 gap-2">
-            <button id="gen-morning-btn" type="button"
-              class="py-2.5 px-2 rounded-2xl text-xs font-semibold bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/35 text-amber-100 transition flex items-center justify-center gap-1">
-              <span>☀️</span>
-              <span>Morning</span>
-            </button>
-            <button id="gen-day-btn" type="button"
-              class="py-2.5 px-2 rounded-2xl text-xs font-semibold bg-sky-400/15 hover:bg-sky-400/25 border border-sky-300/35 text-sky-100 transition flex items-center justify-center gap-1">
-              <span>🌤️</span>
-              <span>Day</span>
-            </button>
-            <button id="gen-night-btn" type="button"
-              class="py-2.5 px-2 rounded-2xl text-xs font-semibold bg-violet-400/15 hover:bg-violet-400/25 border border-violet-300/35 text-violet-100 transition flex items-center justify-center gap-1">
-              <span>🌙</span>
-              <span>Night</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div id="daily-form-card" class="glass rounded-3xl p-5 space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h2 id="daily-form-heading" class="font-my text-sm font-bold text-pink-100">🌷 Daily မှတ်တမ်းအသစ် ထည့်ရန်</h2>
-          <button id="daily-cancel-edit" type="button" class="hidden text-xs text-rose-300 underline">Cancel Edit</button>
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-pink-200/75 mb-1.5">Mood Emoji</label>
-          <div class="flex flex-wrap gap-2" id="mood-picker">
-            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-pink-500/30 border border-pink-400 text-base" data-mood="🌷">🌷</button>
-            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="☀️">☀️</button>
-            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="🌤️">🌤️</button>
-            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="🌙">🌙</button>
-            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="✨">✨</button>
-            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="💖">💖</button>
-            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="☕">☕</button>
-            <button type="button" class="mood-chip px-3 py-1.5 rounded-xl bg-white/5 border border-pink-300/20 text-base" data-mood="🌸">🌸</button>
-          </div>
-          <input id="dl-mood" type="hidden" value="🌷" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] text-pink-200/75 mb-1">Title</label>
-            <input id="dl-title" type="text" placeholder="ဥပမာ - Morning Coffee" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            <label>Date (YYYY-MM-DD)</label>
+            <input id="mee-date" type="date" />
           </div>
           <div>
-            <label class="block text-[11px] text-pink-200/75 mb-1">Date (YYYY-MM-DD)</label>
-            <input id="dl-date" type="date" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            <label>Photo Path (Optional)</label>
+            <input id="mee-photo" type="text" placeholder="her/her-1.jpg" />
           </div>
         </div>
 
-        <div>
-          <label class="block text-[11px] text-pink-200/75 mb-1">Text</label>
-          <textarea id="dl-text" rows="4" placeholder="ဒီနေ့အတွက် အမှတ်တရလေး ရေးပါ..." class="input-dark font-my w-full rounded-xl px-3.5 py-2.5 text-sm leading-relaxed"></textarea>
-        </div>
+        <label>Title</label>
+        <input id="mee-title" type="text" placeholder="ခေါင်းစဉ်..." />
 
-        <button id="dl-save-btn" type="button"
-          class="w-full py-3 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white font-semibold text-sm shadow-lg hover:opacity-95 transition">
-          Add &amp; Push to GitHub 🚀
-        </button>
+        <label>Message</label>
+        <textarea id="mee-text" placeholder="စာသား..."></textarea>
+
+        <button id="mee-save-btn" class="btn btn-primary" onclick="saveMeeEntry()">GitHub ပေါ် တင်မယ်</button>
       </div>
 
-      <!-- Existing Daily List -->
-      <div class="glass rounded-3xl p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-pink-100">Saved Daily Moments (<span id="dl-count">0</span>)</h3>
-          <button id="dl-reload-btn" type="button" class="text-xs text-pink-300 hover:underline">↻ Refresh</button>
+      <div class="card">
+        <div class="card-title">
+          <span>💌 For Mee List (<span id="mee-count">0</span>)</span>
+          <button class="btn btn-sm" onclick="loadMeeList()">↻ Refresh</button>
         </div>
-        <div id="dl-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+        <div id="mee-list"></div>
       </div>
-    </section>
-
-    <!-- TAB 3: SETUP -->
-    <section id="tab-settings" class="hidden space-y-4">
-      <div class="glass rounded-3xl p-5 space-y-3.5">
-        <h2 class="font-my text-sm font-bold text-pink-100">⚙️ ချိတ်ဆက်မှုများ (သင့်ဖုန်းထဲတွင်သာ သိမ်းသည်)</h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] text-pink-200/75 mb-1">GitHub Repo (owner/repo)</label>
-            <input id="cfg-repo" type="text" value="icon778/formee" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
-          </div>
-          <div>
-            <label class="block text-[11px] text-pink-200/75 mb-1">Branch</label>
-            <input id="cfg-branch" type="text" value="main" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-pink-200/75 mb-1">GitHub Personal Access Token (PAT)</label>
-          <input id="cfg-token" type="password" placeholder="github_pat_... or ghp_..." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-pink-200/75 mb-1">Gemini API Key (AI Gen Preview အတွက်)</label>
-          <input id="cfg-gemini" type="password" placeholder="AIza..." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
-        </div>
-
-        <button id="save-cfg-btn" type="button"
-          class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold text-sm">
-          Save Settings
-        </button>
-
-        <div class="rounded-2xl bg-black/25 border border-pink-300/15 p-3.5 text-[11px] font-my text-pink-200/80 leading-relaxed space-y-1">
-          <p class="font-bold text-pink-100">မှတ်ချက် —</p>
-          <p>1. GitHub Token မှာ <b>Contents: Read and write</b> နဲ့ <b>Actions: Read and write</b> ပါရပါမယ်။</p>
-          <p>2. Gemini API Key ထည့်ထားမှ For Mee နဲ့ Daily နှစ်ခုလုံးက AI Gen ခလုတ်တွေ သုံးလို့ရမှာပါ။</p>
-        </div>
-      </div>
-    </section>
+    </div>
   </div>
 
+  <div id="toast"></div>
+
   <script>
-    // PWA Service Worker + Install Prompt
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/OneSignalSDKWorker.js').catch(() => {});
-    }
+    const ADMIN_PASSCODE = '1110';
+    const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
     let deferredPrompt = null;
-    const installBtn = document.getElementById('install-admin-btn');
+    let dailyItems = [];
+    let dailySha = null;
+    let dailyEditIdx = -1;
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.classList.remove('hidden');
-    });
+    let meeItems = [];
+    let meeSha = null;
+    let meeEditIdx = -1;
 
-    installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      installBtn.classList.add('hidden');
-    });
+    let autoWorkflowState = 'unknown';
 
-    const ADMIN_PASSCODE = '1110';
-    const WORKFLOW_FILE = 'auto-daily.yml';
-
-    const STORAGE_KEYS = {
-      unlocked: 'formee_admin_unlocked',
-      repo: 'formee_gh_repo',
-      branch: 'formee_gh_branch',
-      token: 'formee_gh_token',
-      gemini: 'formee_gemini_key'
-    };
-
-    const lockScreen = document.getElementById('lock-screen');
-    const adminApp = document.getElementById('admin-app');
-    const passcodeInput = document.getElementById('passcode-input');
-    const lockError = document.getElementById('lock-error');
-    const statusBanner = document.getElementById('status-banner');
-
-    function showStatus(msg, isError = false) {
-      statusBanner.textContent = msg;
-      statusBanner.classList.remove('hidden', 'border-pink-400/50', 'border-rose-500', 'text-rose-200');
-      statusBanner.classList.add(isError ? 'border-rose-500' : 'border-pink-400/50');
-      if (isError) statusBanner.classList.add('text-rose-200');
-      clearTimeout(window._stTimer);
-      window._stTimer = setTimeout(() => statusBanner.classList.add('hidden'), 6000);
+    function showToast(msg, duration = 3200) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), duration);
     }
 
-    function unlockApp() {
-      sessionStorage.setItem(STORAGE_KEYS.unlocked, '1');
-      lockScreen.classList.add('hidden');
-      adminApp.classList.remove('hidden');
-      loadAllData();
-      checkAutoAiStatus();
+    function getMyanmarToday() {
+      const now = new Date();
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      const mmt = new Date(utc + 6.5 * 3600000);
+      const y = mmt.getFullYear();
+      const m = String(mmt.getMonth() + 1).padStart(2, '0');
+      const d = String(mmt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
-    if (sessionStorage.getItem(STORAGE_KEYS.unlocked) === '1') {
-      unlockApp();
-    }
-
-    document.getElementById('unlock-btn').addEventListener('click', () => {
-      if (passcodeInput.value.trim() === ADMIN_PASSCODE) {
-        lockError.classList.add('hidden');
-        unlockApp();
-      } else {
-        lockError.classList.remove('hidden');
-      }
-    });
-
-    passcodeInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('unlock-btn').click();
-    });
-
-    document.getElementById('lock-now-btn').addEventListener('click', () => {
-      sessionStorage.removeItem(STORAGE_KEYS.unlocked);
-      passcodeInput.value = '';
-      adminApp.classList.add('hidden');
-      lockScreen.classList.remove('hidden');
-    });
-
-    // Tabs
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          b.classList.remove('active');
-          b.classList.add('text-pink-200/80');
-        });
-        btn.classList.add('active');
-        btn.classList.remove('text-pink-200/80');
-        ['formee', 'daily', 'settings'].forEach(t => {
-          document.getElementById(`tab-${t}`).classList.toggle('hidden', btn.dataset.tab !== t);
-        });
-      });
-    });
-
-    function selectMoodChip(mood) {
-      document.getElementById('dl-mood').value = mood;
-      document.querySelectorAll('.mood-chip').forEach(c => {
-        if (c.dataset.mood === mood) {
-          c.classList.add('bg-pink-500/30', 'border-pink-400');
-          c.classList.remove('bg-white/5', 'border-pink-300/20');
-        } else {
-          c.classList.remove('bg-pink-500/30', 'border-pink-400');
-          c.classList.add('bg-white/5', 'border-pink-300/20');
-        }
-      });
-    }
-
-    document.querySelectorAll('.mood-chip').forEach(chip => {
-      chip.addEventListener('click', () => selectMoodChip(chip.dataset.mood));
-    });
-
-    function getTodayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-    document.getElementById('fm-date').value = getTodayISO();
-    document.getElementById('dl-date').value = getTodayISO();
-
-    // Config
-    const cfgRepo = document.getElementById('cfg-repo');
-    const cfgBranch = document.getElementById('cfg-branch');
-    const cfgToken = document.getElementById('cfg-token');
-    const cfgGemini = document.getElementById('cfg-gemini');
-
-    cfgRepo.value = localStorage.getItem(STORAGE_KEYS.repo) || 'icon778/formee';
-    cfgBranch.value = localStorage.getItem(STORAGE_KEYS.branch) || 'main';
-    cfgToken.value = localStorage.getItem(STORAGE_KEYS.token) || '';
-    cfgGemini.value = localStorage.getItem(STORAGE_KEYS.gemini) || '';
-
-    document.getElementById('save-cfg-btn').addEventListener('click', () => {
-      localStorage.setItem(STORAGE_KEYS.repo, cfgRepo.value.trim() || 'icon778/formee');
-      localStorage.setItem(STORAGE_KEYS.branch, cfgBranch.value.trim() || 'main');
-      localStorage.setItem(STORAGE_KEYS.token, cfgToken.value.trim());
-      localStorage.setItem(STORAGE_KEYS.gemini, cfgGemini.value.trim());
-      showStatus('Settings သိမ်းပြီးပါပြီ ✅');
-      checkAutoAiStatus();
-    });
-
-    function utf8ToBase64(str) {
+    function b64EncodeUnicode(str) {
       const bytes = new TextEncoder().encode(str);
-      let binary = '';
-      bytes.forEach(b => binary += String.fromCharCode(b));
-      return btoa(binary);
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin);
     }
 
-    function base64ToUtf8(b64) {
-      const binary = atob(b64.replace(/\s/g, ''));
-      const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+    function b64DecodeUnicode(b64) {
+      const clean = (b64 || '').replace(/\n/g, '');
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new TextDecoder().decode(bytes);
     }
 
-    function getGitHubConfig() {
+    function getConfig() {
       return {
-        repo: (localStorage.getItem(STORAGE_KEYS.repo) || cfgRepo.value || 'icon778/formee').trim(),
-        branch: (localStorage.getItem(STORAGE_KEYS.branch) || cfgBranch.value || 'main').trim(),
-        token: (localStorage.getItem(STORAGE_KEYS.token) || cfgToken.value || '').trim(),
-        geminiKey: (localStorage.getItem(STORAGE_KEYS.gemini) || cfgGemini.value || '').trim()
+        repo: (localStorage.getItem('formee_gh_repo') || 'icon778/formee').trim(),
+        branch: (localStorage.getItem('formee_gh_branch') || 'main').trim(),
+        token: (localStorage.getItem('formee_gh_token') || '').trim(),
+        geminiKey: (localStorage.getItem('formee_gemini_key') || '').trim()
       };
     }
 
-    async function callGeminiJSON(prompt) {
-      const { geminiKey } = getGitHubConfig();
-      if (!geminiKey) {
-        throw new Error('⚙️ Setup tab မှာ Gemini API Key အရင်ထည့်ပေးပါ');
+    function loadConfigToInputs() {
+      const cfg = getConfig();
+      document.getElementById('cfg-repo').value = cfg.repo;
+      document.getElementById('cfg-branch').value = cfg.branch;
+      document.getElementById('cfg-token').value = cfg.token;
+      document.getElementById('cfg-gemini').value = cfg.geminiKey;
+    }
+
+    function saveConfig() {
+      localStorage.setItem('formee_gh_repo', document.getElementById('cfg-repo').value.trim() || 'icon778/formee');
+      localStorage.setItem('formee_gh_branch', document.getElementById('cfg-branch').value.trim() || 'main');
+      localStorage.setItem('formee_gh_token', document.getElementById('cfg-token').value.trim());
+      localStorage.setItem('formee_gemini_key', document.getElementById('cfg-gemini').value.trim());
+      showToast('✅ Setup သိမ်းပြီးပါပြီ');
+      toggleSetup(false);
+      initData();
+    }
+
+    function toggleSetup(force) {
+      const card = document.getElementById('setup-card');
+      if (typeof force === 'boolean') {
+        card.classList.toggle('hidden', !force);
+      } else {
+        card.classList.toggle('hidden');
       }
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+      if (!card.classList.contains('hidden')) loadConfigToInputs();
+    }
+
+    function unlockAdmin() {
+      const val = document.getElementById('passcode-input').value.trim();
+      if (val === ADMIN_PASSCODE) {
+        sessionStorage.setItem('formee_admin_unlocked', '1');
+        document.getElementById('lock-screen').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        initApp();
+      } else {
+        showToast('❌ Passcode မှားနေပါတယ်');
+      }
+    }
+
+    document.getElementById('passcode-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') unlockAdmin();
+    });
+
+    function switchTab(tab) {
+      const isDaily = tab === 'daily';
+      document.getElementById('tab-daily').classList.toggle('active', isDaily);
+      document.getElementById('tab-mee').classList.toggle('active', !isDaily);
+      document.getElementById('section-daily').classList.toggle('hidden', !isDaily);
+      document.getElementById('section-mee').classList.toggle('hidden', isDaily);
+    }
+
+    async function ghFetch(path, options = {}) {
+      const { repo, token } = getConfig();
+      if (!token) throw new Error('GitHub PAT မထည့်ရသေးပါ (Setup ထဲမှာ ထည့်ပါ)');
+      const res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
+        ...options,
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`GitHub ${res.status}: ${errText}`);
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    async function readJsonFile(filePath) {
+      const { branch } = getConfig();
+      try {
+        const data = await ghFetch(`/contents/${filePath}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`);
+        const text = b64DecodeUnicode(data.content);
+        const parsed = JSON.parse(text);
+        return { items: Array.isArray(parsed) ? parsed : [], sha: data.sha };
+      } catch (err) {
+        if (String(err.message).includes('404')) {
+          return { items: [], sha: null };
+        }
+        throw err;
+      }
+    }
+
+    async function writeJsonFile(filePath, items, sha, commitMsg) {
+      const { branch } = getConfig();
+      const content = b64EncodeUnicode(JSON.stringify(items, null, 2) + '\n');
+      const body = { message: commitMsg, content, branch };
+      if (sha) body.sha = sha;
+      return ghFetch(`/contents/${filePath}`, {
+        method: 'PUT',
+        body: JSON.stringify(body)
+      });
+    }
+
+    // ---- GEMINI AI HELPER ----
+    async function callGeminiJSON(prompt) {
+      const { geminiKey } = getConfig();
+      if (!geminiKey) {
+        toggleSetup(true);
+        throw new Error('Gemini API Key မထည့်ရသေးပါ (Setup ထဲမှာ ထည့်ပါ)');
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
-            temperature: 0.95
+            temperature: 0.9
           }
         })
       });
-      const data = await res.json();
+
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data?.error?.message || 'Gemini API Error');
+        const apiMsg = data?.error?.message || `HTTP ${res.status}`;
+        throw new Error(`Gemini Error: ${apiMsg}`);
       }
+
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      return JSON.parse(rawText);
-    }
-
-    // ==================== AUTO AI WORKFLOW ON/OFF ====================
-    let isAutoAiActive = null;
-    const autoAiStatusText = document.getElementById('auto-ai-status-text');
-    const autoAiToggleBtn = document.getElementById('auto-ai-toggle-btn');
-
-    function renderAutoAiState() {
-      if (isAutoAiActive === true) {
-        autoAiStatusText.textContent = '🟢 ဖွင့်ထားပါတယ် (မနက် ၆:၀၀ & ည ၁၀:၀၀ Auto ပို့မည်)';
-        autoAiToggleBtn.textContent = 'Turn OFF';
-        autoAiToggleBtn.className = 'px-4 py-2 rounded-2xl text-xs font-bold bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 shrink-0 transition';
-      } else if (isAutoAiActive === false) {
-        autoAiStatusText.textContent = '🔴 ပိတ်ထားပါတယ် (Auto မပို့ပါ)';
-        autoAiToggleBtn.textContent = 'Turn ON';
-        autoAiToggleBtn.className = 'px-4 py-2 rounded-2xl text-xs font-bold bg-rose-500/25 border border-rose-400/50 text-rose-200 shrink-0 transition';
-      } else {
-        autoAiStatusText.textContent = 'Setup tab မှာ Token ထည့်ပြီးမှ စစ်နိုင်ပါမယ်';
-        autoAiToggleBtn.textContent = 'Retry';
-        autoAiToggleBtn.className = 'px-4 py-2 rounded-2xl text-xs font-bold bg-pink-500/20 border border-pink-300/30 text-pink-100 shrink-0 transition';
+      if (!rawText) {
+        throw new Error('Gemini မှ စာသားမရပါ');
       }
-    }
 
-    async function checkAutoAiStatus() {
-      const { repo, token } = getGitHubConfig();
-      if (!token) {
-        isAutoAiActive = null;
-        renderAutoAiState();
-        return;
-      }
+      const cleaned = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/```$/i, '')
+        .trim();
+
       try {
-        const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW_FILE}?t=${Date.now()}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: 'application/vnd.github+json'
-          }
-        });
-        if (!res.ok) throw new Error('Workflow not found');
-        const wf = await res.json();
-        isAutoAiActive = wf.state === 'active';
-        renderAutoAiState();
-      } catch (err) {
-        autoAiStatusText.textContent = 'auto-daily.yml ဖိုင် မတွေ့သေးပါ (သို့) Actions permission စစ်ပါ';
-        autoAiToggleBtn.textContent = 'Retry';
-        isAutoAiActive = null;
+        return JSON.parse(cleaned);
+      } catch (_) {
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (match) return JSON.parse(match[0]);
+        throw new Error('AI JSON format ဖတ်မရပါ');
       }
     }
 
-    autoAiToggleBtn.addEventListener('click', async () => {
-      const { repo, token } = getGitHubConfig();
-      if (!token) {
-        showStatus('⚙️ Setup tab မှာ GitHub Token အရင်ထည့်ပါ', true);
-        return;
-      }
-      if (isAutoAiActive === null) {
-        checkAutoAiStatus();
-        return;
-      }
+    // ---- DAILY AI PREVIEW ----
+    async function generateDailyPreview(slot, btnEl) {
+      const originalText = btnEl.textContent;
+      const allBtns = document.querySelectorAll('#section-daily .ai-row button');
+      allBtns.forEach(b => b.disabled = true);
+      btnEl.textContent = '⏳...';
 
-      const action = isAutoAiActive ? 'disable' : 'enable';
-      autoAiToggleBtn.textContent = '...';
       try {
-        const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW_FILE}/${action}`, {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: 'application/vnd.github+json'
-          }
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.message || 'Actions permission (Read & write) လိုအပ်ပါသည်');
+        let prompt = '';
+        if (slot === 'morning') {
+          prompt = `Write a short, warm, romantic Good Morning message in Burmese for a beloved girlfriend. Return ONLY valid JSON with exact keys: {"title": "short Burmese or English title with morning emoji", "mood": "☀️ Good Morning", "text": "2-3 sweet sentences in natural Burmese wishing her a happy day"}.`;
+        } else if (slot === 'day') {
+          prompt = `Write a short, caring, romantic Afternoon/Daytime check-in message in Burmese for a beloved girlfriend (asking if she ate lunch, reminding her not to get too tired, and saying I miss her). Return ONLY valid JSON with exact keys: {"title": "short Burmese or English title with sun/heart emoji", "mood": "🌤️ Thinking of You", "text": "2-3 sweet caring sentences in natural Burmese"}.`;
+        } else {
+          prompt = `Write a short, warm, romantic Good Night message in Burmese for a beloved girlfriend. Return ONLY valid JSON with exact keys: {"title": "short Burmese or English title with moon/star emoji", "mood": "🌙 Good Night", "text": "2-3 sweet comforting sentences in natural Burmese wishing her sweet dreams"}.`;
         }
-        isAutoAiActive = !isAutoAiActive;
-        renderAutoAiState();
-        showStatus(isAutoAiActive ? 'Auto Daily AI ကို ဖွင့်လိုက်ပါပြီ 🟢' : 'Auto Daily AI ကို ပိတ်လိုက်ပါပြီ 🔴');
+
+        const result = await callGeminiJSON(prompt);
+        document.getElementById('daily-date').value = document.getElementById('daily-date').value || getMyanmarToday();
+        document.getElementById('daily-mood').value = result.mood || (slot === 'morning' ? '☀️ Good Morning' : slot === 'day' ? '🌤️ Thinking of You' : '🌙 Good Night');
+        document.getElementById('daily-title').value = result.title || '';
+        document.getElementById('daily-text').value = result.text || '';
+        showToast('✨ စာသားထုတ်ပြီးပါပြီ! စစ်ပြီး တင်နိုင်ပါပြီ');
       } catch (err) {
-        showStatus(err.message, true);
-        checkAutoAiStatus();
+        console.error(err);
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        allBtns.forEach(b => b.disabled = false);
+        btnEl.textContent = originalText;
       }
-    });
+    }
 
-    // ==================== AI PREVIEW FOR FOR MEE ====================
-    async function genFormeePreview(style) {
-      const recent = formeeData.slice(-4).map(i => i.title).join(', ');
-      let prompt = '';
-      if (style === 'love') {
-        prompt = `Write a heartfelt, deeply romantic love letter in natural Burmese (မြန်မာလို စိတ်ထဲက လှိုက်လှိုက်လှဲလှဲ ချစ်ခြင်းမေတ္တာဖွဲ့စာ) for a girl nicknamed 'Mee' (မီး) from her boyfriend 'Ko Ko' (ကိုကို). Keep it sincere, emotional, 4-6 lines, using \n for line breaks. Avoid repeating these titles: [${recent}]. Return ONLY valid JSON with keys: title (short poetic English title like 'Pure Devotion' or 'Always Yours'), text (the Burmese letter).`;
-      } else if (style === 'poetic') {
-        prompt = `Write a soft, dreamy, poetic Burmese verse/prose (မြန်မာလို ကဗျာဆန်ဆန် နူးညံ့တဲ့ စာသား) describing her beauty and how special she is, for 'Mee' (မီး) from 'Ko Ko' (ကိုကို). 4-6 poetic lines using \n for line breaks. Avoid repeating these titles: [${recent}]. Return ONLY valid JSON with keys: title (short poetic English title), text (the Burmese poem/prose).`;
-      } else {
-        prompt = `Write a tender, warm 'missing you' message in natural Burmese (မြန်မာလို သတိရနေကြောင်း ကြင်နာစွာ ရေးဖွဲ့ထားတဲ့စာ) for 'Mee' (မီး) from 'Ko Ko' (ကိုကို). 4-5 lines using \n for line breaks. Avoid repeating these titles: [${recent}]. Return ONLY valid JSON with keys: title (short English title), text (the Burmese message).`;
-      }
+    // ---- FOR MEE AI PREVIEW ----
+    async function generateMeePreview(style, btnEl) {
+      const originalText = btnEl.textContent;
+      const allBtns = document.querySelectorAll('#section-mee .ai-row button');
+      allBtns.forEach(b => b.disabled = true);
+      btnEl.textContent = '⏳...';
 
-      showStatus('✨ For Mee စာသား AI ရေးနေပါသည်...');
       try {
-        const parsed = await callGeminiJSON(prompt);
-        document.getElementById('fm-title').value = parsed.title || 'For Mee';
-        document.getElementById('fm-date').value = getTodayISO();
-        document.getElementById('fm-text').value = parsed.text || '';
-        showStatus('✨ AI ရေးပြီးပါပြီ! စာသားကို စစ်ကြည့်ပြီး Add & Push to GitHub နှိပ်ပါ 💌');
-        document.getElementById('formee-form-card').scrollIntoView({ behavior: 'smooth' });
+        let tone = 'sweet and deeply loving';
+        if (style === 'poetic') tone = 'poetic, gentle, and lyrical';
+        if (style === 'miss') tone = 'tender, longing, and missing her deeply';
+
+        const prompt = `Write a romantic ${tone} love note in Burmese for a beloved girlfriend. Return ONLY valid JSON with exact keys: {"title": "short romantic title in Burmese or English with emoji", "text": "3-4 heartfelt sentences in natural Burmese"}.`;
+        const result = await callGeminiJSON(prompt);
+
+        document.getElementById('mee-date').value = document.getElementById('mee-date').value || getMyanmarToday();
+        document.getElementById('mee-title').value = result.title || '';
+        document.getElementById('mee-text').value = result.text || '';
+        showToast('✨ စာသားထုတ်ပြီးပါပြီ! စစ်ပြီး တင်နိုင်ပါပြီ');
       } catch (err) {
-        showStatus(err.message, true);
+        console.error(err);
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        allBtns.forEach(b => b.disabled = false);
+        btnEl.textContent = originalText;
       }
     }
 
-    document.getElementById('fm-gen-love').addEventListener('click', () => genFormeePreview('love'));
-    document.getElementById('fm-gen-poetic').addEventListener('click', () => genFormeePreview('poetic'));
-    document.getElementById('fm-gen-miss').addEventListener('click', () => genFormeePreview('miss'));
-
-    // ==================== AI PREVIEW FOR DAILY (MORNING / DAY / NIGHT) ====================
-    async function genDailyPreview(mode) {
-      const recent = dailyData.slice(-4).map(i => `${i.title}: ${i.text}`).join(' | ');
-      let prompt = '';
-      let defaultMood = '🌷';
-
-      if (mode === 'morning') {
-        defaultMood = '☀️';
-        prompt = `Write a short, sweet, romantic good-morning message in natural Burmese (မြန်မာလို ချစ်စရာကောင်းပြီး နွေးထွေးတဲ့ မနက်ခင်းနှုတ်ဆက်စကား) for a girl nicknamed 'Mee' (မီး) from her boyfriend 'Ko Ko' (ကိုကို). Keep it warm, genuine, 2-3 sentences, with 1-2 cute emojis. Avoid repeating: [${recent}]. Return ONLY valid JSON with keys: mood (single emoji like ☀️ or ☕ or 🌷), title (short title under 4 words), text (the Burmese message).`;
-      } else if (mode === 'day') {
-        defaultMood = '🌤️';
-        prompt = `Write a short, sweet, caring daytime/afternoon check-in message in natural Burmese (မြန်မာလို နေ့လယ်ခင်း ဂရုစိုက်နှုတ်ဆက်တဲ့ စကားလေး — ဥပမာ ထမင်းစားပြီးပြီလား၊ အလုပ်/စာ မပင်ပန်းနဲ့နော်၊ သတိရနေတယ်) for a girl nicknamed 'Mee' (မီး) from her boyfriend 'Ko Ko' (ကိုကို). Keep it warm, genuine, 2-3 sentences, with 1-2 cute emojis. Avoid repeating: [${recent}]. Return ONLY valid JSON with keys: mood (single emoji like 🌤️ or 🌷 or 💖), title (short title under 4 words), text (the Burmese message).`;
-      } else {
-        defaultMood = '🌙';
-        prompt = `Write a short, sweet, romantic good-night message in natural Burmese (မြန်မာလို နွေးထွေးပြီး ဂရုစိုက်တဲ့ ညအိပ်ရာဝင်စကား) for a girl nicknamed 'Mee' (မီး) from her boyfriend 'Ko Ko' (ကိုကို). Remind her gently to rest well, sleep tight, and have sweet dreams. Keep it warm, genuine, 2-3 sentences, with 1-2 cute emojis. Avoid repeating: [${recent}]. Return ONLY valid JSON with keys: mood (single emoji like 🌙 or ✨ or 💖), title (short title under 4 words), text (the Burmese message).`;
-      }
-
-      showStatus('✨ Daily စာသား AI ရေးနေပါသည်...');
+    // ---- DAILY CRUD ----
+    async function loadDailyList() {
       try {
-        const parsed = await callGeminiJSON(prompt);
-        selectMoodChip(parsed.mood || defaultMood);
-        document.getElementById('dl-title').value = parsed.title || 'For Mee';
-        document.getElementById('dl-date').value = getTodayISO();
-        document.getElementById('dl-text').value = parsed.text || '';
-
-        showStatus('✨ AI ရေးပြီးပါပြီ! စာသားကို စစ်ကြည့်ပြီး Add & Push to GitHub နှိပ်ပါ 🌷');
-        document.getElementById('daily-form-card').scrollIntoView({ behavior: 'smooth' });
+        const res = await readJsonFile('daily.json');
+        dailyItems = res.items;
+        dailySha = res.sha;
+        renderDailyList();
       } catch (err) {
-        showStatus(err.message, true);
+        showToast('❌ Daily load error: ' + err.message);
       }
     }
-
-    document.getElementById('gen-morning-btn').addEventListener('click', () => genDailyPreview('morning'));
-    document.getElementById('gen-day-btn').addEventListener('click', () => genDailyPreview('day'));
-    document.getElementById('gen-night-btn').addEventListener('click', () => genDailyPreview('night'));
-
-    // ==================== GITHUB JSON HELPERS ====================
-    async function fetchJsonFromGitHubOrLocal(path) {
-      const { repo, branch, token } = getGitHubConfig();
-      if (token) {
-        const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${branch}&t=${Date.now()}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: 'application/vnd.github+json'
-          }
-        });
-        if (res.status === 404) return { data: [], sha: null };
-        if (!res.ok) throw new Error('GitHub read error');
-        const json = await res.json();
-        const parsed = JSON.parse(base64ToUtf8(json.content));
-        return { data: Array.isArray(parsed) ? parsed : [], sha: json.sha };
-      } else {
-        const res = await fetch(`${path}?t=${Date.now()}`);
-        if (!res.ok) return { data: [], sha: null };
-        const parsed = await res.json();
-        return { data: Array.isArray(parsed) ? parsed : [], sha: null };
-      }
-    }
-
-    async function commitJsonToGitHub(path, dataArray, sha, message) {
-      const { repo, branch, token } = getGitHubConfig();
-      if (!token) {
-        showStatus('⚙️ Setup tab မှာ GitHub Token အရင်ထည့်ပေးပါ', true);
-        return null;
-      }
-
-      let latestSha = sha;
-      if (!latestSha) {
-        const check = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${branch}&t=${Date.now()}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (check.ok) {
-          const j = await check.json();
-          latestSha = j.sha;
-        }
-      }
-
-      const body = {
-        message,
-        content: utf8ToBase64(JSON.stringify(dataArray, null, 2) + '\n'),
-        branch
-      };
-      if (latestSha) body.sha = latestSha;
-
-      const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body)
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'GitHub push failed');
-      }
-      const result = await res.json();
-      return result.content.sha;
-    }
-
-    // ==================== FOR MEE CRUD ====================
-    let formeeData = [];
-    let formeeSha = null;
-    let formeeEditIdx = null;
-
-    function renderFormeeList() {
-      document.getElementById('fm-count').textContent = formeeData.length;
-      const listEl = document.getElementById('fm-list');
-      if (!formeeData.length) {
-        listEl.innerHTML = '<p class="text-xs text-pink-200/60 font-my">စာသားများ မရှိသေးပါ</p>';
-        return;
-      }
-      listEl.innerHTML = formeeData.map((item, idx) => `
-        <div class="rounded-2xl bg-black/25 border border-pink-300/15 p-3.5 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="font-bold text-sm text-pink-100 truncate">${item.title || 'Untitled'}</div>
-            <span class="text-[11px] text-pink-300/80 shrink-0">${item.date || ''}</span>
-          </div>
-          <p class="font-my text-xs text-pink-100/80 line-clamp-2">${item.text || ''}</p>
-          <div class="flex gap-2 pt-1">
-            <button type="button" onclick="editFormee(${idx})" class="px-2.5 py-1 rounded-lg bg-pink-500/20 text-[11px] text-pink-100">Edit</button>
-            <button type="button" onclick="deleteFormee(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-[11px] text-rose-200">Delete</button>
-          </div>
-        </div>
-      `).reverse().join('');
-    }
-
-    window.editFormee = function (idx) {
-      const item = formeeData[idx];
-      formeeEditIdx = idx;
-      document.getElementById('fm-title').value = item.title || '';
-      document.getElementById('fm-date').value = item.date || getTodayISO();
-      document.getElementById('fm-text').value = item.text || '';
-      document.getElementById('formee-form-heading').textContent = '✏️ စာကို ပြင်ဆင်ရန်';
-      document.getElementById('fm-save-btn').textContent = 'Update & Push to GitHub 🚀';
-      document.getElementById('formee-cancel-edit').classList.remove('hidden');
-      document.getElementById('formee-form-card').scrollIntoView({ behavior: 'smooth' });
-    };
-
-    document.getElementById('formee-cancel-edit').addEventListener('click', () => {
-      formeeEditIdx = null;
-      document.getElementById('fm-title').value = '';
-      document.getElementById('fm-date').value = getTodayISO();
-      document.getElementById('fm-text').value = '';
-      document.getElementById('formee-form-heading').textContent = '💌 စာအသစ် ထည့်ရန်';
-      document.getElementById('fm-save-btn').textContent = 'Add & Push to GitHub 🚀';
-      document.getElementById('formee-cancel-edit').classList.add('hidden');
-    });
-
-    window.deleteFormee = async function (idx) {
-      if (!confirm('ဒီစာကို ဖျက်မှာ သေချာပါသလား?')) return;
-      const copy = [...formeeData];
-      copy.splice(idx, 1);
-      try {
-        showStatus('⏳ ဖျက်ပြီး GitHub ပေါ် တင်နေပါပြီ...');
-        formeeSha = await commitJsonToGitHub('for-mee.json', copy, formeeSha, 'Delete letter in for-mee.json');
-        if (formeeSha) {
-          formeeData = copy;
-          renderFormeeList();
-          showStatus('✅ ဖျက်ပြီး GitHub ပေါ် တင်ပြီးပါပြီ');
-        }
-      } catch (e) {
-        showStatus(e.message, true);
-      }
-    };
-
-    document.getElementById('fm-save-btn').addEventListener('click', async () => {
-      const title = document.getElementById('fm-title').value.trim();
-      const date = document.getElementById('fm-date').value || getTodayISO();
-      const text = document.getElementById('fm-text').value.trim();
-      if (!title || !text) {
-        showStatus('Title နဲ့ Text ကို ဖြည့်ပေးပါ', true);
-        return;
-      }
-
-      const copy = [...formeeData];
-      if (formeeEditIdx !== null) {
-        copy[formeeEditIdx] = { title, date, text };
-      } else {
-        copy.push({ title, date, text });
-      }
-
-      try {
-        showStatus('⏳ GitHub ပေါ် တင်နေပါပြီ...');
-        formeeSha = await commitJsonToGitHub('for-mee.json', copy, formeeSha, `Update for-mee.json: ${title}`);
-        if (formeeSha) {
-          formeeData = copy;
-          renderFormeeList();
-          document.getElementById('formee-cancel-edit').click();
-          showStatus('✅ တင်ပြီးပါပြီ! Noti တက်ပါတော့မယ် 💌🔔');
-        }
-      } catch (e) {
-        showStatus(e.message, true);
-      }
-    });
-
-    // ==================== DAILY CRUD ====================
-    let dailyData = [];
-    let dailySha = null;
-    let dailyEditIdx = null;
 
     function renderDailyList() {
-      document.getElementById('dl-count').textContent = dailyData.length;
-      const listEl = document.getElementById('dl-list');
-      if (!dailyData.length) {
-        listEl.innerHTML = '<p class="text-xs text-pink-200/60 font-my">Daily မှတ်တမ်းများ မရှိသေးပါ</p>';
+      document.getElementById('daily-count').textContent = dailyItems.length;
+      const container = document.getElementById('daily-list');
+      if (!dailyItems.length) {
+        container.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">စာမရှိသေးပါ</p>';
         return;
       }
-      listEl.innerHTML = dailyData.map((item, idx) => `
-        <div class="rounded-2xl bg-black/25 border border-pink-300/15 p-3.5 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="font-bold text-sm text-pink-100 truncate">${item.mood || '🌷'} ${item.title || 'Moment'}</div>
-            <span class="text-[11px] text-pink-300/80 shrink-0">${item.date || ''}</span>
+      container.innerHTML = dailyItems.map((item, idx) => `
+        <div class="list-item">
+          <div class="list-meta">
+            <span>${escapeHtml(item.date || '')}</span>
+            <span>${escapeHtml(item.mood || '')}</span>
           </div>
-          <p class="font-my text-xs text-pink-100/80 line-clamp-2">${item.text || ''}</p>
-          <div class="flex gap-2 pt-1">
-            <button type="button" onclick="editDaily(${idx})" class="px-2.5 py-1 rounded-lg bg-pink-500/20 text-[11px] text-pink-100">Edit</button>
-            <button type="button" onclick="deleteDaily(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-[11px] text-rose-200">Delete</button>
+          <div class="list-title">${escapeHtml(item.title || '')}</div>
+          <div class="list-text">${escapeHtml(item.text || '')}</div>
+          <div class="list-actions">
+            <button class="btn btn-sm" onclick="editDaily(${idx})">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteDaily(${idx})">Delete</button>
           </div>
         </div>
       `).reverse().join('');
     }
 
-    window.editDaily = function (idx) {
-      const item = dailyData[idx];
+    function editDaily(idx) {
+      const item = dailyItems[idx];
+      if (!item) return;
       dailyEditIdx = idx;
-      selectMoodChip(item.mood || '🌷');
-      document.getElementById('dl-title').value = item.title || '';
-      document.getElementById('dl-date').value = item.date || getTodayISO();
-      document.getElementById('dl-text').value = item.text || '';
-      document.getElementById('daily-form-heading').textContent = '✏️ Daily မှတ်တမ်း ပြင်ဆင်ရန်';
-      document.getElementById('dl-save-btn').textContent = 'Update & Push to GitHub 🚀';
-      document.getElementById('daily-cancel-edit').classList.remove('hidden');
-      document.getElementById('daily-form-card').scrollIntoView({ behavior: 'smooth' });
-    };
+      document.getElementById('daily-date').value = item.date || getMyanmarToday();
+      document.getElementById('daily-mood').value = item.mood || '';
+      document.getElementById('daily-title').value = item.title || '';
+      document.getElementById('daily-text').value = item.text || '';
+      document.getElementById('daily-form-heading').textContent = '✏️ Daily ပြင်ဆင်ရန်';
+      document.getElementById('daily-cancel-btn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-    document.getElementById('daily-cancel-edit').addEventListener('click', () => {
-      dailyEditIdx = null;
-      selectMoodChip('🌷');
-      document.getElementById('dl-title').value = '';
-      document.getElementById('dl-date').value = getTodayISO();
-      document.getElementById('dl-text').value = '';
-      document.getElementById('daily-form-heading').textContent = '🌷 Daily မှတ်တမ်းအသစ် ထည့်ရန်';
-      document.getElementById('dl-save-btn').textContent = 'Add & Push to GitHub 🚀';
-      document.getElementById('daily-cancel-edit').classList.add('hidden');
-    });
+    function resetDailyForm() {
+      dailyEditIdx = -1;
+      document.getElementById('daily-date').value = getMyanmarToday();
+      document.getElementById('daily-mood').value = '';
+      document.getElementById('daily-title').value = '';
+      document.getElementById('daily-text').value = '';
+      document.getElementById('daily-form-heading').textContent = '✨ Daily အသစ်ရေးရန်';
+      document.getElementById('daily-cancel-btn').classList.add('hidden');
+    }
 
-    window.deleteDaily = async function (idx) {
-      if (!confirm('ဒီ Daily မှတ်တမ်းကို ဖျက်မှာ သေချာပါသလား?')) return;
-      const copy = [...dailyData];
-      copy.splice(idx, 1);
-      try {
-        showStatus('⏳ ဖျက်ပြီး GitHub ပေါ် တင်နေပါပြီ...');
-        dailySha = await commitJsonToGitHub('daily.json', copy, dailySha, 'Delete item in daily.json');
-        if (dailySha) {
-          dailyData = copy;
-          renderDailyList();
-          showStatus('✅ ဖျက်ပြီး GitHub ပေါ် တင်ပြီးပါပြီ');
-        }
-      } catch (e) {
-        showStatus(e.message, true);
-      }
-    };
-
-    document.getElementById('dl-save-btn').addEventListener('click', async () => {
-      const mood = document.getElementById('dl-mood').value || '🌷';
-      const title = document.getElementById('dl-title').value.trim();
-      const date = document.getElementById('dl-date').value || getTodayISO();
-      const text = document.getElementById('dl-text').value.trim();
+    async function saveDailyEntry() {
+      const date = document.getElementById('daily-date').value || getMyanmarToday();
+      const mood = document.getElementById('daily-mood').value.trim() || '💖 Daily';
+      const title = document.getElementById('daily-title').value.trim();
+      const text = document.getElementById('daily-text').value.trim();
       if (!title || !text) {
-        showStatus('Title နဲ့ Text ကို ဖြည့်ပေးပါ', true);
+        showToast('⚠️ Title နဲ့ Message ဖြည့်ပေးပါ');
         return;
       }
 
-      const copy = [...dailyData];
-      if (dailyEditIdx !== null) {
-        copy[dailyEditIdx] = { date, mood, title, text };
-      } else {
-        copy.push({ date, mood, title, text });
-      }
+      const btn = document.getElementById('daily-save-btn');
+      btn.disabled = true;
+      showToast('⏳ GitHub ပေါ် တင်နေပါပြီ...');
 
       try {
-        showStatus('⏳ GitHub ပေါ် တင်နေပါပြီ...');
-        dailySha = await commitJsonToGitHub('daily.json', copy, dailySha, `Update daily.json: ${title}`);
-        if (dailySha) {
-          dailyData = copy;
-          renderDailyList();
-          document.getElementById('daily-cancel-edit').click();
-          showStatus('✅ တင်ပြီးပါပြီ! Noti တက်ပါတော့မယ် 🌷🔔');
+        const latest = await readJsonFile('daily.json');
+        dailyItems = latest.items;
+        dailySha = latest.sha;
+
+        const entry = { date, mood, title, text };
+        if (dailyEditIdx >= 0 && dailyEditIdx < dailyItems.length) {
+          dailyItems[dailyEditIdx] = entry;
+        } else {
+          dailyItems.push(entry);
         }
-      } catch (e) {
-        showStatus(e.message, true);
-      }
-    });
 
-    async function loadAllData() {
-      try {
-        const fm = await fetchJsonFromGitHubOrLocal('for-mee.json');
-        formeeData = fm.data;
-        formeeSha = fm.sha;
-        renderFormeeList();
-      } catch (e) {
-        showStatus('for-mee.json ဖတ်မရပါ: ' + e.message, true);
-      }
-
-      try {
-        const dl = await fetchJsonFromGitHubOrLocal('daily.json');
-        dailyData = dl.data;
-        dailySha = dl.sha;
+        const resp = await writeJsonFile('daily.json', dailyItems, dailySha, `Update daily.json: ${title}`);
+        dailySha = resp.content.sha;
+        resetDailyForm();
         renderDailyList();
-      } catch (e) {
-        showStatus('daily.json ဖတ်မရပါ: ' + e.message, true);
+        showToast('✅ တင်ပြီးပါပြီ! Noti တက်ပါတော့မယ်', 3800);
+      } catch (err) {
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        btn.disabled = false;
       }
     }
 
-    document.getElementById('fm-reload-btn').addEventListener('click', loadAllData);
-    document.getElementById('dl-reload-btn').addEventListener('click', loadAllData);
+    async function deleteDaily(idx) {
+      if (!confirm('ဒီ Daily စာကို ဖျက်မှာ သေချာလား?')) return;
+      showToast('⏳ ဖျက်နေပါပြီ...');
+      try {
+        const latest = await readJsonFile('daily.json');
+        dailyItems = latest.items;
+        dailySha = latest.sha;
+        dailyItems.splice(idx, 1);
+        const resp = await writeJsonFile('daily.json', dailyItems, dailySha, 'Delete entry from daily.json');
+        dailySha = resp.content.sha;
+        renderDailyList();
+        showToast('✅ ဖျက်ပြီးပါပြီ');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ---- FOR MEE CRUD ----
+    async function loadMeeList() {
+      try {
+        const res = await readJsonFile('for-mee.json');
+        meeItems = res.items;
+        meeSha = res.sha;
+        renderMeeList();
+      } catch (err) {
+        showToast('❌ For Mee load error: ' + err.message);
+      }
+    }
+
+    function renderMeeList() {
+      document.getElementById('mee-count').textContent = meeItems.length;
+      const container = document.getElementById('mee-list');
+      if (!meeItems.length) {
+        container.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">စာမရှိသေးပါ</p>';
+        return;
+      }
+      container.innerHTML = meeItems.map((item, idx) => `
+        <div class="list-item">
+          <div class="list-meta">
+            <span>${escapeHtml(item.date || '')}</span>
+            <span>${escapeHtml(item.photo || '')}</span>
+          </div>
+          <div class="list-title">${escapeHtml(item.title || '')}</div>
+          <div class="list-text">${escapeHtml(item.text || '')}</div>
+          <div class="list-actions">
+            <button class="btn btn-sm" onclick="editMee(${idx})">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteMee(${idx})">Delete</button>
+          </div>
+        </div>
+      `).reverse().join('');
+    }
+
+    function editMee(idx) {
+      const item = meeItems[idx];
+      if (!item) return;
+      meeEditIdx = idx;
+      document.getElementById('mee-date').value = item.date || getMyanmarToday();
+      document.getElementById('mee-photo').value = item.photo || '';
+      document.getElementById('mee-title').value = item.title || '';
+      document.getElementById('mee-text').value = item.text || '';
+      document.getElementById('mee-form-heading').textContent = '✏️ For Mee ပြင်ဆင်ရန်';
+      document.getElementById('mee-cancel-btn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetMeeForm() {
+      meeEditIdx = -1;
+      document.getElementById('mee-date').value = getMyanmarToday();
+      document.getElementById('mee-photo').value = '';
+      document.getElementById('mee-title').value = '';
+      document.getElementById('mee-text').value = '';
+      document.getElementById('mee-form-heading').textContent = '💌 For Mee အသစ်ရေးရန်';
+      document.getElementById('mee-cancel-btn').classList.add('hidden');
+    }
+
+    async function saveMeeEntry() {
+      const date = document.getElementById('mee-date').value || getMyanmarToday();
+      const photo = document.getElementById('mee-photo').value.trim();
+      const title = document.getElementById('mee-title').value.trim();
+      const text = document.getElementById('mee-text').value.trim();
+      if (!title || !text) {
+        showToast('⚠️ Title နဲ့ Message ဖြည့်ပေးပါ');
+        return;
+      }
+
+      const btn = document.getElementById('mee-save-btn');
+      btn.disabled = true;
+      showToast('⏳ GitHub ပေါ် တင်နေပါပြီ...');
+
+      try {
+        const latest = await readJsonFile('for-mee.json');
+        meeItems = latest.items;
+        meeSha = latest.sha;
+
+        const entry = photo ? { date, title, text, photo } : { date, title, text };
+        if (meeEditIdx >= 0 && meeEditIdx < meeItems.length) {
+          meeItems[meeEditIdx] = entry;
+        } else {
+          meeItems.push(entry);
+        }
+
+        const resp = await writeJsonFile('for-mee.json', meeItems, meeSha, `Update for-mee.json: ${title}`);
+        meeSha = resp.content.sha;
+        resetMeeForm();
+        renderMeeList();
+        showToast('✅ တင်ပြီးပါပြီ! Noti တက်ပါတော့မယ်', 3800);
+      } catch (err) {
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteMee(idx) {
+      if (!confirm('ဒီ For Mee စာကို ဖျက်မှာ သေချာလား?')) return;
+      showToast('⏳ ဖျက်နေပါပြီ...');
+      try {
+        const latest = await readJsonFile('for-mee.json');
+        meeItems = latest.items;
+        meeSha = latest.sha;
+        meeItems.splice(idx, 1);
+        const resp = await writeJsonFile('for-mee.json', meeItems, meeSha, 'Delete entry from for-mee.json');
+        meeSha = resp.content.sha;
+        renderMeeList();
+        showToast('✅ ဖျက်ပြီးပါပြီ');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ---- AUTO DAILY WORKFLOW TOGGLE ----
+    async function checkAutoDailyStatus() {
+      const pill = document.getElementById('auto-status-pill');
+      const btn = document.getElementById('auto-toggle-btn');
+      try {
+        const data = await ghFetch('/actions/workflows/auto-daily.yml');
+        autoWorkflowState = data.state;
+        const isActive = autoWorkflowState === 'active';
+        pill.textContent = isActive ? '🟢 ON' : '🔴 OFF';
+        btn.textContent = isActive ? 'Turn OFF Auto Daily' : 'Turn ON Auto Daily';
+        btn.className = isActive ? 'btn btn-danger' : 'btn btn-success';
+      } catch (err) {
+        pill.textContent = '⚠️ Error';
+        btn.textContent = 'Retry Status';
+      }
+    }
+
+    async function toggleAutoDaily() {
+      const action = autoWorkflowState === 'active' ? 'disable' : 'enable';
+      try {
+        await ghFetch(`/actions/workflows/auto-daily.yml/${action}`, { method: 'PUT' });
+        await checkAutoDailyStatus();
+        showToast(action === 'enable' ? '✅ Auto Daily AI ဖွင့်ပြီးပါပြီ' : '⏸️ Auto Daily AI ပိတ်ပြီးပါပြီ');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ---- PWA INSTALL & INIT ----
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('install-btn').classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('install-btn').classList.add('hidden');
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/OneSignalSDKWorker.js').catch(() => {});
+    }
+
+    function initData() {
+      const { token } = getConfig();
+      if (!token) {
+        toggleSetup(true);
+        return;
+      }
+      loadDailyList();
+      loadMeeList();
+      checkAutoDailyStatus();
+    }
+
+    function initApp() {
+      document.getElementById('daily-date').value = getMyanmarToday();
+      document.getElementById('mee-date').value = getMyanmarToday();
+      loadConfigToInputs();
+      initData();
+    }
+
+    if (sessionStorage.getItem('formee_admin_unlocked') === '1') {
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      initApp();
+    }
   </script>
 </body>
 </html>
