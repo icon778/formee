@@ -326,6 +326,46 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
+    /* I Miss You Floating Button & Hearts */
+    #miss-you-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 22px;
+      z-index: 45;
+      background: linear-gradient(135deg, rgba(41, 17, 34, 0.92), rgba(190, 24, 93, 0.72));
+      border: 1px solid rgba(253, 164, 175, 0.45);
+      color: #fdf2f8;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-family: 'Noto Sans Myanmar', 'Padauk', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(244, 114, 182, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.15s ease;
+    }
+    #miss-you-fab:active {
+      transform: scale(0.93);
+    }
+    .floating-heart {
+      position: fixed;
+      bottom: 65px;
+      right: 36px;
+      font-size: 1.45rem;
+      pointer-events: none;
+      z-index: 65;
+      animation: floatHeartUp 1.7s ease-out forwards;
+    }
+    @keyframes floatHeartUp {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.8); }
+      100% { opacity: 0; transform: translate(var(--dx, 0px), -170px) scale(1.35); }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-pink-500/40 selection:text-white">
@@ -579,6 +619,9 @@
   <footer class="relative z-10 py-10 text-center text-xs text-pink-200/50 border-t border-pink-300/10">
     Made with 💖 for Mee
   </footer>
+
+  <!-- Floating I Miss You Button -->
+  <button id="miss-you-fab" type="button" onclick="sendMissYou()">💗 Miss You</button>
 
   <!-- ==================== PHOTO LIGHTBOX MODAL ==================== -->
   <div id="photo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
@@ -1541,6 +1584,44 @@
       };
       img.src = 'her/hero.jpg';
     })();
+
+    // ==================== 10. I MISS YOU BUTTON ====================
+    let missYouCooling = false;
+
+    function spawnMissYouHearts() {
+      const icons = ['💗', '💖', '🥺', '✨', '🌸'];
+      for (let i = 0; i < 8; i++) {
+        const h = document.createElement('span');
+        h.className = 'floating-heart';
+        h.textContent = icons[i % icons.length];
+        h.style.right = (24 + Math.random() * 65) + 'px';
+        h.style.setProperty('--dx', ((Math.random() - 0.5) * 80) + 'px');
+        h.style.animationDelay = (i * 0.07) + 's';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1900);
+      }
+    }
+
+    async function sendMissYou() {
+      spawnMissYouHearts();
+      if (missYouCooling) return;
+      missYouCooling = true;
+
+      const btn = document.getElementById('miss-you-fab');
+      const oldText = btn.textContent;
+      btn.textContent = '💖 Sent!';
+
+      try {
+        await fetch('/api/miss-you', { method: 'POST' });
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setTimeout(() => {
+          btn.textContent = oldText;
+          missYouCooling = false;
+        }, 3000);
+      }
+    }
   </script>
 </body>
 </html>
