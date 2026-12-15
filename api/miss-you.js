@@ -6,6 +6,8 @@ module.exports = async function handler(req, res) {
   const repo = process.env.GITHUB_REPO || 'icon778/formee';
   const branch = process.env.GITHUB_BRANCH || 'main';
   const ghToken = process.env.GITHUB_TOKEN || '';
+  const appId = process.env.ONESIGNAL_APP_ID || 'eb67509d-6126-4cbe-80b0-ed91dd29c4d5';
+  const restKey = process.env.ONESIGNAL_REST_API_KEY || '';
 
   const mmtNow = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Yangon',
@@ -69,6 +71,34 @@ module.exports = async function handler(req, res) {
       });
     } catch (err) {
       console.error('GitHub miss-you update failed:', err);
+    }
+  }
+
+  if (restKey) {
+    try {
+      const msg = count
+        ? `သူက မင်းကို လွမ်းနေပါတယ် 💖 (စုစုပေါင်း: ${count} ကြိမ်)`
+        : 'သူက မင်းကို လွမ်းနေပါတယ် 💖';
+
+      await fetch('https://api.onesignal.com/notifications', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Authorization': `Key ${restKey}`
+        },
+        body: JSON.stringify({
+          app_id: appId,
+          target_channel: 'push',
+          filters: [
+            { field: 'tag', key: 'role', relation: '=', value: 'admin' }
+          ],
+          headings: { en: '🥺💗 I Miss You!' },
+          contents: { en: msg },
+          url: 'https://formee-five.vercel.app/admin.html'
+        })
+      });
+    } catch (err) {
+      console.error('OneSignal admin miss-you notify failed:', err);
     }
   }
 
