@@ -265,6 +265,15 @@
       background: rgba(18, 8, 16, 0.7);
     }
 
+    .history-chip {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(18, 8, 16, 0.75);
+      border: 1px solid rgba(244, 114, 182, 0.22);
+      color: var(--muted);
+    }
+
     #toast {
       position: fixed;
       bottom: 22px;
@@ -324,6 +333,20 @@
       <label>Gemini API Key (AI စာသားထုတ်ရန်)</label>
       <input id="cfg-gemini" type="password" placeholder="AIza..." />
       <button class="btn btn-primary" onclick="saveConfig()">Save Setup</button>
+    </div>
+
+    <!-- Miss You Tracker -->
+    <div class="card">
+      <div class="card-title">
+        <span>🥺💗 Miss You Tracker</span>
+        <span id="miss-count-pill" class="status-pill">0 ကြိမ်</span>
+      </div>
+      <div id="miss-last-tapped" style="font-size: 0.84rem; color: var(--muted); margin-bottom: 8px;">နောက်ဆုံးနှိပ်ချိန်: -</div>
+      <div id="miss-history-list" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;"></div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-sm" style="flex:1;" onclick="loadMissYouStatus()">↻ Refresh</button>
+        <button class="btn btn-sm btn-danger" onclick="resetMissYouCount()">Reset</button>
+      </div>
     </div>
 
     <!-- Auto Daily AI Workflow Toggle -->
@@ -448,6 +471,7 @@
     let meeSha = null;
     let meeEditIdx = -1;
 
+    let missSha = null;
     let autoWorkflowState = 'unknown';
 
     function showToast(msg, duration = 3200) {
@@ -564,30 +588,65 @@
       return res.json();
     }
 
-    async function readJsonFile(filePath) {
+    async function readJsonFile(filePath, fallback = []) {
       const { branch } = getConfig();
       try {
         const data = await ghFetch(`/contents/${filePath}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`);
         const text = b64DecodeUnicode(data.content);
         const parsed = JSON.parse(text);
-        return { items: Array.isArray(parsed) ? parsed : [], sha: data.sha };
+        return { items: parsed, sha: data.sha };
       } catch (err) {
         if (String(err.message).includes('404')) {
-          return { items: [], sha: null };
+          return { items: fallback, sha: null };
         }
         throw err;
       }
     }
 
-    async function writeJsonFile(filePath, items, sha, commitMsg) {
+    async function writeJsonFile(filePath, dataObj, sha, commitMsg) {
       const { branch } = getConfig();
-      const content = b64EncodeUnicode(JSON.stringify(items, null, 2) + '\n');
+      const content = b64EncodeUnicode(JSON.stringify(dataObj, null, 2) + '\n');
       const body = { message: commitMsg, content, branch };
       if (sha) body.sha = sha;
       return ghFetch(`/contents/${filePath}`, {
         method: 'PUT',
         body: JSON.stringify(body)
       });
+    }
+
+    // ---- MISS YOU TRACKER ----
+    async function loadMissYouStatus() {
+      try {
+        const res = await readJsonFile('miss-you.json', { count: 0, lastTapped: null, history: [] });
+        missSha = res.sha;
+        const data = res.items || {};
+        const count = Number(data.count) || 0;
+        const last = data.lastTapped || '-';
+        const history = Array.isArray(data.history) ? data.history : [];
+
+        document.getElementById('miss-count-pill').textContent = `💗 ${count} ကြိမ်`;
+        document.getElementById('miss-last-tapped').textContent = count > 0
+          ? `သူက မင်းကို လွမ်းနေပါတယ် 💖 (နောက်ဆုံး: ${last})`
+          : 'မနှိပ်သေးပါ';
+
+        const histEl = document.getElementById('miss-history-list');
+        histEl.innerHTML = history.slice(0, 6).map(t => `<span class="history-chip">${escapeHtml(t)}</span>`).join('');
+      } catch (err) {
+        document.getElementById('miss-last-tapped').textContent = 'ဖတ်မရသေးပါ';
+      }
+    }
+
+    async function resetMissYouCount() {
+      if (!confirm('Miss You Count ကို 0 ပြန်ထားမှာ သေချာလား?')) return;
+      try {
+        const latest = await readJsonFile('miss-you.json', { count: 0, lastTapped: null, history: [] });
+        const resp = await writeJsonFile('miss-you.json', { count: 0, lastTapped: null, history: [] }, latest.sha, 'Reset miss-you.json count');
+        missSha = resp.content.sha;
+        await loadMissYouStatus();
+        showToast('✅ Miss You Count Reset ပြီးပါပြီ');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
     }
 
     // ---- GEMINI AI HELPER ----
@@ -699,8 +758,8 @@
     // ---- DAILY CRUD ----
     async function loadDailyList() {
       try {
-        const res = await readJsonFile('daily.json');
-        dailyItems = res.items;
+        const res = await readJsonFile('daily.json', []);
+        dailyItems = Array.isArray(res.items) ? res.items : [];
         dailySha = res.sha;
         renderDailyList();
       } catch (err) {
@@ -769,8 +828,8 @@
       showToast('⏳ GitHub ပေါ် တင်နေပါပြီ...');
 
       try {
-        const latest = await readJsonFile('daily.json');
-        dailyItems = latest.items;
+        const latest = await readJsonFile('daily.json', []);
+        dailyItems = Array.isArray(latest.items) ? latest.items : [];
         dailySha = latest.sha;
 
         const entry = { date, mood, title, text };
@@ -796,8 +855,8 @@
       if (!confirm('ဒီ Daily စာကို ဖျက်မှာ သေချာလား?')) return;
       showToast('⏳ ဖျက်နေပါပြီ...');
       try {
-        const latest = await readJsonFile('daily.json');
-        dailyItems = latest.items;
+        const latest = await readJsonFile('daily.json', []);
+        dailyItems = Array.isArray(latest.items) ? latest.items : [];
         dailySha = latest.sha;
         dailyItems.splice(idx, 1);
         const resp = await writeJsonFile('daily.json', dailyItems, dailySha, 'Delete entry from daily.json');
@@ -812,8 +871,8 @@
     // ---- FOR MEE CRUD ----
     async function loadMeeList() {
       try {
-        const res = await readJsonFile('for-mee.json');
-        meeItems = res.items;
+        const res = await readJsonFile('for-mee.json', []);
+        meeItems = Array.isArray(res.items) ? res.items : [];
         meeSha = res.sha;
         renderMeeList();
       } catch (err) {
@@ -882,8 +941,8 @@
       showToast('⏳ GitHub ပေါ် တင်နေပါပြီ...');
 
       try {
-        const latest = await readJsonFile('for-mee.json');
-        meeItems = latest.items;
+        const latest = await readJsonFile('for-mee.json', []);
+        meeItems = Array.isArray(latest.items) ? latest.items : [];
         meeSha = latest.sha;
 
         const entry = photo ? { date, title, text, photo } : { date, title, text };
@@ -909,8 +968,8 @@
       if (!confirm('ဒီ For Mee စာကို ဖျက်မှာ သေချာလား?')) return;
       showToast('⏳ ဖျက်နေပါပြီ...');
       try {
-        const latest = await readJsonFile('for-mee.json');
-        meeItems = latest.items;
+        const latest = await readJsonFile('for-mee.json', []);
+        meeItems = Array.isArray(latest.items) ? latest.items : [];
         meeSha = latest.sha;
         meeItems.splice(idx, 1);
         const resp = await writeJsonFile('for-mee.json', meeItems, meeSha, 'Delete entry from for-mee.json');
@@ -984,6 +1043,7 @@
         toggleSetup(true);
         return;
       }
+      loadMissYouStatus();
       loadDailyList();
       loadMeeList();
       checkAutoDailyStatus();
