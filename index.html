@@ -327,31 +327,42 @@
       scrollbar-width: none;
     }
 
-    /* I Miss You Floating Button & Hearts */
-    #miss-you-fab {
+    /* Floating Miss You & Call Me Buttons */
+    .floating-fab-group {
       position: fixed;
-      right: 18px;
-      bottom: 22px;
+      right: 16px;
+      bottom: 20px;
       z-index: 45;
-      background: linear-gradient(135deg, rgba(41, 17, 34, 0.92), rgba(190, 24, 93, 0.72));
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .love-fab {
       border: 1px solid rgba(253, 164, 175, 0.45);
       color: #fdf2f8;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: 999px;
       font-family: 'Noto Sans Myanmar', 'Padauk', sans-serif;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(244, 114, 182, 0.28);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       transition: transform 0.15s ease;
     }
-    #miss-you-fab:active {
+    .love-fab:active {
       transform: scale(0.93);
+    }
+    #miss-you-fab {
+      background: linear-gradient(135deg, rgba(41, 17, 34, 0.92), rgba(190, 24, 93, 0.72));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(244, 114, 182, 0.28);
+    }
+    #call-me-fab {
+      background: linear-gradient(135deg, rgba(41, 17, 34, 0.92), rgba(147, 51, 234, 0.68));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(192, 132, 252, 0.28);
     }
     .floating-heart {
       position: fixed;
@@ -365,6 +376,22 @@
     @keyframes floatHeartUp {
       0% { opacity: 1; transform: translate(0, 0) scale(0.8); }
       100% { opacity: 0; transform: translate(var(--dx, 0px), -170px) scale(1.35); }
+    }
+
+    /* Fullscreen Movie Story Mode */
+    @keyframes kenBurnsZoom {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.13) translate3d(-1%, -1.5%, 0); }
+    }
+    .story-zooming {
+      animation: kenBurnsZoom 6.5s ease-out forwards;
+    }
+    @keyframes subtitleFadeUp {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .subtitle-enter {
+      animation: subtitleFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
@@ -459,6 +486,14 @@
         <path d="M12 14.5c-.6-.9-2-.9-2.5.1-.5.9.2 2 2.5 3.4 2.3-1.4 3-2.5 2.5-3.4-.5-1-1.9-1-2.5-.1z" fill="currentColor" stroke="none"/>
       </svg>
       <span id="daily-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-[10px] font-bold flex items-center justify-center shadow-md border border-[#1a0a16]">0</span>
+    </button>
+
+    <!-- Fullscreen Movie Story Button -->
+    <button id="story-btn" type="button" title="Our Story Movie" class="hero-icon-btn w-11 h-11 rounded-2xl flex items-center justify-center relative group">
+      <svg class="w-5 h-5 text-pink-200 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="3" />
+        <path d="m10 9 5 3-5 3V9z" fill="currentColor" stroke="none" />
+      </svg>
     </button>
   </div>
 
@@ -620,8 +655,46 @@
     Made with 💖 for Mee
   </footer>
 
-  <!-- Floating I Miss You Button -->
-  <button id="miss-you-fab" type="button" onclick="sendMissYou()">💗 Miss You</button>
+  <!-- Floating Call Me & Miss You Buttons -->
+  <div class="floating-fab-group">
+    <button id="call-me-fab" class="love-fab" type="button" onclick="sendLovePing('call_me')">📞 Call Me</button>
+    <button id="miss-you-fab" class="love-fab" type="button" onclick="sendLovePing('miss_you')">💗 Miss You</button>
+  </div>
+
+  <!-- ==================== FULLSCREEN MOVIE STORY MODAL ==================== -->
+  <div id="story-modal" class="fixed inset-0 z-[80] hidden bg-[#0a0409] select-none overflow-hidden">
+    <!-- Background Zooming Photo -->
+    <img id="story-img" src="her/her-1.jpg" alt="Her Story" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700" />
+    <!-- Cinematic Vignette -->
+    <div class="absolute inset-0 bg-gradient-to-b from-[#0a0409]/70 via-transparent to-[#0a0409]/95 pointer-events-none"></div>
+
+    <!-- Top Progress Bars & Controls -->
+    <div class="relative z-20 px-4 pt-5">
+      <div id="story-progress-row" class="flex gap-1.5 mb-3"></div>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-pink-500/30 border border-pink-300/40 flex items-center justify-center text-xs">🎬</span>
+          <span class="font-serif text-sm font-bold text-pink-100 tracking-wide">Her' Story</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="story-pause-btn" type="button" class="px-3 py-1 rounded-full bg-black/45 border border-pink-300/30 text-xs text-pink-100 backdrop-blur-md">⏸️ Pause</button>
+          <button id="close-story-modal" type="button" class="w-8 h-8 rounded-full bg-black/45 border border-pink-300/30 text-pink-100 flex items-center justify-center text-sm backdrop-blur-md">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tap Zones (Left = Prev, Right = Next) -->
+    <div id="story-prev-zone" class="absolute inset-y-20 left-0 w-1/3 z-10 cursor-pointer"></div>
+    <div id="story-next-zone" class="absolute inset-y-20 right-0 w-2/3 z-10 cursor-pointer"></div>
+
+    <!-- Movie Subtitle Area -->
+    <div class="absolute inset-x-0 bottom-10 z-20 px-5 text-center pointer-events-none">
+      <div id="story-subtitle-box" class="inline-block max-w-xl mx-auto px-5 py-3.5 rounded-2xl bg-black/60 backdrop-blur-md border border-pink-300/20 shadow-2xl">
+        <div id="story-tag" class="text-[11px] uppercase tracking-[0.2em] text-pink-300/90 font-semibold mb-1">Scene 1</div>
+        <p id="story-subtitle" class="font-myanmar text-sm sm:text-base text-pink-50 leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== PHOTO LIGHTBOX MODAL ==================== -->
   <div id="photo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
@@ -1585,16 +1658,18 @@
       img.src = 'her/hero.jpg';
     })();
 
-    // ==================== 10. I MISS YOU BUTTON ====================
-    let missYouCooling = false;
+    // ==================== 10. I MISS YOU & CALL ME BUTTONS ====================
+    const loveCooldown = { miss_you: false, call_me: false };
 
-    function spawnMissYouHearts() {
-      const icons = ['💗', '💖', '🥺', '✨', '🌸'];
+    function spawnFloatingEmojis(type) {
+      const icons = type === 'call_me'
+        ? ['📞', '🫂', '💖', '🥺', '✨']
+        : ['💗', '💖', '🥺', '✨', '🌸'];
       for (let i = 0; i < 8; i++) {
         const h = document.createElement('span');
         h.className = 'floating-heart';
         h.textContent = icons[i % icons.length];
-        h.style.right = (24 + Math.random() * 65) + 'px';
+        h.style.right = (24 + Math.random() * 110) + 'px';
         h.style.setProperty('--dx', ((Math.random() - 0.5) * 80) + 'px');
         h.style.animationDelay = (i * 0.07) + 's';
         document.body.appendChild(h);
@@ -1602,26 +1677,122 @@
       }
     }
 
-    async function sendMissYou() {
-      spawnMissYouHearts();
-      if (missYouCooling) return;
-      missYouCooling = true;
+    async function sendLovePing(type) {
+      spawnFloatingEmojis(type);
+      if (loveCooldown[type]) return;
+      loveCooldown[type] = true;
 
-      const btn = document.getElementById('miss-you-fab');
+      const btn = document.getElementById(type === 'call_me' ? 'call-me-fab' : 'miss-you-fab');
       const oldText = btn.textContent;
-      btn.textContent = '💖 Sent!';
+      btn.textContent = type === 'call_me' ? '📞 Calling...' : '💖 Sent!';
 
       try {
-        await fetch('/api/miss-you', { method: 'POST' });
+        await fetch('/api/miss-you', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type })
+        });
       } catch (e) {
         console.error(e);
       } finally {
         setTimeout(() => {
           btn.textContent = oldText;
-          missYouCooling = false;
-        }, 3000);
+          loveCooldown[type] = false;
+        }, 3500);
       }
     }
+
+    // ==================== 11. FULLSCREEN MOVIE STORY MODE ====================
+    const storySlides = [
+      { src: 'her/her-1.jpg', tag: 'Chapter I 🌸', subtitle: 'ကြည့်လိုက်တိုင်း ကိုယ့်နှလုံးသားကို အေးချမ်းစေတဲ့ အလှဆုံး အပြုံးပိုင်ရှင်လေး...' },
+      { src: 'her/her-2.jpg', tag: 'Chapter II ✨', subtitle: 'နေ့ရက်တိုင်းမှာ မင်းရှိနေပေးတာက ကိုယ့်ဘဝရဲ့ အကြီးမားဆုံး ကံကောင်းမှုပါပဲ။' },
+      { src: 'her/her-3.jpg', tag: 'Chapter III 💖', subtitle: 'အသေးစိတ်လေးကအစ ဂရုစိုက်တတ်ပြီး အမြဲတမ်း ချစ်ဖို့ကောင်းနေတတ်သူလေး...' },
+      { src: 'her/her-4.jpg', tag: 'Chapter IV 🌷', subtitle: 'ဘယ်လောက်ပဲ ပင်ပန်းနေပါစေ မင်းအသံလေး ကြားလိုက်ရရင် အရာအားလုံး ပြေပျောက်သွားတယ်။' },
+      { src: 'her/her-6.jpg', tag: 'Chapter V 🎀', subtitle: 'အနာဂတ် နေ့ရက်တိုင်းကိုလည်း မင်းလက်လေးတွဲပြီး အတူတူ ဖြတ်သန်းချင်တယ်။' },
+      { src: 'her/her-7.jpg', tag: 'Forever 💫', subtitle: 'အမြဲတမ်း မင်းတစ်ယောက်တည်းကိုပဲ ချစ်နေမယ်နော်... Always & Forever 💖' }
+    ];
+
+    const storyModal = document.getElementById('story-modal');
+    const storyImg = document.getElementById('story-img');
+    const storyTag = document.getElementById('story-tag');
+    const storySubtitle = document.getElementById('story-subtitle');
+    const storySubtitleBox = document.getElementById('story-subtitle-box');
+    const storyProgressRow = document.getElementById('story-progress-row');
+    const storyPauseBtn = document.getElementById('story-pause-btn');
+
+    let storyIdx = 0;
+    let storyTimer = null;
+    let storyPaused = false;
+
+    function renderStoryBars() {
+      storyProgressRow.innerHTML = storySlides.map((_, i) => `
+        <div class="flex-1 h-1 rounded-full bg-white/25 overflow-hidden">
+          <div class="h-full transition-all duration-300 ${i < storyIdx ? 'w-full bg-pink-400' : i === storyIdx ? 'w-full bg-gradient-to-r from-pink-400 to-rose-300' : 'w-0 bg-pink-400'}"></div>
+        </div>
+      `).join('');
+    }
+
+    function showStorySlide(idx) {
+      storyIdx = (idx + storySlides.length) % storySlides.length;
+      const slide = storySlides[storyIdx];
+
+      storyImg.style.opacity = '0.25';
+      storyImg.classList.remove('story-zooming');
+      void storyImg.offsetWidth;
+
+      storyImg.src = slide.src;
+      storyImg.onload = () => {
+        storyImg.style.opacity = '1';
+        storyImg.classList.add('story-zooming');
+      };
+      if (storyImg.complete) {
+        storyImg.style.opacity = '1';
+        storyImg.classList.add('story-zooming');
+      }
+
+      storySubtitleBox.classList.remove('subtitle-enter');
+      void storySubtitleBox.offsetWidth;
+      storyTag.textContent = slide.tag;
+      storySubtitle.textContent = slide.subtitle;
+      storySubtitleBox.classList.add('subtitle-enter');
+
+      renderStoryBars();
+      scheduleNextStory();
+    }
+
+    function scheduleNextStory() {
+      clearTimeout(storyTimer);
+      if (!storyPaused && !storyModal.classList.contains('hidden')) {
+        storyTimer = setTimeout(() => showStorySlide(storyIdx + 1), 6200);
+      }
+    }
+
+    document.getElementById('story-btn').addEventListener('click', () => {
+      storyPaused = false;
+      storyPauseBtn.textContent = '⏸️ Pause';
+      storyModal.classList.remove('hidden');
+      showStorySlide(0);
+    });
+
+    document.getElementById('close-story-modal').addEventListener('click', () => {
+      clearTimeout(storyTimer);
+      storyModal.classList.add('hidden');
+    });
+
+    storyPauseBtn.addEventListener('click', () => {
+      storyPaused = !storyPaused;
+      storyPauseBtn.textContent = storyPaused ? '▶ Play' : '⏸️ Pause';
+      if (storyPaused) {
+        clearTimeout(storyTimer);
+        storyImg.style.animationPlayState = 'paused';
+      } else {
+        storyImg.style.animationPlayState = 'running';
+        scheduleNextStory();
+      }
+    });
+
+    document.getElementById('story-prev-zone').addEventListener('click', () => showStorySlide(storyIdx - 1));
+    document.getElementById('story-next-zone').addEventListener('click', () => showStorySlide(storyIdx + 1));
   </script>
 </body>
 </html>
