@@ -10,19 +10,40 @@
   <meta name="apple-mobile-web-app-title" content="Her' Admin" />
   <link rel="manifest" href="/admin-manifest.json" />
   <link rel="apple-touch-icon" href="/her/hero.jpg" />
+
+  <!-- OneSignal Web SDK v16 -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "eb67509d-6126-4cbe-80b0-ed91dd29c4d5",
+        notifyButton: { enable: false },
+        allowLocalhostAsSecureOrigin: true
+      });
+      if (sessionStorage.getItem('formee_admin_unlocked') === '1' && 'Notification' in window && Notification.permission === 'granted') {
+        await OneSignal.User.addTag("role", "admin");
+      }
+    });
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Padauk:wght@400;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <style>
     :root {
       --bg-dark: #120810;
       --bg-velvet: #291122;
-      --card-bg: rgba(41, 17, 34, 0.78);
-      --border: rgba(244, 114, 182, 0.25);
-      --accent: #f472b6;
-      --accent-soft: #fda4af;
-      --text: #fdf2f8;
-      --muted: #d8b4c6;
+      --glass-bg: linear-gradient(155deg, rgba(52, 20, 44, 0.78), rgba(24, 9, 20, 0.88));
+      --glass-soft: rgba(34, 14, 30, 0.72);
+      --border: rgba(255, 175, 215, 0.24);
+      --border-strong: rgba(255, 130, 192, 0.55);
+      --accent: #ff69b4;
+      --accent-2: #e84393;
+      --accent-soft: #ffb8d9;
+      --text: #fde8f2;
+      --muted: #d9b2c7;
       --danger: #fb7185;
       --success: #4ade80;
     }
@@ -35,53 +56,130 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at top right, #2e1026 0%, var(--bg-dark) 62%);
+      background: linear-gradient(180deg, #120810 0%, #1d0d1a 48%, #291122 100%);
       color: var(--text);
-      font-family: 'Noto Sans Myanmar', 'Padauk', sans-serif;
-      padding: 16px 14px 48px;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', 'Padauk', sans-serif;
+      padding: 16px 14px 64px;
+      overflow-x: hidden;
+      position: relative;
     }
 
+    /* Background Layers */
+    .topo-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.14;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%23ff94c8' stroke-width='1'%3E%3Cpath d='M-40 120 C 120 40, 240 200, 420 110 S 580 60, 660 150'/%3E%3Cpath d='M-40 200 C 110 120, 260 280, 440 190 S 570 140, 660 230'/%3E%3Cpath d='M-40 280 C 140 200, 250 360, 430 270 S 590 220, 660 310'/%3E%3Cpath d='M-40 360 C 120 290, 270 440, 450 350 S 580 300, 660 390'/%3E%3Cpath d='M-40 440 C 130 370, 240 520, 420 430 S 570 380, 660 470'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 600px 600px;
+    }
+
+    #admin-stars {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(95px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.3;
+    }
+    .orb-1 { width: 260px; height: 260px; background: #ec4899; top: -70px; right: -70px; }
+    .orb-2 { width: 280px; height: 280px; background: #a855f7; bottom: -90px; left: -80px; }
+
     .container {
-      max-width: 640px;
+      position: relative;
+      z-index: 2;
+      max-width: 620px;
       margin: 0 auto;
     }
 
+    /* Sticky Glass Header */
     .header {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 16px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      border-radius: 999px;
+      background: rgba(31, 13, 27, 0.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 166, 209, 0.28);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 22px rgba(255, 105, 180, 0.14);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-left: 4px;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff69b4, #d93888);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 14px rgba(255, 105, 180, 0.45);
     }
 
     .brand {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.75rem;
-      font-weight: 600;
-      color: var(--accent-soft);
-      letter-spacing: 0.5px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #fde8f2, #ffb8d9, #ff85c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 184, 217, 0.72);
     }
 
     .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
     }
 
+    /* Luxury Glass Cards */
     .card {
-      background: var(--card-bg);
+      position: relative;
+      background: var(--glass-bg);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      border-radius: 24px;
+      padding: 18px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 225, 240, 0.12);
     }
 
     .card-title {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
-      color: var(--accent-soft);
+      color: #ffe2f0;
       margin: 0 0 12px;
       display: flex;
       align-items: center;
@@ -89,151 +187,217 @@
       gap: 8px;
     }
 
+    .card-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(255, 105, 180, 0.16);
+      border: 1px solid rgba(255, 175, 215, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
+      font-weight: 600;
       color: var(--muted);
-      margin-bottom: 5px;
-      margin-top: 10px;
+      margin-bottom: 6px;
+      margin-top: 12px;
     }
 
     input, textarea, select {
       width: 100%;
-      background: rgba(18, 8, 16, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      background: rgba(16, 7, 14, 0.82);
+      border: 1px solid rgba(255, 175, 215, 0.22);
+      border-radius: 14px;
       color: var(--text);
-      padding: 11px 12px;
-      font-family: inherit;
-      font-size: 0.92rem;
+      padding: 11px 13px;
+      font-family: 'Noto Sans Myanmar', 'Padauk', 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.91rem;
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     input:focus, textarea:focus, select:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.2);
     }
 
     textarea {
-      min-height: 105px;
+      min-height: 112px;
       resize: vertical;
-      line-height: 1.6;
+      line-height: 1.7;
     }
 
+    /* Buttons */
     .btn {
-      border: 1px solid var(--border);
-      background: rgba(244, 114, 182, 0.14);
+      border: 1px solid rgba(255, 175, 215, 0.28);
+      background: rgba(255, 105, 180, 0.12);
       color: var(--text);
       padding: 10px 14px;
-      border-radius: 12px;
+      border-radius: 14px;
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
     }
 
+    .btn:hover {
+      background: rgba(255, 105, 180, 0.2);
+    }
+
     .btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .btn:disabled {
-      opacity: 0.55;
+      opacity: 0.52;
       cursor: not-allowed;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #db2777, #ec4899);
-      border-color: transparent;
+      background: linear-gradient(135deg, #ff69b4, #d93888);
+      border-color: rgba(255, 210, 232, 0.35);
       color: #fff;
       width: 100%;
-      margin-top: 14px;
-      padding: 12px;
-      font-size: 0.95rem;
+      margin-top: 16px;
+      padding: 13px;
+      font-size: 0.94rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(255, 105, 180, 0.38);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ff78bd, #e24392);
     }
 
     .btn-sm {
-      padding: 7px 11px;
-      font-size: 0.78rem;
-      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.77rem;
+      border-radius: 999px;
     }
 
     .btn-danger {
-      background: rgba(251, 113, 133, 0.16);
-      border-color: rgba(251, 113, 133, 0.4);
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.38);
       color: #fecdd3;
     }
 
     .btn-success {
-      background: rgba(74, 222, 128, 0.16);
-      border-color: rgba(74, 222, 128, 0.4);
+      background: rgba(74, 222, 128, 0.14);
+      border-color: rgba(74, 222, 128, 0.38);
       color: #bbf7d0;
     }
 
+    /* AI Generator Pills */
     .ai-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
+    .btn-ai {
+      background: linear-gradient(145deg, rgba(255, 105, 180, 0.18), rgba(168, 85, 247, 0.16));
+      border: 1px solid rgba(255, 175, 215, 0.32);
+      border-radius: 14px;
+      padding: 9px 6px;
+      font-size: 0.78rem;
+      color: #ffe4f2;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Segmented Tabs */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 18px;
+      background: rgba(22, 9, 19, 0.78);
+      border: 1px solid rgba(255, 175, 215, 0.2);
+      margin-bottom: 16px;
     }
 
     .tab-btn {
-      padding: 11px;
+      padding: 11px 10px;
       border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(18, 8, 16, 0.65);
+      border: none;
+      background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.25s ease;
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, rgba(219, 39, 119, 0.35), rgba(244, 114, 182, 0.25));
+      background: linear-gradient(135deg, #ff69b4, #d93888);
       color: #fff;
-      border-color: var(--accent);
+      box-shadow: 0 6px 18px rgba(255, 105, 180, 0.38);
     }
 
+    /* List Items */
     .list-item {
-      background: rgba(18, 8, 16, 0.6);
-      border: 1px solid rgba(244, 114, 182, 0.18);
-      border-radius: 14px;
-      padding: 12px;
+      position: relative;
+      background: rgba(18, 8, 16, 0.62);
+      border: 1px solid rgba(255, 175, 215, 0.18);
+      border-left: 3px solid #ff69b4;
+      border-radius: 16px;
+      padding: 13px 14px;
       margin-top: 10px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .list-item:hover {
+      border-color: rgba(255, 130, 192, 0.48);
     }
 
     .list-meta {
-      font-size: 0.76rem;
+      font-size: 0.73rem;
       color: var(--accent-soft);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
+    }
+
+    .meta-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 105, 180, 0.14);
+      border: 1px solid rgba(255, 175, 215, 0.22);
     }
 
     .list-title {
       font-weight: 700;
       font-size: 0.95rem;
-      margin-bottom: 4px;
+      color: #fff;
+      margin-bottom: 5px;
     }
 
     .list-text {
-      font-size: 0.86rem;
-      color: #f3e8ee;
+      font-size: 0.85rem;
+      color: #f4dce8;
       white-space: pre-wrap;
-      line-height: 1.55;
-      margin-bottom: 8px;
+      line-height: 1.65;
+      margin-bottom: 10px;
     }
 
     .list-actions {
@@ -251,41 +415,84 @@
       display: none !important;
     }
 
+    /* Lock Screen */
     .lock-screen {
-      max-width: 380px;
-      margin: 70px auto 0;
+      position: relative;
+      z-index: 2;
+      max-width: 370px;
+      margin: 80px auto 0;
       text-align: center;
+      padding: 30px 22px;
+    }
+
+    .lock-emblem {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(255, 105, 180, 0.28), rgba(217, 56, 136, 0.18));
+      border: 1px solid rgba(255, 175, 215, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      box-shadow: 0 10px 28px rgba(255, 105, 180, 0.28);
     }
 
     .status-pill {
-      font-size: 0.76rem;
-      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 11px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(18, 8, 16, 0.7);
+      border: 1px solid rgba(255, 175, 215, 0.28);
+      background: rgba(18, 8, 16, 0.78);
+      color: #ffe2f0;
+    }
+
+    .miss-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(18, 8, 16, 0.55);
+      border: 1px solid rgba(255, 175, 215, 0.18);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .miss-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff, #ff85c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
     }
 
     .history-chip {
-      font-size: 0.72rem;
-      padding: 4px 9px;
+      font-size: 0.71rem;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(18, 8, 16, 0.75);
-      border: 1px solid rgba(244, 114, 182, 0.22);
+      background: rgba(18, 8, 16, 0.78);
+      border: 1px solid rgba(255, 175, 215, 0.2);
       color: var(--muted);
     }
 
     #toast {
       position: fixed;
-      bottom: 22px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      background: #291122;
+      background: rgba(41, 17, 34, 0.96);
       border: 1px solid var(--accent);
       color: #fff;
-      padding: 10px 16px;
+      padding: 11px 18px;
       border-radius: 999px;
-      font-size: 0.86rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 105, 180, 0.3);
       z-index: 9999;
       max-width: 92vw;
       text-align: center;
@@ -300,20 +507,32 @@
   </style>
 </head>
 <body>
+  <div class="topo-bg"></div>
+  <canvas id="admin-stars"></canvas>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
   <!-- Lock Screen -->
   <div id="lock-screen" class="card lock-screen">
-    <div class="brand" style="margin-bottom: 6px;">Her' Admin</div>
-    <p style="font-size: 0.85rem; color: var(--muted); margin: 0 0 14px;">Passcode ထည့်ပြီး ဝင်ပါ</p>
-    <input id="passcode-input" type="password" inputmode="numeric" placeholder="Passcode..." />
-    <button class="btn btn-primary" onclick="unlockAdmin()">Unlock</button>
+    <div class="lock-emblem">💖</div>
+    <div class="brand" style="font-size: 1.7rem; margin-bottom: 4px;">Her' Admin</div>
+    <p style="font-size: 0.82rem; color: var(--muted); margin: 0 0 18px;">Private Control Center • Passcode ထည့်ပါ</p>
+    <input id="passcode-input" type="password" inputmode="numeric" placeholder="••••" style="text-align:center; letter-spacing: 4px; font-size: 1.05rem;" />
+    <button class="btn btn-primary" onclick="unlockAdmin()">✨ Unlock</button>
   </div>
 
   <!-- Main App -->
   <div id="main-app" class="container hidden">
     <div class="header">
-      <div class="brand">Her' Admin</div>
+      <div class="brand-wrap">
+        <div class="brand-badge">💌</div>
+        <div>
+          <div class="brand">Her' Admin</div>
+          <div class="brand-sub">Control Center</div>
+        </div>
+      </div>
       <div class="header-actions">
-        <button id="install-btn" class="btn btn-sm hidden" onclick="installPWA()">Install</button>
+        <button id="install-btn" class="btn btn-sm hidden" onclick="installPWA()">📲 Install</button>
         <button class="btn btn-sm" onclick="toggleSetup()">⚙️ Setup</button>
       </div>
     </div>
@@ -321,7 +540,7 @@
     <!-- Setup Card -->
     <div id="setup-card" class="card hidden">
       <div class="card-title">
-        <span>⚙️ GitHub & Gemini Setup</span>
+        <span class="card-title-left"><span class="icon-box">⚙️</span> GitHub &amp; Gemini Setup</span>
         <button class="btn btn-sm" onclick="toggleSetup(false)">Close</button>
       </div>
       <label>GitHub Repo (owner/repo)</label>
@@ -338,13 +557,23 @@
     <!-- Miss You Tracker -->
     <div class="card">
       <div class="card-title">
-        <span>🥺💗 Miss You Tracker</span>
-        <span id="miss-count-pill" class="status-pill">0 ကြိမ်</span>
+        <span class="card-title-left"><span class="icon-box">🥺</span> Miss You Tracker</span>
+        <span id="miss-count-pill" class="status-pill">💗 0 ကြိမ်</span>
       </div>
-      <div id="miss-last-tapped" style="font-size: 0.84rem; color: var(--muted); margin-bottom: 8px;">နောက်ဆုံးနှိပ်ချိန်: -</div>
-      <div id="miss-history-list" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;"></div>
-      <div style="display: flex; gap: 8px;">
-        <button class="btn btn-sm" style="flex:1;" onclick="loadMissYouStatus()">↻ Refresh</button>
+
+      <div class="miss-hero">
+        <div style="min-width:0;">
+          <div id="miss-last-tapped" style="font-size: 0.84rem; color: #ffe2f0; font-weight: 600;">မနှိပ်သေးပါ</div>
+          <div style="font-size: 0.72rem; color: var(--muted); margin-top: 2px;">သူလွမ်းလို့ နှိပ်ထားတဲ့ မှတ်တမ်း</div>
+        </div>
+        <div id="miss-big-num" class="miss-number">0</div>
+      </div>
+
+      <div id="miss-history-list" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;"></div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-sm btn-success" style="flex:1;" onclick="enableAdminNoti()">🔔 Admin Noti ဖွင့်မယ်</button>
+        <button class="btn btn-sm" onclick="loadMissYouStatus()">↻</button>
         <button class="btn btn-sm btn-danger" onclick="resetMissYouCount()">Reset</button>
       </div>
     </div>
@@ -352,7 +581,7 @@
     <!-- Auto Daily AI Workflow Toggle -->
     <div class="card">
       <div class="card-title">
-        <span>🤖 Auto Daily AI (6 AM &amp; 8:30 PM)</span>
+        <span class="card-title-left"><span class="icon-box">🤖</span> Auto Daily AI (6 AM &amp; 8:30 PM)</span>
         <span id="auto-status-pill" class="status-pill">Checking...</span>
       </div>
       <div style="display: flex; gap: 8px;">
@@ -371,20 +600,20 @@
     <div id="section-daily">
       <div class="card">
         <div class="card-title">
-          <span id="daily-form-heading">✨ Daily အသစ်ရေးရန်</span>
+          <span id="daily-form-heading" class="card-title-left"><span class="icon-box">✨</span> Daily အသစ်ရေးရန်</span>
           <button id="daily-cancel-btn" class="btn btn-sm hidden" onclick="resetDailyForm()">Cancel Edit</button>
         </div>
 
         <label>AI Preview (နှိပ်ပြီး စာသားအရင်စစ်ပါ)</label>
         <div class="ai-row">
-          <button type="button" class="btn btn-sm" onclick="generateDailyPreview('morning', this)">☀️ Morning</button>
-          <button type="button" class="btn btn-sm" onclick="generateDailyPreview('day', this)">🌤️ Day</button>
-          <button type="button" class="btn btn-sm" onclick="generateDailyPreview('night', this)">🌙 Night</button>
+          <button type="button" class="btn btn-ai" onclick="generateDailyPreview('morning', this)">☀️ Morning</button>
+          <button type="button" class="btn btn-ai" onclick="generateDailyPreview('day', this)">🌤️ Day</button>
+          <button type="button" class="btn btn-ai" onclick="generateDailyPreview('night', this)">🌙 Night</button>
         </div>
 
         <div class="row-2">
           <div>
-            <label>Date (YYYY-MM-DD)</label>
+            <label>Date</label>
             <input id="daily-date" type="date" />
           </div>
           <div>
@@ -399,12 +628,12 @@
         <label>Message</label>
         <textarea id="daily-text" placeholder="စာသား..."></textarea>
 
-        <button id="daily-save-btn" class="btn btn-primary" onclick="saveDailyEntry()">GitHub ပေါ် တင်မယ်</button>
+        <button id="daily-save-btn" class="btn btn-primary" onclick="saveDailyEntry()">🚀 GitHub ပေါ် တင်မယ်</button>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>📜 Daily List (<span id="daily-count">0</span>)</span>
+          <span class="card-title-left"><span class="icon-box">📜</span> Daily List (<span id="daily-count">0</span>)</span>
           <button class="btn btn-sm" onclick="loadDailyList()">↻ Refresh</button>
         </div>
         <div id="daily-list"></div>
@@ -415,20 +644,20 @@
     <div id="section-mee" class="hidden">
       <div class="card">
         <div class="card-title">
-          <span id="mee-form-heading">💌 For Mee အသစ်ရေးရန်</span>
+          <span id="mee-form-heading" class="card-title-left"><span class="icon-box">💌</span> For Mee အသစ်ရေးရန်</span>
           <button id="mee-cancel-btn" class="btn btn-sm hidden" onclick="resetMeeForm()">Cancel Edit</button>
         </div>
 
         <label>AI Preview (နှိပ်ပြီး စာသားအရင်စစ်ပါ)</label>
         <div class="ai-row">
-          <button type="button" class="btn btn-sm" onclick="generateMeePreview('sweet', this)">💖 Sweet Love</button>
-          <button type="button" class="btn btn-sm" onclick="generateMeePreview('poetic', this)">🌸 Poetic</button>
-          <button type="button" class="btn btn-sm" onclick="generateMeePreview('miss', this)">🥺 Miss You</button>
+          <button type="button" class="btn btn-ai" onclick="generateMeePreview('sweet', this)">💖 Sweet Love</button>
+          <button type="button" class="btn btn-ai" onclick="generateMeePreview('poetic', this)">🌸 Poetic</button>
+          <button type="button" class="btn btn-ai" onclick="generateMeePreview('miss', this)">🥺 Miss You</button>
         </div>
 
         <div class="row-2">
           <div>
-            <label>Date (YYYY-MM-DD)</label>
+            <label>Date</label>
             <input id="mee-date" type="date" />
           </div>
           <div>
@@ -443,12 +672,12 @@
         <label>Message</label>
         <textarea id="mee-text" placeholder="စာသား..."></textarea>
 
-        <button id="mee-save-btn" class="btn btn-primary" onclick="saveMeeEntry()">GitHub ပေါ် တင်မယ်</button>
+        <button id="mee-save-btn" class="btn btn-primary" onclick="saveMeeEntry()">🚀 GitHub ပေါ် တင်မယ်</button>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>💌 For Mee List (<span id="mee-count">0</span>)</span>
+          <span class="card-title-left"><span class="icon-box">💌</span> For Mee List (<span id="mee-count">0</span>)</span>
           <button class="btn btn-sm" onclick="loadMeeList()">↻ Refresh</button>
         </div>
         <div id="mee-list"></div>
@@ -459,6 +688,43 @@
   <div id="toast"></div>
 
   <script>
+    // Twinkling Starfield Background
+    (function initAdminStars() {
+      const canvas = document.getElementById('admin-stars');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const stars = Array.from({ length: 48 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.4 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.025 + 0.01
+      }));
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        frame++;
+        for (const s of stars) {
+          const alpha = 0.2 + Math.abs(Math.sin(frame * s.speed + s.phase)) * 0.65;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 225, 240, ${alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
     const ADMIN_PASSCODE = '1110';
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
@@ -614,6 +880,25 @@
       });
     }
 
+    // ---- ADMIN ONESIGNAL NOTI ----
+    function enableAdminNoti() {
+      if (!('Notification' in window)) {
+        showToast('⚠️ ဒီ Browser မှာ Noti မရပါ (Home Screen App ကနေ ဖွင့်ပါ)');
+        return;
+      }
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          await OneSignal.Notifications.requestPermission();
+          await OneSignal.User.PushSubscription.optIn();
+          await OneSignal.User.addTag('role', 'admin');
+          showToast('✅ Admin Noti ချိတ်ပြီးပါပြီ! မင်းဖုန်းဆီပဲ Noti တက်ပါမယ်', 4000);
+        } catch (err) {
+          showToast('❌ Noti Error: ' + (err.message || err));
+        }
+      });
+    }
+
     // ---- MISS YOU TRACKER ----
     async function loadMissYouStatus() {
       try {
@@ -625,8 +910,9 @@
         const history = Array.isArray(data.history) ? data.history : [];
 
         document.getElementById('miss-count-pill').textContent = `💗 ${count} ကြိမ်`;
+        document.getElementById('miss-big-num').textContent = count;
         document.getElementById('miss-last-tapped').textContent = count > 0
-          ? `သူက မင်းကို လွမ်းနေပါတယ် 💖 (နောက်ဆုံး: ${last})`
+          ? `သူက မင်းကို လွမ်းနေပါတယ် 💖 (${last})`
           : 'မနှိပ်သေးပါ';
 
         const histEl = document.getElementById('miss-history-list');
@@ -777,14 +1063,14 @@
       container.innerHTML = dailyItems.map((item, idx) => `
         <div class="list-item">
           <div class="list-meta">
-            <span>${escapeHtml(item.date || '')}</span>
+            <span class="meta-pill">${escapeHtml(item.date || '')}</span>
             <span>${escapeHtml(item.mood || '')}</span>
           </div>
           <div class="list-title">${escapeHtml(item.title || '')}</div>
           <div class="list-text">${escapeHtml(item.text || '')}</div>
           <div class="list-actions">
-            <button class="btn btn-sm" onclick="editDaily(${idx})">Edit</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteDaily(${idx})">Delete</button>
+            <button class="btn btn-sm" onclick="editDaily(${idx})">✏️ Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteDaily(${idx})">🗑️ Delete</button>
           </div>
         </div>
       `).reverse().join('');
@@ -798,7 +1084,7 @@
       document.getElementById('daily-mood').value = item.mood || '';
       document.getElementById('daily-title').value = item.title || '';
       document.getElementById('daily-text').value = item.text || '';
-      document.getElementById('daily-form-heading').textContent = '✏️ Daily ပြင်ဆင်ရန်';
+      document.getElementById('daily-form-heading').innerHTML = '<span class="icon-box">✏️</span> Daily ပြင်ဆင်ရန်';
       document.getElementById('daily-cancel-btn').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -809,7 +1095,7 @@
       document.getElementById('daily-mood').value = '';
       document.getElementById('daily-title').value = '';
       document.getElementById('daily-text').value = '';
-      document.getElementById('daily-form-heading').textContent = '✨ Daily အသစ်ရေးရန်';
+      document.getElementById('daily-form-heading').innerHTML = '<span class="icon-box">✨</span> Daily အသစ်ရေးရန်';
       document.getElementById('daily-cancel-btn').classList.add('hidden');
     }
 
@@ -890,14 +1176,14 @@
       container.innerHTML = meeItems.map((item, idx) => `
         <div class="list-item">
           <div class="list-meta">
-            <span>${escapeHtml(item.date || '')}</span>
+            <span class="meta-pill">${escapeHtml(item.date || '')}</span>
             <span>${escapeHtml(item.photo || '')}</span>
           </div>
           <div class="list-title">${escapeHtml(item.title || '')}</div>
           <div class="list-text">${escapeHtml(item.text || '')}</div>
           <div class="list-actions">
-            <button class="btn btn-sm" onclick="editMee(${idx})">Edit</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteMee(${idx})">Delete</button>
+            <button class="btn btn-sm" onclick="editMee(${idx})">✏️ Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteMee(${idx})">🗑️ Delete</button>
           </div>
         </div>
       `).reverse().join('');
@@ -911,7 +1197,7 @@
       document.getElementById('mee-photo').value = item.photo || '';
       document.getElementById('mee-title').value = item.title || '';
       document.getElementById('mee-text').value = item.text || '';
-      document.getElementById('mee-form-heading').textContent = '✏️ For Mee ပြင်ဆင်ရန်';
+      document.getElementById('mee-form-heading').innerHTML = '<span class="icon-box">✏️</span> For Mee ပြင်ဆင်ရန်';
       document.getElementById('mee-cancel-btn').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -922,7 +1208,7 @@
       document.getElementById('mee-photo').value = '';
       document.getElementById('mee-title').value = '';
       document.getElementById('mee-text').value = '';
-      document.getElementById('mee-form-heading').textContent = '💌 For Mee အသစ်ရေးရန်';
+      document.getElementById('mee-form-heading').innerHTML = '<span class="icon-box">💌</span> For Mee အသစ်ရေးရန်';
       document.getElementById('mee-cancel-btn').classList.add('hidden');
     }
 
