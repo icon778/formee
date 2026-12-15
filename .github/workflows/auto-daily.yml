@@ -58,14 +58,28 @@ jobs:
             generationConfig: { responseMimeType: "application/json", temperature: 0.9 }
           }')
 
-          RESP=$(curl -sS -X POST \
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -d "$REQ_BODY")
+          MODELS=("gemini-3.5-flash-lite" "gemini-3.5-flash-lite" "gemini-2.5-flash-lite" "gemini-3.5-flash-lite")
+          RAW_TEXT=""
+          LAST_RESP=""
 
-          RAW_TEXT=$(echo "$RESP" | jq -r '.candidates[0].content.parts[0].text // empty')
+          for i in "${!MODELS[@]}"; do
+            MODEL="${MODELS[$i]}"
+            RESP=$(curl -sS -X POST \
+              "https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d "$REQ_BODY" || true)
+            LAST_RESP="$RESP"
+            RAW_TEXT=$(echo "$RESP" | jq -r '.candidates[0].content.parts[0].text // empty' 2>/dev/null || true)
+            if [ -n "$RAW_TEXT" ]; then
+              echo "Success with model: $MODEL (attempt $((i+1)))"
+              break
+            fi
+            echo "Attempt $((i+1)) ($MODEL) failed, retrying in 15s..."
+            sleep 15
+          done
+
           if [ -z "$RAW_TEXT" ]; then
-            echo "Gemini API failed: $RESP"
+            echo "Gemini API failed after retries: $LAST_RESP"
             exit 1
           fi
 
