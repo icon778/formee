@@ -3,6 +3,12 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  let body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); } catch (_) { body = {}; }
+  }
+  const type = body && body.type === 'call_me' ? 'call_me' : 'miss_you';
+
   const repo = process.env.GITHUB_REPO || 'icon778/formee';
   const branch = process.env.GITHUB_BRANCH || 'main';
   const ghToken = process.env.GITHUB_TOKEN || '';
@@ -31,7 +37,7 @@ module.exports = async function handler(req, res) {
         }
       });
 
-      let current = { count: 0, lastTapped: null, history: [] };
+      let current = { count: 0, callCount: 0, lastTapped: null, lastCallAt: null, history: [] };
       let sha = null;
 
       if (getRes.ok) {
@@ -42,19 +48,31 @@ module.exports = async function handler(req, res) {
         if (parsed && typeof parsed === 'object') {
           current = {
             count: Number(parsed.count) || 0,
+            callCount: Number(parsed.callCount) || 0,
             lastTapped: parsed.lastTapped || null,
+            lastCallAt: parsed.lastCallAt || null,
             history: Array.isArray(parsed.history) ? parsed.history : []
           };
         }
       }
 
-      current.count += 1;
-      current.lastTapped = mmtNow;
-      current.history = [mmtNow, ...current.history].slice(0, 20);
+      if (type === 'call_me') {
+        current.callCount += 1;
+        current.lastCallAt = mmtNow;
+        current.history = [`📞 Call Me — ${mmtNow}`, ...current.history].slice(0, 20);
+      } else {
+        current.count += 1;
+        current.lastTapped = mmtNow;
+        current.history = [`💗 Miss You — ${mmtNow}`, ...current.history].slice(0, 20);
+      }
       count = current.count;
 
+      const commitMsg = type === 'call_me'
+        ? `📞 Call Me tap #${current.callCount}`
+        : `💗 Miss You tap #${count}`;
+
       const putBody = {
-        message: `💗 Miss You tap #${count}`,
+        message: commitMsg,
         content: Buffer.from(JSON.stringify(current, null, 2) + '\n', 'utf8').toString('base64'),
         branch
       };
@@ -70,15 +88,16 @@ module.exports = async function handler(req, res) {
         body: JSON.stringify(putBody)
       });
     } catch (err) {
-      console.error('GitHub miss-you update failed:', err);
+      console.error('GitHub update failed:', err);
     }
   }
 
   if (restKey) {
     try {
-      const msg = count
-        ? `သူက မင်းကို လွမ်းနေပါတယ် 💖 (စုစုပေါင်း: ${count} ကြိမ်)`
-        : 'သူက မင်းကို လွမ်းနေပါတယ် 💖';
+      const heading = type === 'call_me' ? '📞🥺 Call Me Now!' : '🥺💗 I Miss You!';
+      const msg = type === 'call_me'
+        ? 'သူမင်းနဲ့ အခုချက်ချင်း ဖုန်းပြောချင်နေတယ် 📞💖'
+        : (count ? `သူက မင်းကို လွမ်းနေပါတယ် 💖 (စုစုပေါင်း: ${count} ကြိမ်)` : 'သူက မင်းကို လွမ်းနေပါတယ် 💖');
 
       await fetch('https://api.onesignal.com/notifications', {
         method: 'POST',
@@ -92,15 +111,15 @@ module.exports = async function handler(req, res) {
           filters: [
             { field: 'tag', key: 'role', relation: '=', value: 'admin' }
           ],
-          headings: { en: '🥺💗 I Miss You!' },
+          headings: { en: heading },
           contents: { en: msg },
           url: 'https://formee-five.vercel.app/admin.html'
         })
       });
     } catch (err) {
-      console.error('OneSignal admin miss-you notify failed:', err);
+      console.error('OneSignal admin notify failed:', err);
     }
   }
 
-  return res.status(200).json({ ok: true, count, lastTapped: mmtNow });
+  return res.status(200).json({ ok: true, type, count, lastTapped: mmtNow });
 };
