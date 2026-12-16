@@ -66,16 +66,12 @@
       box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 105, 180, 0.14);
     }
 
-    @keyframes vinylSpin {
-      from { transform: rotate(0deg); }
-      to   { transform: rotate(360deg); }
+    @keyframes coverPulse {
+      0%, 100% { box-shadow: 0 0 30px rgba(255, 105, 180, 0.28); transform: scale(1); }
+      50%      { box-shadow: 0 0 48px rgba(255, 105, 180, 0.52); transform: scale(1.02); }
     }
-    .vinyl-disc {
-      animation: vinylSpin 16s linear infinite;
-      animation-play-state: paused;
-    }
-    .vinyl-disc.playing {
-      animation-play-state: running;
+    .cover-frame.playing {
+      animation: coverPulse 2.8s ease-in-out infinite;
     }
 
     /* Equalizer Bars */
@@ -174,13 +170,10 @@
 
     <!-- Main Player Card -->
     <section class="glass-card rounded-[30px] p-6 sm:p-7 mb-6">
-      <!-- Vinyl Cover -->
+      <!-- Centered Portrait Cover -->
       <div class="flex flex-col items-center">
-        <div class="relative w-40 h-40 sm:w-44 sm:h-44 rounded-full p-2 bg-gradient-to-br from-pink-400/40 via-rose-500/20 to-purple-500/30 shadow-[0_0_40px_rgba(255,105,180,0.28)]">
-          <img id="player-cover" src="her/hero.jpg" alt="Story Cover" class="vinyl-disc w-full h-full rounded-full object-cover border-2 border-pink-200/40" />
-          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div class="w-8 h-8 rounded-full bg-[#1a0a16] border-2 border-pink-300/60 shadow-inner"></div>
-          </div>
+        <div id="cover-frame" class="cover-frame relative w-44 h-44 sm:w-48 sm:h-48 rounded-full p-1.5 bg-gradient-to-br from-pink-400/50 via-rose-500/25 to-purple-500/35 shadow-[0_0_40px_rgba(255,105,180,0.28)]">
+          <img id="player-cover" src="her/hero.jpg" alt="Story Cover" class="w-full h-full rounded-full object-cover object-center border-2 border-pink-200/45" />
         </div>
 
         <div class="mt-5 text-center w-full">
@@ -284,6 +277,7 @@
 
     // Story Audio Player Logic
     const audio = document.getElementById('audio-player');
+    const coverFrame = document.getElementById('cover-frame');
     const coverEl = document.getElementById('player-cover');
     const nowEq = document.getElementById('now-eq');
     const titleEl = document.getElementById('track-title');
@@ -306,7 +300,7 @@
     let tracks = [];
     let currentIdx = 0;
     let isShuffle = false;
-    let isLoop = true; // Auto-repeat playlist after last track
+    let isLoop = true;
     let sleepMinutes = 0;
     let sleepTimeout = null;
 
@@ -329,12 +323,12 @@
       if (playing) {
         playIcon.classList.add('hidden');
         pauseIcon.classList.remove('hidden');
-        coverEl.classList.add('playing');
+        coverFrame.classList.add('playing');
         nowEq.classList.add('playing');
       } else {
         playIcon.classList.remove('hidden');
         pauseIcon.classList.add('hidden');
-        coverEl.classList.remove('playing');
+        coverFrame.classList.remove('playing');
         nowEq.classList.remove('playing');
       }
     }
@@ -428,7 +422,6 @@
     prevBtn.addEventListener('click', () => loadTrack(currentIdx - 1, true));
     nextBtn.addEventListener('click', () => playNext(true));
 
-    // Auto-play next story when current audio ends
     audio.addEventListener('ended', () => playNext(true));
     audio.addEventListener('play', () => updatePlayUI(true));
     audio.addEventListener('pause', () => updatePlayUI(false));
@@ -461,7 +454,6 @@
         : 'w-10 h-10 rounded-full bg-pink-500/15 border border-pink-300/20 text-pink-200/80 hover:text-white flex items-center justify-center text-sm transition-colors';
     });
 
-    // Sleep Timer (Off -> 15m -> 30m -> 45m -> Off)
     const sleepOptions = [0, 15, 30, 45];
     let sleepStep = 0;
     sleepBtn.addEventListener('click', () => {
