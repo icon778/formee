@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Her' Stories — Audio Tales</title>
+  <meta name="theme-color" content="#120810" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Padauk:wght@400;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Myanmar"', '"Padauk"', 'sans-serif'],
+            serif: ['"Playfair Display"', '"Noto Sans Myanmar"', 'serif'],
+            myanmar: ['"Noto Sans Myanmar"', '"Padauk"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top center, #291122 0%, #120810 65%);
+      color: #fde8f2;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', 'Padauk', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .topo-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.15;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%23ff94c8' stroke-width='1'%3E%3Cpath d='M-40 120 C 120 40, 240 200, 420 110 S 580 60, 660 150'/%3E%3Cpath d='M-40 200 C 110 120, 260 280, 440 190 S 570 140, 660 230'/%3E%3Cpath d='M-40 280 C 140 200, 250 360, 430 270 S 590 220, 660 310'/%3E%3Cpath d='M-40 360 C 120 290, 270 440, 450 350 S 580 300, 660 390'/%3E%3Cpath d='M-40 440 C 130 370, 240 520, 420 430 S 570 380, 660 470'/%3E%3Cpath d='M-40 520 C 150 450, 280 590, 460 510 S 600 460, 660 550'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 600px 600px;
+    }
+
+    #galaxy-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .glass-card {
+      background: linear-gradient(155deg, rgba(52, 19, 43, 0.86), rgba(24, 9, 20, 0.94));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 175, 215, 0.28);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 105, 180, 0.14);
+    }
+
+    @keyframes vinylSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .vinyl-disc {
+      animation: vinylSpin 16s linear infinite;
+      animation-play-state: paused;
+    }
+    .vinyl-disc.playing {
+      animation-play-state: running;
+    }
+
+    /* Equalizer Bars */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 16px;
+    }
+    .eq-bar {
+      width: 3px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(to top, #ff4fa3, #ffd1e8);
+      transition: height 0.2s ease;
+    }
+    .playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite alternate; }
+    .playing .eq-bar:nth-child(2) { animation: eqBounce 0.5s ease-in-out 0.15s infinite alternate; }
+    .playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s ease-in-out 0.3s infinite alternate; }
+    .playing .eq-bar:nth-child(4) { animation: eqBounce 0.6s ease-in-out 0.1s infinite alternate; }
+    @keyframes eqBounce {
+      0%   { height: 4px; }
+      100% { height: 16px; }
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].seek-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 184, 217, 0.2);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].seek-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ff69b4;
+      border: 2px solid #fff0f7;
+      box-shadow: 0 0 12px rgba(255, 105, 180, 0.8);
+      cursor: pointer;
+    }
+
+    .track-row {
+      background: rgba(40, 15, 34, 0.62);
+      border: 1px solid rgba(255, 175, 215, 0.16);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .track-row:hover {
+      border-color: rgba(255, 130, 192, 0.45);
+      background: rgba(58, 21, 48, 0.78);
+    }
+    .track-row.active {
+      background: linear-gradient(135deg, rgba(255, 79, 163, 0.24), rgba(64, 24, 52, 0.9));
+      border-color: rgba(255, 133, 192, 0.75);
+      box-shadow: 0 8px 24px rgba(255, 105, 180, 0.22);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-500/40 selection:text-white">
+
+  <div class="topo-bg"></div>
+  <canvas id="galaxy-canvas"></canvas>
+
+  <main class="relative z-10 max-w-xl mx-auto px-4 pt-6 pb-16">
+    <!-- Top Header -->
+    <div class="flex items-center justify-between mb-6">
+      <a href="index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-950/70 border border-pink-300/30 text-xs sm:text-sm font-semibold text-pink-100 hover:border-pink-300/70 transition-colors backdrop-blur-md">
+        <span>←</span>
+        <span>Her' World</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <button id="sleep-timer-btn" type="button" class="px-3.5 py-2 rounded-full bg-pink-950/70 border border-pink-300/30 text-xs font-semibold text-pink-200 hover:border-pink-300/70 transition-colors backdrop-blur-md">
+          🌙 Sleep: Off
+        </button>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <div class="text-center mb-6">
+      <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold bg-pink-500/15 border border-pink-300/25 text-pink-200">
+        🎧 Audio Stories
+      </span>
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-100 via-rose-200 to-pink-300 mt-2">
+        Bedtime &amp; Love Tales
+      </h1>
+      <p class="text-xs text-pink-200/75 font-myanmar mt-1">
+        တစ်ပုဒ်ပြီးတစ်ပုဒ် အလိုအလျောက် ဆက်ဖွင့်ပေးပါမယ် 💖
+      </p>
+    </div>
+
+    <!-- Main Player Card -->
+    <section class="glass-card rounded-[30px] p-6 sm:p-7 mb-6">
+      <!-- Vinyl Cover -->
+      <div class="flex flex-col items-center">
+        <div class="relative w-40 h-40 sm:w-44 sm:h-44 rounded-full p-2 bg-gradient-to-br from-pink-400/40 via-rose-500/20 to-purple-500/30 shadow-[0_0_40px_rgba(255,105,180,0.28)]">
+          <img id="player-cover" src="her/hero.jpg" alt="Story Cover" class="vinyl-disc w-full h-full rounded-full object-cover border-2 border-pink-200/40" />
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="w-8 h-8 rounded-full bg-[#1a0a16] border-2 border-pink-300/60 shadow-inner"></div>
+          </div>
+        </div>
+
+        <div class="mt-5 text-center w-full">
+          <div class="flex items-center justify-center gap-2 mb-1">
+            <div id="now-eq" class="eq-bars">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+            <span id="track-counter" class="text-[11px] font-semibold uppercase tracking-widest text-pink-300/80">0 / 0</span>
+          </div>
+          <h2 id="track-title" class="font-serif text-xl sm:text-2xl font-bold text-pink-50 truncate">Loading Stories...</h2>
+          <p id="track-subtitle" class="font-myanmar text-xs sm:text-sm text-pink-200/80 mt-1 truncate">stories.json ကို ဖတ်နေပါသည်</p>
+        </div>
+      </div>
+
+      <!-- Progress Seek Bar -->
+      <div class="mt-6">
+        <input id="seek-bar" type="range" min="0" max="100" value="0" class="seek-slider" />
+        <div class="flex justify-between text-[11px] text-pink-200/75 mt-1.5 font-medium">
+          <span id="current-time">0:00</span>
+          <span id="total-time">0:00</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="mt-5 flex items-center justify-center gap-4 sm:gap-5">
+        <button id="shuffle-btn" type="button" title="Shuffle" class="w-10 h-10 rounded-full bg-pink-500/15 border border-pink-300/20 text-pink-200/80 hover:text-white flex items-center justify-center text-sm transition-colors">
+          🔀
+        </button>
+
+        <button id="prev-btn" type="button" title="Previous" class="w-11 h-11 rounded-full bg-pink-500/20 hover:bg-pink-500/35 border border-pink-300/25 text-pink-100 flex items-center justify-center transition-transform active:scale-90">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+
+        <button id="play-pause-btn" type="button" title="Play / Pause" class="w-16 h-16 rounded-full bg-gradient-to-br from-pink-400 via-pink-500 to-rose-600 text-white shadow-[0_10px_28px_rgba(255,79,163,0.5)] flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
+          <svg id="play-icon" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="pause-icon" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+
+        <button id="next-btn" type="button" title="Next" class="w-11 h-11 rounded-full bg-pink-500/20 hover:bg-pink-500/35 border border-pink-300/25 text-pink-100 flex items-center justify-center transition-transform active:scale-90">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+
+        <button id="loop-btn" type="button" title="Loop Playlist" class="w-10 h-10 rounded-full bg-pink-500/30 border border-pink-300/50 text-white flex items-center justify-center text-sm transition-colors">
+          🔁
+        </button>
+      </div>
+    </section>
+
+    <!-- Playlist Queue -->
+    <section class="glass-card rounded-[26px] p-5">
+      <div class="flex items-center justify-between mb-3.5">
+        <h3 class="font-serif text-lg font-bold text-pink-100">Story Playlist</h3>
+        <span id="playlist-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-500/20 border border-pink-300/25 text-pink-200">0 tracks</span>
+      </div>
+      <div id="playlist-container" class="space-y-2.5 max-h-[38vh] overflow-y-auto pr-1">
+        <p class="text-center text-xs text-pink-200/70 font-myanmar py-6">Loading...</p>
+      </div>
+    </section>
+  </main>
+
+  <audio id="audio-player" preload="metadata"></audio>
+
+  <script>
+    // Twinkling Galaxy Background
+    (function initGalaxy() {
+      const canvas = document.getElementById('galaxy-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const stars = Array.from({ length: 65 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.5 + 0.4,
+        baseAlpha: Math.random() * 0.5 + 0.2,
+        speed: Math.random() * 0.02 + 0.008,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+        frame++;
+        for (const s of stars) {
+          const alpha = Math.max(0.08, Math.min(0.9, s.baseAlpha + Math.sin(frame * s.speed + s.phase) * 0.3));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    // Story Audio Player Logic
+    const audio = document.getElementById('audio-player');
+    const coverEl = document.getElementById('player-cover');
+    const nowEq = document.getElementById('now-eq');
+    const titleEl = document.getElementById('track-title');
+    const subtitleEl = document.getElementById('track-subtitle');
+    const counterEl = document.getElementById('track-counter');
+    const seekBar = document.getElementById('seek-bar');
+    const currentTimeEl = document.getElementById('current-time');
+    const totalTimeEl = document.getElementById('total-time');
+    const playPauseBtn = document.getElementById('play-pause-btn');
+    const playIcon = document.getElementById('play-icon');
+    const pauseIcon = document.getElementById('pause-icon');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const shuffleBtn = document.getElementById('shuffle-btn');
+    const loopBtn = document.getElementById('loop-btn');
+    const sleepBtn = document.getElementById('sleep-timer-btn');
+    const playlistContainer = document.getElementById('playlist-container');
+    const playlistBadge = document.getElementById('playlist-badge');
+
+    let tracks = [];
+    let currentIdx = 0;
+    let isShuffle = false;
+    let isLoop = true; // Auto-repeat playlist after last track
+    let sleepMinutes = 0;
+    let sleepTimeout = null;
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updatePlayUI(playing) {
+      if (playing) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        coverEl.classList.add('playing');
+        nowEq.classList.add('playing');
+      } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        coverEl.classList.remove('playing');
+        nowEq.classList.remove('playing');
+      }
+    }
+
+    function renderPlaylist() {
+      playlistBadge.textContent = `${tracks.length} tracks`;
+      if (!tracks.length) {
+        playlistContainer.innerHTML = `
+          <div class="text-center py-6 px-3">
+            <p class="font-myanmar text-xs sm:text-sm text-pink-200/80 leading-relaxed">
+              stories.json ထဲမှာ အသံဖိုင်တွေ မထည့်ရသေးပါဘူး 💖
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      playlistContainer.innerHTML = tracks.map((t, i) => {
+        const isActive = i === currentIdx;
+        return `
+          <button type="button" onclick="selectTrack(${i})" class="track-row ${isActive ? 'active' : ''} w-full text-left rounded-2xl p-3 flex items-center gap-3">
+            <img src="${escapeHtml(t.cover || 'her/hero.jpg')}" alt="" class="w-11 h-11 rounded-xl object-cover border border-pink-300/30 shrink-0" onerror="this.src='her/hero.jpg'" />
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-bold text-pink-50 truncate">${escapeHtml(t.title || `Story #${i + 1}`)}</div>
+              <div class="text-[11px] text-pink-200/75 font-myanmar truncate mt-0.5">${escapeHtml(t.subtitle || '')}</div>
+            </div>
+            <div class="text-[11px] font-semibold text-pink-300/85 shrink-0">
+              ${isActive ? '🎧' : escapeHtml(t.duration || '▶')}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function loadTrack(idx, autoPlay = false) {
+      if (!tracks.length) return;
+      currentIdx = (idx + tracks.length) % tracks.length;
+      const t = tracks[currentIdx];
+
+      audio.src = t.audio;
+      coverEl.src = t.cover || 'her/hero.jpg';
+      coverEl.onerror = () => { coverEl.src = 'her/hero.jpg'; };
+      titleEl.textContent = t.title || `Story #${currentIdx + 1}`;
+      subtitleEl.textContent = t.subtitle || '';
+      counterEl.textContent = `${currentIdx + 1} / ${tracks.length}`;
+      seekBar.value = 0;
+      currentTimeEl.textContent = '0:00';
+      totalTimeEl.textContent = t.duration || '0:00';
+
+      renderPlaylist();
+
+      if (autoPlay) {
+        audio.play().catch(() => updatePlayUI(false));
+      } else {
+        updatePlayUI(false);
+      }
+    }
+
+    window.selectTrack = function (idx) {
+      loadTrack(idx, true);
+    };
+
+    function playNext(auto = true) {
+      if (!tracks.length) return;
+      if (isShuffle && tracks.length > 1) {
+        let nextIdx = currentIdx;
+        while (nextIdx === currentIdx) {
+          nextIdx = Math.floor(Math.random() * tracks.length);
+        }
+        loadTrack(nextIdx, auto);
+        return;
+      }
+      if (currentIdx + 1 < tracks.length) {
+        loadTrack(currentIdx + 1, auto);
+      } else if (isLoop) {
+        loadTrack(0, auto);
+      } else {
+        updatePlayUI(false);
+      }
+    }
+
+    playPauseBtn.addEventListener('click', () => {
+      if (!tracks.length) return;
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+    });
+
+    prevBtn.addEventListener('click', () => loadTrack(currentIdx - 1, true));
+    nextBtn.addEventListener('click', () => playNext(true));
+
+    // Auto-play next story when current audio ends
+    audio.addEventListener('ended', () => playNext(true));
+    audio.addEventListener('play', () => updatePlayUI(true));
+    audio.addEventListener('pause', () => updatePlayUI(false));
+
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) {
+        seekBar.value = (audio.currentTime / audio.duration) * 100;
+        currentTimeEl.textContent = formatTime(audio.currentTime);
+        totalTimeEl.textContent = formatTime(audio.duration);
+      }
+    });
+
+    seekBar.addEventListener('input', () => {
+      if (audio.duration) {
+        audio.currentTime = (seekBar.value / 100) * audio.duration;
+      }
+    });
+
+    shuffleBtn.addEventListener('click', () => {
+      isShuffle = !isShuffle;
+      shuffleBtn.className = isShuffle
+        ? 'w-10 h-10 rounded-full bg-pink-500/30 border border-pink-300/50 text-white flex items-center justify-center text-sm transition-colors'
+        : 'w-10 h-10 rounded-full bg-pink-500/15 border border-pink-300/20 text-pink-200/80 hover:text-white flex items-center justify-center text-sm transition-colors';
+    });
+
+    loopBtn.addEventListener('click', () => {
+      isLoop = !isLoop;
+      loopBtn.className = isLoop
+        ? 'w-10 h-10 rounded-full bg-pink-500/30 border border-pink-300/50 text-white flex items-center justify-center text-sm transition-colors'
+        : 'w-10 h-10 rounded-full bg-pink-500/15 border border-pink-300/20 text-pink-200/80 hover:text-white flex items-center justify-center text-sm transition-colors';
+    });
+
+    // Sleep Timer (Off -> 15m -> 30m -> 45m -> Off)
+    const sleepOptions = [0, 15, 30, 45];
+    let sleepStep = 0;
+    sleepBtn.addEventListener('click', () => {
+      clearTimeout(sleepTimeout);
+      sleepStep = (sleepStep + 1) % sleepOptions.length;
+      sleepMinutes = sleepOptions[sleepStep];
+      sleepBtn.textContent = sleepMinutes === 0 ? '🌙 Sleep: Off' : `🌙 Sleep: ${sleepMinutes}m`;
+      if (sleepMinutes > 0) {
+        sleepTimeout = setTimeout(() => {
+          audio.pause();
+          sleepStep = 0;
+          sleepMinutes = 0;
+          sleepBtn.textContent = '🌙 Sleep: Off';
+        }, sleepMinutes * 60 * 1000);
+      }
+    });
+
+    async function loadStories() {
+      try {
+        const res = await fetch(`stories.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('stories.json not found');
+        const json = await res.json();
+        tracks = Array.isArray(json) ? json.filter(item => item && item.audio) : [];
+        if (tracks.length > 0) {
+          loadTrack(0, false);
+        } else {
+          titleEl.textContent = 'No Stories Yet';
+          subtitleEl.textContent = 'stories.json ထဲမှာ အသံဖိုင် ထည့်ပေးပါ';
+          renderPlaylist();
+        }
+      } catch (e) {
+        tracks = [];
+        titleEl.textContent = 'stories.json မရှိသေးပါ';
+        subtitleEl.textContent = 'Repo ထဲမှာ stories.json ဖန်တီးပြီး အသံဖိုင်လင့်ခ်များ ထည့်ပါ';
+        renderPlaylist();
+      }
+    }
+
+    loadStories();
+  </script>
+</body>
+</html>
