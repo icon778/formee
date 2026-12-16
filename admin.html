@@ -324,7 +324,7 @@
     /* Segmented Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       padding: 5px;
       border-radius: 18px;
@@ -334,13 +334,13 @@
     }
 
     .tab-btn {
-      padding: 11px 10px;
+      padding: 11px 6px;
       border-radius: 14px;
       border: none;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.25s ease;
@@ -480,6 +480,20 @@
       color: var(--muted);
     }
 
+    .upload-box {
+      border: 1.5px dashed rgba(255, 166, 209, 0.4);
+      background: rgba(18, 8, 16, 0.55);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .upload-box:hover {
+      border-color: var(--accent);
+      background: rgba(255, 105, 180, 0.08);
+    }
+
     #toast {
       position: fixed;
       bottom: 24px;
@@ -592,8 +606,9 @@
 
     <!-- Tabs -->
     <div class="tabs">
-      <button id="tab-daily" class="tab-btn active" onclick="switchTab('daily')">🌙 Daily Moments</button>
+      <button id="tab-daily" class="tab-btn active" onclick="switchTab('daily')">🌙 Daily</button>
       <button id="tab-mee" class="tab-btn" onclick="switchTab('mee')">💌 For Mee</button>
+      <button id="tab-story" class="tab-btn" onclick="switchTab('story')">🎧 Stories</button>
     </div>
 
     <!-- DAILY SECTION -->
@@ -683,6 +698,54 @@
         <div id="mee-list"></div>
       </div>
     </div>
+
+    <!-- STORIES AUDIO SECTION -->
+    <div id="section-story" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="story-form-heading" class="card-title-left"><span class="icon-box">🎧</span> Audio Story အသစ်တင်ရန်</span>
+          <button id="story-cancel-btn" class="btn btn-sm hidden" onclick="resetStoryForm()">Cancel Edit</button>
+        </div>
+
+        <label>ဖုန်းထဲက အသံဖိုင် ရွေးရန် (.mp3 / .m4a)</label>
+        <div class="upload-box" onclick="document.getElementById('story-file-input').click()">
+          <input id="story-file-input" type="file" accept="audio/*" class="hidden" onchange="handleAudioFilePick(this)" />
+          <div id="story-file-label" style="font-size: 0.85rem; color: var(--accent-soft); font-weight: 600;">
+            🎵 နှိပ်ပြီး အသံဖိုင် ရွေးပါ (24MB အောက်)
+          </div>
+        </div>
+
+        <label>Audio Path (GitHub ထဲသိမ်းမည့်လမ်းကြောင်း)</label>
+        <input id="story-audio-path" type="text" placeholder="audio/story-1.m4a" />
+
+        <div class="row-2">
+          <div>
+            <label>Cover Image</label>
+            <input id="story-cover" type="text" value="her/her-1.jpg" placeholder="her/her-1.jpg" />
+          </div>
+          <div>
+            <label>Duration</label>
+            <input id="story-duration" type="text" placeholder="3:45" />
+          </div>
+        </div>
+
+        <label>Story Title</label>
+        <input id="story-title" type="text" placeholder="Story 1 — For Mee" />
+
+        <label>Subtitle</label>
+        <input id="story-subtitle" type="text" placeholder="အိပ်ရာဝင် ပုံပြင်လေး 💖" />
+
+        <button id="story-save-btn" class="btn btn-primary" onclick="saveStoryEntry()">🚀 Upload &amp; Save Story</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span class="card-title-left"><span class="icon-box">🎶</span> Stories List (<span id="story-count">0</span>)</span>
+          <button class="btn btn-sm" onclick="loadStoriesList()">↻ Refresh</button>
+        </div>
+        <div id="story-list"></div>
+      </div>
+    </div>
   </div>
 
   <div id="toast"></div>
@@ -737,6 +800,11 @@
     let meeSha = null;
     let meeEditIdx = -1;
 
+    let storyItems = [];
+    let storySha = null;
+    let storyEditIdx = -1;
+    let pickedAudioFile = null;
+
     let missSha = null;
     let autoWorkflowState = 'unknown';
 
@@ -771,6 +839,19 @@
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new TextDecoder().decode(bytes);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const commaIdx = result.indexOf(',');
+          resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+        };
+        reader.onerror = () => reject(new Error('ဖိုင်ဖတ်မရပါ'));
+        reader.readAsDataURL(file);
+      });
     }
 
     function getConfig() {
@@ -827,11 +908,12 @@
     });
 
     function switchTab(tab) {
-      const isDaily = tab === 'daily';
-      document.getElementById('tab-daily').classList.toggle('active', isDaily);
-      document.getElementById('tab-mee').classList.toggle('active', !isDaily);
-      document.getElementById('section-daily').classList.toggle('hidden', !isDaily);
-      document.getElementById('section-mee').classList.toggle('hidden', isDaily);
+      document.getElementById('tab-daily').classList.toggle('active', tab === 'daily');
+      document.getElementById('tab-mee').classList.toggle('active', tab === 'mee');
+      document.getElementById('tab-story').classList.toggle('active', tab === 'story');
+      document.getElementById('section-daily').classList.toggle('hidden', tab !== 'daily');
+      document.getElementById('section-mee').classList.toggle('hidden', tab !== 'mee');
+      document.getElementById('section-story').classList.toggle('hidden', tab !== 'story');
     }
 
     async function ghFetch(path, options = {}) {
@@ -874,6 +956,23 @@
       const content = b64EncodeUnicode(JSON.stringify(dataObj, null, 2) + '\n');
       const body = { message: commitMsg, content, branch };
       if (sha) body.sha = sha;
+      return ghFetch(`/contents/${filePath}`, {
+        method: 'PUT',
+        body: JSON.stringify(body)
+      });
+    }
+
+    async function uploadBinaryFile(filePath, base64Content, commitMsg) {
+      const { branch } = getConfig();
+      let existingSha = null;
+      try {
+        const meta = await ghFetch(`/contents/${filePath}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`);
+        existingSha = meta.sha;
+      } catch (err) {
+        if (!String(err.message).includes('404')) throw err;
+      }
+      const body = { message: commitMsg, content: base64Content, branch };
+      if (existingSha) body.sha = existingSha;
       return ghFetch(`/contents/${filePath}`, {
         method: 'PUT',
         body: JSON.stringify(body)
@@ -1267,6 +1366,162 @@
       }
     }
 
+    // ---- AUDIO STORIES UPLOAD & CRUD ----
+    function handleAudioFilePick(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 24 * 1024 * 1024) {
+        showToast('⚠️ ဖိုင်အရွယ်အစား 24MB ထက် ကျော်နေပါတယ်', 4000);
+        input.value = '';
+        return;
+      }
+      pickedAudioFile = file;
+      const safeName = file.name.replace(/\s+/g, '_');
+      document.getElementById('story-file-label').textContent = `✅ ရွေးပြီး: ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)`;
+      document.getElementById('story-audio-path').value = `audio/${safeName}`;
+      if (!document.getElementById('story-title').value.trim()) {
+        document.getElementById('story-title').value = file.name.replace(/\.[^/.]+$/, '');
+      }
+
+      const tempAudio = new Audio(URL.createObjectURL(file));
+      tempAudio.addEventListener('loadedmetadata', () => {
+        if (isFinite(tempAudio.duration)) {
+          const m = Math.floor(tempAudio.duration / 60);
+          const s = Math.floor(tempAudio.duration % 60);
+          document.getElementById('story-duration').value = `${m}:${String(s).padStart(2, '0')}`;
+        }
+        URL.revokeObjectURL(tempAudio.src);
+      });
+    }
+
+    async function loadStoriesList() {
+      try {
+        const res = await readJsonFile('stories.json', []);
+        storyItems = Array.isArray(res.items) ? res.items : [];
+        storySha = res.sha;
+        renderStoriesList();
+      } catch (err) {
+        showToast('❌ Stories load error: ' + err.message);
+      }
+    }
+
+    function renderStoriesList() {
+      document.getElementById('story-count').textContent = storyItems.length;
+      const container = document.getElementById('story-list');
+      if (!storyItems.length) {
+        container.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">Audio Story မရှိသေးပါ</p>';
+        return;
+      }
+      container.innerHTML = storyItems.map((item, idx) => `
+        <div class="list-item">
+          <div class="list-meta">
+            <span class="meta-pill">${escapeHtml(item.audio || '')}</span>
+            <span>${escapeHtml(item.duration || '')}</span>
+          </div>
+          <div class="list-title">${escapeHtml(item.title || '')}</div>
+          <div class="list-text">${escapeHtml(item.subtitle || '')}</div>
+          <div class="list-actions">
+            <button class="btn btn-sm" onclick="editStory(${idx})">✏️ Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteStory(${idx})">🗑️ Delete</button>
+          </div>
+        </div>
+      `).reverse().join('');
+    }
+
+    function editStory(idx) {
+      const item = storyItems[idx];
+      if (!item) return;
+      storyEditIdx = idx;
+      pickedAudioFile = null;
+      document.getElementById('story-file-input').value = '';
+      document.getElementById('story-file-label').textContent = '🎵 အသံဖိုင်အသစ် ပြောင်းချင်မှ ရွေးပါ';
+      document.getElementById('story-audio-path').value = item.audio || '';
+      document.getElementById('story-cover').value = item.cover || 'her/her-1.jpg';
+      document.getElementById('story-duration').value = item.duration || '';
+      document.getElementById('story-title').value = item.title || '';
+      document.getElementById('story-subtitle').value = item.subtitle || '';
+      document.getElementById('story-form-heading').innerHTML = '<span class="icon-box">✏️</span> Story ပြင်ဆင်ရန်';
+      document.getElementById('story-cancel-btn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetStoryForm() {
+      storyEditIdx = -1;
+      pickedAudioFile = null;
+      document.getElementById('story-file-input').value = '';
+      document.getElementById('story-file-label').textContent = '🎵 နှိပ်ပြီး အသံဖိုင် ရွေးပါ (24MB အောက်)';
+      document.getElementById('story-audio-path').value = '';
+      document.getElementById('story-cover').value = 'her/her-1.jpg';
+      document.getElementById('story-duration').value = '';
+      document.getElementById('story-title').value = '';
+      document.getElementById('story-subtitle').value = '';
+      document.getElementById('story-form-heading').innerHTML = '<span class="icon-box">🎧</span> Audio Story အသစ်တင်ရန်';
+      document.getElementById('story-cancel-btn').classList.add('hidden');
+    }
+
+    async function saveStoryEntry() {
+      const audio = document.getElementById('story-audio-path').value.trim();
+      const cover = document.getElementById('story-cover').value.trim() || 'her/her-1.jpg';
+      const duration = document.getElementById('story-duration').value.trim();
+      const title = document.getElementById('story-title').value.trim();
+      const subtitle = document.getElementById('story-subtitle').value.trim();
+
+      if (!audio || !title) {
+        showToast('⚠️ အသံဖိုင်နဲ့ Title ဖြည့်ပေးပါ');
+        return;
+      }
+
+      const btn = document.getElementById('story-save-btn');
+      btn.disabled = true;
+
+      try {
+        if (pickedAudioFile) {
+          showToast('⏳ အသံဖိုင်ကို GitHub ပေါ် တင်နေပါပြီ...', 8000);
+          const b64 = await fileToBase64(pickedAudioFile);
+          await uploadBinaryFile(audio, b64, `Upload audio story: ${audio}`);
+        }
+
+        showToast('⏳ stories.json ကို သိမ်းနေပါပြီ...');
+        const latest = await readJsonFile('stories.json', []);
+        storyItems = Array.isArray(latest.items) ? latest.items : [];
+        storySha = latest.sha;
+
+        const entry = { title, subtitle, audio, cover, duration };
+        if (storyEditIdx >= 0 && storyEditIdx < storyItems.length) {
+          storyItems[storyEditIdx] = entry;
+        } else {
+          storyItems.push(entry);
+        }
+
+        const resp = await writeJsonFile('stories.json', storyItems, storySha, `Update stories.json: ${title}`);
+        storySha = resp.content.sha;
+        resetStoryForm();
+        renderStoriesList();
+        showToast('✅ Audio Story တင်ပြီးပါပြီ! 💖', 3800);
+      } catch (err) {
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteStory(idx) {
+      if (!confirm('ဒီ Story ကို Playlist ထဲက ဖျက်မှာ သေချာလား?')) return;
+      showToast('⏳ ဖျက်နေပါပြီ...');
+      try {
+        const latest = await readJsonFile('stories.json', []);
+        storyItems = Array.isArray(latest.items) ? latest.items : [];
+        storySha = latest.sha;
+        storyItems.splice(idx, 1);
+        const resp = await writeJsonFile('stories.json', storyItems, storySha, 'Delete entry from stories.json');
+        storySha = resp.content.sha;
+        renderStoriesList();
+        showToast('✅ ဖျက်ပြီးပါပြီ');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    }
+
     // ---- AUTO DAILY WORKFLOW TOGGLE ----
     async function checkAutoDailyStatus() {
       const pill = document.getElementById('auto-status-pill');
@@ -1332,6 +1587,7 @@
       loadMissYouStatus();
       loadDailyList();
       loadMeeList();
+      loadStoriesList();
       checkAutoDailyStatus();
     }
 
