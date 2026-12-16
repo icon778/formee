@@ -301,7 +301,10 @@
     let currentIdx = 0;
     let isShuffle = false;
     let isLoop = true;
-    let sleepMinutes = 0;
+
+    const sleepOptions = [0, 5, 10, 15, 30, 45];
+    let sleepStep = 0;
+    let sleepEndAt = 0;
     let sleepTimeout = null;
 
     function formatTime(sec) {
@@ -331,6 +334,22 @@
         coverFrame.classList.remove('playing');
         nowEq.classList.remove('playing');
       }
+    }
+
+    function checkSleepTimer() {
+      if (sleepEndAt <= 0) return false;
+      const remainingMs = sleepEndAt - Date.now();
+      if (remainingMs <= 0) {
+        audio.pause();
+        clearTimeout(sleepTimeout);
+        sleepStep = 0;
+        sleepEndAt = 0;
+        sleepBtn.textContent = '🌙 Sleep: Off';
+        return true;
+      }
+      const minsLeft = Math.ceil(remainingMs / 60000);
+      sleepBtn.textContent = `🌙 Sleep: ${minsLeft}m`;
+      return false;
     }
 
     function renderPlaylist() {
@@ -393,6 +412,7 @@
 
     function playNext(auto = true) {
       if (!tracks.length) return;
+      if (checkSleepTimer()) return;
       if (isShuffle && tracks.length > 1) {
         let nextIdx = currentIdx;
         while (nextIdx === currentIdx) {
@@ -427,11 +447,16 @@
     audio.addEventListener('pause', () => updatePlayUI(false));
 
     audio.addEventListener('timeupdate', () => {
+      if (checkSleepTimer()) return;
       if (audio.duration) {
         seekBar.value = (audio.currentTime / audio.duration) * 100;
         currentTimeEl.textContent = formatTime(audio.currentTime);
         totalTimeEl.textContent = formatTime(audio.duration);
       }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) checkSleepTimer();
     });
 
     seekBar.addEventListener('input', () => {
@@ -454,20 +479,17 @@
         : 'w-10 h-10 rounded-full bg-pink-500/15 border border-pink-300/20 text-pink-200/80 hover:text-white flex items-center justify-center text-sm transition-colors';
     });
 
-    const sleepOptions = [0, 15, 30, 45];
-    let sleepStep = 0;
     sleepBtn.addEventListener('click', () => {
       clearTimeout(sleepTimeout);
       sleepStep = (sleepStep + 1) % sleepOptions.length;
-      sleepMinutes = sleepOptions[sleepStep];
-      sleepBtn.textContent = sleepMinutes === 0 ? '🌙 Sleep: Off' : `🌙 Sleep: ${sleepMinutes}m`;
-      if (sleepMinutes > 0) {
-        sleepTimeout = setTimeout(() => {
-          audio.pause();
-          sleepStep = 0;
-          sleepMinutes = 0;
-          sleepBtn.textContent = '🌙 Sleep: Off';
-        }, sleepMinutes * 60 * 1000);
+      const mins = sleepOptions[sleepStep];
+      if (mins === 0) {
+        sleepEndAt = 0;
+        sleepBtn.textContent = '🌙 Sleep: Off';
+      } else {
+        sleepEndAt = Date.now() + mins * 60 * 1000;
+        sleepBtn.textContent = `🌙 Sleep: ${mins}m`;
+        sleepTimeout = setTimeout(checkSleepTimer, mins * 60 * 1000);
       }
     });
 
