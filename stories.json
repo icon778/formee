@@ -12,5 +12,12 @@
     "audio": "audio/mp3_min.m4a",
     "cover": "her/her-2.jpg",
     "duration": ""
+  },
+  {
+    "title": "min",
+    "subtitle": "",
+    "audio": "audio/amin.m4a",
+    "cover": "her/her-1.jpg",
+    "duration": "1:00"
   }
 ]
