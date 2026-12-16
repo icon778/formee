@@ -2,519 +2,1607 @@
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Her' Stories — Audio Tales</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Her' Admin</title>
   <meta name="theme-color" content="#120810" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Her' Admin" />
+  <link rel="manifest" href="/admin-manifest.json" />
+  <link rel="apple-touch-icon" href="/her/hero.jpg" />
 
-  <!-- Fonts -->
+  <!-- OneSignal Web SDK v16 -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "eb67509d-6126-4cbe-80b0-ed91dd29c4d5",
+        notifyButton: { enable: false },
+        allowLocalhostAsSecureOrigin: true
+      });
+      if (sessionStorage.getItem('formee_admin_unlocked') === '1' && 'Notification' in window && Notification.permission === 'granted') {
+        await OneSignal.User.addTag("role", "admin");
+      }
+    });
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Padauk:wght@400;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', '"Noto Sans Myanmar"', '"Padauk"', 'sans-serif'],
-            serif: ['"Playfair Display"', '"Noto Sans Myanmar"', 'serif'],
-            myanmar: ['"Noto Sans Myanmar"', '"Padauk"', 'sans-serif'],
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg-dark: #120810;
+      --bg-velvet: #291122;
+      --glass-bg: linear-gradient(155deg, rgba(52, 20, 44, 0.78), rgba(24, 9, 20, 0.88));
+      --glass-soft: rgba(34, 14, 30, 0.72);
+      --border: rgba(255, 175, 215, 0.24);
+      --border-strong: rgba(255, 130, 192, 0.55);
+      --accent: #ff69b4;
+      --accent-2: #e84393;
+      --accent-soft: #ffb8d9;
+      --text: #fde8f2;
+      --muted: #d9b2c7;
+      --danger: #fb7185;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at top center, #291122 0%, #120810 65%);
-      color: #fde8f2;
+      background: linear-gradient(180deg, #120810 0%, #1d0d1a 48%, #291122 100%);
+      color: var(--text);
       font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', 'Padauk', sans-serif;
+      padding: 16px 14px 64px;
       overflow-x: hidden;
+      position: relative;
     }
 
+    /* Background Layers */
     .topo-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.15;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%23ff94c8' stroke-width='1'%3E%3Cpath d='M-40 120 C 120 40, 240 200, 420 110 S 580 60, 660 150'/%3E%3Cpath d='M-40 200 C 110 120, 260 280, 440 190 S 570 140, 660 230'/%3E%3Cpath d='M-40 280 C 140 200, 250 360, 430 270 S 590 220, 660 310'/%3E%3Cpath d='M-40 360 C 120 290, 270 440, 450 350 S 580 300, 660 390'/%3E%3Cpath d='M-40 440 C 130 370, 240 520, 420 430 S 570 380, 660 470'/%3E%3Cpath d='M-40 520 C 150 450, 280 590, 460 510 S 600 460, 660 550'/%3E%3C/g%3E%3C/svg%3E");
+      opacity: 0.14;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%23ff94c8' stroke-width='1'%3E%3Cpath d='M-40 120 C 120 40, 240 200, 420 110 S 580 60, 660 150'/%3E%3Cpath d='M-40 200 C 110 120, 260 280, 440 190 S 570 140, 660 230'/%3E%3Cpath d='M-40 280 C 140 200, 250 360, 430 270 S 590 220, 660 310'/%3E%3Cpath d='M-40 360 C 120 290, 270 440, 450 350 S 580 300, 660 390'/%3E%3Cpath d='M-40 440 C 130 370, 240 520, 420 430 S 570 380, 660 470'/%3E%3C/g%3E%3C/svg%3E");
       background-size: 600px 600px;
     }
 
-    #galaxy-canvas {
+    #admin-stars {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 1;
+      z-index: 0;
       pointer-events: none;
     }
 
-    .glass-card {
-      background: linear-gradient(155deg, rgba(52, 19, 43, 0.86), rgba(24, 9, 20, 0.94));
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+    .orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(95px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.3;
+    }
+    .orb-1 { width: 260px; height: 260px; background: #ec4899; top: -70px; right: -70px; }
+    .orb-2 { width: 280px; height: 280px; background: #a855f7; bottom: -90px; left: -80px; }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* Sticky Glass Header */
+    .header {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      border-radius: 999px;
+      background: rgba(31, 13, 27, 0.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 166, 209, 0.28);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 22px rgba(255, 105, 180, 0.14);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-left: 4px;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff69b4, #d93888);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 14px rgba(255, 105, 180, 0.45);
+    }
+
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #fde8f2, #ffb8d9, #ff85c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 184, 217, 0.72);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Luxury Glass Cards */
+    .card {
+      position: relative;
+      background: var(--glass-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 225, 240, 0.12);
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffe2f0;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(255, 105, 180, 0.16);
       border: 1px solid rgba(255, 175, 215, 0.28);
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 105, 180, 0.14);
-    }
-
-    @keyframes coverPulse {
-      0%, 100% { box-shadow: 0 0 30px rgba(255, 105, 180, 0.28); transform: scale(1); }
-      50%      { box-shadow: 0 0 48px rgba(255, 105, 180, 0.52); transform: scale(1.02); }
-    }
-    .cover-frame.playing {
-      animation: coverPulse 2.8s ease-in-out infinite;
-    }
-
-    /* Equalizer Bars */
-    .eq-bars {
       display: inline-flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 16px;
-    }
-    .eq-bar {
-      width: 3px;
-      height: 4px;
-      border-radius: 999px;
-      background: linear-gradient(to top, #ff4fa3, #ffd1e8);
-      transition: height 0.2s ease;
-    }
-    .playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite alternate; }
-    .playing .eq-bar:nth-child(2) { animation: eqBounce 0.5s ease-in-out 0.15s infinite alternate; }
-    .playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s ease-in-out 0.3s infinite alternate; }
-    .playing .eq-bar:nth-child(4) { animation: eqBounce 0.6s ease-in-out 0.1s infinite alternate; }
-    @keyframes eqBounce {
-      0%   { height: 4px; }
-      100% { height: 16px; }
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
     }
 
-    /* Custom Range Slider */
-    input[type="range"].seek-slider {
-      -webkit-appearance: none;
-      appearance: none;
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    input, textarea, select {
       width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 184, 217, 0.2);
+      background: rgba(16, 7, 14, 0.82);
+      border: 1px solid rgba(255, 175, 215, 0.22);
+      border-radius: 14px;
+      color: var(--text);
+      padding: 11px 13px;
+      font-family: 'Noto Sans Myanmar', 'Padauk', 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.91rem;
       outline: none;
-      cursor: pointer;
-    }
-    input[type="range"].seek-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #ff69b4;
-      border: 2px solid #fff0f7;
-      box-shadow: 0 0 12px rgba(255, 105, 180, 0.8);
-      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .track-row {
-      background: rgba(40, 15, 34, 0.62);
-      border: 1px solid rgba(255, 175, 215, 0.16);
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.2);
     }
-    .track-row:hover {
-      border-color: rgba(255, 130, 192, 0.45);
-      background: rgba(58, 21, 48, 0.78);
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.7;
     }
-    .track-row.active {
-      background: linear-gradient(135deg, rgba(255, 79, 163, 0.24), rgba(64, 24, 52, 0.9));
-      border-color: rgba(255, 133, 192, 0.75);
-      box-shadow: 0 8px 24px rgba(255, 105, 180, 0.22);
+
+    /* Buttons */
+    .btn {
+      border: 1px solid rgba(255, 175, 215, 0.28);
+      background: rgba(255, 105, 180, 0.12);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: rgba(255, 105, 180, 0.2);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff69b4, #d93888);
+      border-color: rgba(255, 210, 232, 0.35);
+      color: #fff;
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      font-size: 0.94rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(255, 105, 180, 0.38);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ff78bd, #e24392);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.77rem;
+      border-radius: 999px;
+    }
+
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.38);
+      color: #fecdd3;
+    }
+
+    .btn-success {
+      background: rgba(74, 222, 128, 0.14);
+      border-color: rgba(74, 222, 128, 0.38);
+      color: #bbf7d0;
+    }
+
+    /* AI Generator Pills */
+    .ai-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .btn-ai {
+      background: linear-gradient(145deg, rgba(255, 105, 180, 0.18), rgba(168, 85, 247, 0.16));
+      border: 1px solid rgba(255, 175, 215, 0.32);
+      border-radius: 14px;
+      padding: 9px 6px;
+      font-size: 0.78rem;
+      color: #ffe4f2;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      border-radius: 18px;
+      background: rgba(22, 9, 19, 0.78);
+      border: 1px solid rgba(255, 175, 215, 0.2);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 11px 6px;
+      border-radius: 14px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ff69b4, #d93888);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(255, 105, 180, 0.38);
+    }
+
+    /* List Items */
+    .list-item {
+      position: relative;
+      background: rgba(18, 8, 16, 0.62);
+      border: 1px solid rgba(255, 175, 215, 0.18);
+      border-left: 3px solid #ff69b4;
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-top: 10px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .list-item:hover {
+      border-color: rgba(255, 130, 192, 0.48);
+    }
+
+    .list-meta {
+      font-size: 0.73rem;
+      color: var(--accent-soft);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 105, 180, 0.14);
+      border: 1px solid rgba(255, 175, 215, 0.22);
+    }
+
+    .list-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 5px;
+    }
+
+    .list-text {
+      font-size: 0.85rem;
+      color: #f4dce8;
+      white-space: pre-wrap;
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+
+    .list-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Lock Screen */
+    .lock-screen {
+      position: relative;
+      z-index: 2;
+      max-width: 370px;
+      margin: 80px auto 0;
+      text-align: center;
+      padding: 30px 22px;
+    }
+
+    .lock-emblem {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(255, 105, 180, 0.28), rgba(217, 56, 136, 0.18));
+      border: 1px solid rgba(255, 175, 215, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      box-shadow: 0 10px 28px rgba(255, 105, 180, 0.28);
+    }
+
+    .status-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 175, 215, 0.28);
+      background: rgba(18, 8, 16, 0.78);
+      color: #ffe2f0;
+    }
+
+    .miss-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(18, 8, 16, 0.55);
+      border: 1px solid rgba(255, 175, 215, 0.18);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .miss-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff, #ff85c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+
+    .history-chip {
+      font-size: 0.71rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(18, 8, 16, 0.78);
+      border: 1px solid rgba(255, 175, 215, 0.2);
+      color: var(--muted);
+    }
+
+    .upload-box {
+      border: 1.5px dashed rgba(255, 166, 209, 0.4);
+      background: rgba(18, 8, 16, 0.55);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .upload-box:hover {
+      border-color: var(--accent);
+      background: rgba(255, 105, 180, 0.08);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(41, 17, 34, 0.96);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 105, 180, 0.3);
+      z-index: 9999;
+      max-width: 92vw;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
     }
   </style>
 </head>
-<body class="antialiased selection:bg-pink-500/40 selection:text-white">
-
+<body>
   <div class="topo-bg"></div>
-  <canvas id="galaxy-canvas"></canvas>
+  <canvas id="admin-stars"></canvas>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
 
-  <main class="relative z-10 max-w-xl mx-auto px-4 pt-6 pb-16">
-    <!-- Top Header -->
-    <div class="flex items-center justify-between mb-6">
-      <a href="index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-950/70 border border-pink-300/30 text-xs sm:text-sm font-semibold text-pink-100 hover:border-pink-300/70 transition-colors backdrop-blur-md">
-        <span>←</span>
-        <span>Her' World</span>
-      </a>
-      <div class="flex items-center gap-2">
-        <button id="sleep-timer-btn" type="button" class="px-3.5 py-2 rounded-full bg-pink-950/70 border border-pink-300/30 text-xs font-semibold text-pink-200 hover:border-pink-300/70 transition-colors backdrop-blur-md">
-          🌙 Sleep: Off
-        </button>
+  <!-- Lock Screen -->
+  <div id="lock-screen" class="card lock-screen">
+    <div class="lock-emblem">💖</div>
+    <div class="brand" style="font-size: 1.7rem; margin-bottom: 4px;">Her' Admin</div>
+    <p style="font-size: 0.82rem; color: var(--muted); margin: 0 0 18px;">Private Control Center • Passcode ထည့်ပါ</p>
+    <input id="passcode-input" type="password" inputmode="numeric" placeholder="••••" style="text-align:center; letter-spacing: 4px; font-size: 1.05rem;" />
+    <button class="btn btn-primary" onclick="unlockAdmin()">✨ Unlock</button>
+  </div>
+
+  <!-- Main App -->
+  <div id="main-app" class="container hidden">
+    <div class="header">
+      <div class="brand-wrap">
+        <div class="brand-badge">💌</div>
+        <div>
+          <div class="brand">Her' Admin</div>
+          <div class="brand-sub">Control Center</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="install-btn" class="btn btn-sm hidden" onclick="installPWA()">📲 Install</button>
+        <button class="btn btn-sm" onclick="toggleSetup()">⚙️ Setup</button>
       </div>
     </div>
 
-    <!-- Title -->
-    <div class="text-center mb-6">
-      <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold bg-pink-500/15 border border-pink-300/25 text-pink-200">
-        🎧 Audio Stories
-      </span>
-      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-100 via-rose-200 to-pink-300 mt-2">
-        Bedtime &amp; Love Tales
-      </h1>
-      <p class="text-xs text-pink-200/75 font-myanmar mt-1">
-        တစ်ပုဒ်ပြီးတစ်ပုဒ် အလိုအလျောက် ဆက်ဖွင့်ပေးပါမယ် 💖
-      </p>
+    <!-- Setup Card -->
+    <div id="setup-card" class="card hidden">
+      <div class="card-title">
+        <span class="card-title-left"><span class="icon-box">⚙️</span> GitHub &amp; Gemini Setup</span>
+        <button class="btn btn-sm" onclick="toggleSetup(false)">Close</button>
+      </div>
+      <label>GitHub Repo (owner/repo)</label>
+      <input id="cfg-repo" type="text" placeholder="icon778/formee" />
+      <label>Branch</label>
+      <input id="cfg-branch" type="text" placeholder="main" />
+      <label>GitHub Fine-grained PAT (Contents + Actions: Read &amp; write)</label>
+      <input id="cfg-token" type="password" placeholder="github_pat_..." />
+      <label>Gemini API Key (AI စာသားထုတ်ရန်)</label>
+      <input id="cfg-gemini" type="password" placeholder="AIza..." />
+      <button class="btn btn-primary" onclick="saveConfig()">Save Setup</button>
     </div>
 
-    <!-- Main Player Card -->
-    <section class="glass-card rounded-[30px] p-6 sm:p-7 mb-6">
-      <!-- Centered Portrait Cover -->
-      <div class="flex flex-col items-center">
-        <div id="cover-frame" class="cover-frame relative w-44 h-44 sm:w-48 sm:h-48 rounded-full p-1.5 bg-gradient-to-br from-pink-400/50 via-rose-500/25 to-purple-500/35 shadow-[0_0_40px_rgba(255,105,180,0.28)]">
-          <img id="player-cover" src="her/hero.jpg" alt="Story Cover" class="w-full h-full rounded-full object-cover object-center border-2 border-pink-200/45" />
+    <!-- Miss You Tracker -->
+    <div class="card">
+      <div class="card-title">
+        <span class="card-title-left"><span class="icon-box">🥺</span> Miss You Tracker</span>
+        <span id="miss-count-pill" class="status-pill">💗 0 ကြိမ်</span>
+      </div>
+
+      <div class="miss-hero">
+        <div style="min-width:0;">
+          <div id="miss-last-tapped" style="font-size: 0.84rem; color: #ffe2f0; font-weight: 600;">မနှိပ်သေးပါ</div>
+          <div style="font-size: 0.72rem; color: var(--muted); margin-top: 2px;">သူလွမ်းလို့ နှိပ်ထားတဲ့ မှတ်တမ်း</div>
+        </div>
+        <div id="miss-big-num" class="miss-number">0</div>
+      </div>
+
+      <div id="miss-history-list" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;"></div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-sm btn-success" style="flex:1;" onclick="enableAdminNoti()">🔔 Admin Noti ဖွင့်မယ်</button>
+        <button class="btn btn-sm" onclick="loadMissYouStatus()">↻</button>
+        <button class="btn btn-sm btn-danger" onclick="resetMissYouCount()">Reset</button>
+      </div>
+    </div>
+
+    <!-- Auto Daily AI Workflow Toggle -->
+    <div class="card">
+      <div class="card-title">
+        <span class="card-title-left"><span class="icon-box">🤖</span> Auto Daily AI (6 AM &amp; 8:30 PM)</span>
+        <span id="auto-status-pill" class="status-pill">Checking...</span>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button id="auto-toggle-btn" class="btn" style="flex:1;" onclick="toggleAutoDaily()">Turn ON / OFF</button>
+        <button class="btn btn-sm" onclick="checkAutoDailyStatus()">↻</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button id="tab-daily" class="tab-btn active" onclick="switchTab('daily')">🌙 Daily</button>
+      <button id="tab-mee" class="tab-btn" onclick="switchTab('mee')">💌 For Mee</button>
+      <button id="tab-story" class="tab-btn" onclick="switchTab('story')">🎧 Stories</button>
+    </div>
+
+    <!-- DAILY SECTION -->
+    <div id="section-daily">
+      <div class="card">
+        <div class="card-title">
+          <span id="daily-form-heading" class="card-title-left"><span class="icon-box">✨</span> Daily အသစ်ရေးရန်</span>
+          <button id="daily-cancel-btn" class="btn btn-sm hidden" onclick="resetDailyForm()">Cancel Edit</button>
         </div>
 
-        <div class="mt-5 text-center w-full">
-          <div class="flex items-center justify-center gap-2 mb-1">
-            <div id="now-eq" class="eq-bars">
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-            </div>
-            <span id="track-counter" class="text-[11px] font-semibold uppercase tracking-widest text-pink-300/80">0 / 0</span>
+        <label>AI Preview (နှိပ်ပြီး စာသားအရင်စစ်ပါ)</label>
+        <div class="ai-row">
+          <button type="button" class="btn btn-ai" onclick="generateDailyPreview('morning', this)">☀️ Morning</button>
+          <button type="button" class="btn btn-ai" onclick="generateDailyPreview('day', this)">🌤️ Day</button>
+          <button type="button" class="btn btn-ai" onclick="generateDailyPreview('night', this)">🌙 Night</button>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>Date</label>
+            <input id="daily-date" type="date" />
           </div>
-          <h2 id="track-title" class="font-serif text-xl sm:text-2xl font-bold text-pink-50 truncate">Loading Stories...</h2>
-          <p id="track-subtitle" class="font-myanmar text-xs sm:text-sm text-pink-200/80 mt-1 truncate">stories.json ကို ဖတ်နေပါသည်</p>
+          <div>
+            <label>Mood</label>
+            <input id="daily-mood" type="text" placeholder="☀️ Good Morning" />
+          </div>
         </div>
+
+        <label>Title</label>
+        <input id="daily-title" type="text" placeholder="ခေါင်းစဉ်..." />
+
+        <label>Message</label>
+        <textarea id="daily-text" placeholder="စာသား..."></textarea>
+
+        <button id="daily-save-btn" class="btn btn-primary" onclick="saveDailyEntry()">🚀 GitHub ပေါ် တင်မယ်</button>
       </div>
 
-      <!-- Progress Seek Bar -->
-      <div class="mt-6">
-        <input id="seek-bar" type="range" min="0" max="100" value="0" class="seek-slider" />
-        <div class="flex justify-between text-[11px] text-pink-200/75 mt-1.5 font-medium">
-          <span id="current-time">0:00</span>
-          <span id="total-time">0:00</span>
+      <div class="card">
+        <div class="card-title">
+          <span class="card-title-left"><span class="icon-box">📜</span> Daily List (<span id="daily-count">0</span>)</span>
+          <button class="btn btn-sm" onclick="loadDailyList()">↻ Refresh</button>
         </div>
+        <div id="daily-list"></div>
+      </div>
+    </div>
+
+    <!-- FOR MEE SECTION -->
+    <div id="section-mee" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="mee-form-heading" class="card-title-left"><span class="icon-box">💌</span> For Mee အသစ်ရေးရန်</span>
+          <button id="mee-cancel-btn" class="btn btn-sm hidden" onclick="resetMeeForm()">Cancel Edit</button>
+        </div>
+
+        <label>AI Preview (နှိပ်ပြီး စာသားအရင်စစ်ပါ)</label>
+        <div class="ai-row">
+          <button type="button" class="btn btn-ai" onclick="generateMeePreview('sweet', this)">💖 Sweet Love</button>
+          <button type="button" class="btn btn-ai" onclick="generateMeePreview('poetic', this)">🌸 Poetic</button>
+          <button type="button" class="btn btn-ai" onclick="generateMeePreview('miss', this)">🥺 Miss You</button>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>Date</label>
+            <input id="mee-date" type="date" />
+          </div>
+          <div>
+            <label>Photo Path (Optional)</label>
+            <input id="mee-photo" type="text" placeholder="her/her-1.jpg" />
+          </div>
+        </div>
+
+        <label>Title</label>
+        <input id="mee-title" type="text" placeholder="ခေါင်းစဉ်..." />
+
+        <label>Message</label>
+        <textarea id="mee-text" placeholder="စာသား..."></textarea>
+
+        <button id="mee-save-btn" class="btn btn-primary" onclick="saveMeeEntry()">🚀 GitHub ပေါ် တင်မယ်</button>
       </div>
 
-      <!-- Controls -->
-      <div class="mt-5 flex items-center justify-center gap-4 sm:gap-5">
-        <button id="shuffle-btn" type="button" title="Shuffle" class="w-10 h-10 rounded-full bg-pink-500/15 border border-pink-300/20 text-pink-200/80 hover:text-white flex items-center justify-center text-sm transition-colors">
-          🔀
-        </button>
-
-        <button id="prev-btn" type="button" title="Previous" class="w-11 h-11 rounded-full bg-pink-500/20 hover:bg-pink-500/35 border border-pink-300/25 text-pink-100 flex items-center justify-center transition-transform active:scale-90">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-        </button>
-
-        <button id="play-pause-btn" type="button" title="Play / Pause" class="w-16 h-16 rounded-full bg-gradient-to-br from-pink-400 via-pink-500 to-rose-600 text-white shadow-[0_10px_28px_rgba(255,79,163,0.5)] flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
-          <svg id="play-icon" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          <svg id="pause-icon" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-        </button>
-
-        <button id="next-btn" type="button" title="Next" class="w-11 h-11 rounded-full bg-pink-500/20 hover:bg-pink-500/35 border border-pink-300/25 text-pink-100 flex items-center justify-center transition-transform active:scale-90">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-        </button>
-
-        <button id="loop-btn" type="button" title="Loop Playlist" class="w-10 h-10 rounded-full bg-pink-500/30 border border-pink-300/50 text-white flex items-center justify-center text-sm transition-colors">
-          🔁
-        </button>
+      <div class="card">
+        <div class="card-title">
+          <span class="card-title-left"><span class="icon-box">💌</span> For Mee List (<span id="mee-count">0</span>)</span>
+          <button class="btn btn-sm" onclick="loadMeeList()">↻ Refresh</button>
+        </div>
+        <div id="mee-list"></div>
       </div>
-    </section>
+    </div>
 
-    <!-- Playlist Queue -->
-    <section class="glass-card rounded-[26px] p-5">
-      <div class="flex items-center justify-between mb-3.5">
-        <h3 class="font-serif text-lg font-bold text-pink-100">Story Playlist</h3>
-        <span id="playlist-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-500/20 border border-pink-300/25 text-pink-200">0 tracks</span>
-      </div>
-      <div id="playlist-container" class="space-y-2.5 max-h-[38vh] overflow-y-auto pr-1">
-        <p class="text-center text-xs text-pink-200/70 font-myanmar py-6">Loading...</p>
-      </div>
-    </section>
-  </main>
+    <!-- STORIES AUDIO SECTION -->
+    <div id="section-story" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="story-form-heading" class="card-title-left"><span class="icon-box">🎧</span> Audio Story အသစ်တင်ရန်</span>
+          <button id="story-cancel-btn" class="btn btn-sm hidden" onclick="resetStoryForm()">Cancel Edit</button>
+        </div>
 
-  <audio id="audio-player" preload="metadata"></audio>
+        <label>ဖုန်းထဲက အသံဖိုင် ရွေးရန် (.mp3 / .m4a)</label>
+        <div class="upload-box" onclick="document.getElementById('story-file-input').click()">
+          <input id="story-file-input" type="file" accept="audio/*" class="hidden" onchange="handleAudioFilePick(this)" />
+          <div id="story-file-label" style="font-size: 0.85rem; color: var(--accent-soft); font-weight: 600;">
+            🎵 နှိပ်ပြီး အသံဖိုင် ရွေးပါ (24MB အောက်)
+          </div>
+        </div>
+
+        <label>Audio Path (GitHub ထဲသိမ်းမည့်လမ်းကြောင်း)</label>
+        <input id="story-audio-path" type="text" placeholder="audio/story-1.m4a" />
+
+        <div class="row-2">
+          <div>
+            <label>Cover Image</label>
+            <input id="story-cover" type="text" value="her/her-1.jpg" placeholder="her/her-1.jpg" />
+          </div>
+          <div>
+            <label>Duration</label>
+            <input id="story-duration" type="text" placeholder="3:45" />
+          </div>
+        </div>
+
+        <label>Story Title</label>
+        <input id="story-title" type="text" placeholder="Story 1 — For Mee" />
+
+        <label>Subtitle</label>
+        <input id="story-subtitle" type="text" placeholder="အိပ်ရာဝင် ပုံပြင်လေး 💖" />
+
+        <button id="story-save-btn" class="btn btn-primary" onclick="saveStoryEntry()">🚀 Upload &amp; Save Story</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span class="card-title-left"><span class="icon-box">🎶</span> Stories List (<span id="story-count">0</span>)</span>
+          <button class="btn btn-sm" onclick="loadStoriesList()">↻ Refresh</button>
+        </div>
+        <div id="story-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
 
   <script>
-    // Twinkling Galaxy Background
-    (function initGalaxy() {
-      const canvas = document.getElementById('galaxy-canvas');
+    // Twinkling Starfield Background
+    (function initAdminStars() {
+      const canvas = document.getElementById('admin-stars');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       let w = 0, h = 0;
-      function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
       resize();
       window.addEventListener('resize', resize);
 
-      const stars = Array.from({ length: 65 }, () => ({
+      const stars = Array.from({ length: 48 }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: Math.random() * 1.5 + 0.4,
-        baseAlpha: Math.random() * 0.5 + 0.2,
-        speed: Math.random() * 0.02 + 0.008,
-        phase: Math.random() * Math.PI * 2
+        r: Math.random() * 1.4 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.025 + 0.01
       }));
 
       let frame = 0;
-      function animate() {
+      function draw() {
         ctx.clearRect(0, 0, w, h);
         frame++;
         for (const s of stars) {
-          const alpha = Math.max(0.08, Math.min(0.9, s.baseAlpha + Math.sin(frame * s.speed + s.phase) * 0.3));
+          const alpha = 0.2 + Math.abs(Math.sin(frame * s.speed + s.phase)) * 0.65;
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.fillStyle = `rgba(255, 225, 240, ${alpha})`;
           ctx.fill();
         }
-        requestAnimationFrame(animate);
+        requestAnimationFrame(draw);
       }
-      animate();
+      draw();
     })();
 
-    // Story Audio Player Logic
-    const audio = document.getElementById('audio-player');
-    const coverFrame = document.getElementById('cover-frame');
-    const coverEl = document.getElementById('player-cover');
-    const nowEq = document.getElementById('now-eq');
-    const titleEl = document.getElementById('track-title');
-    const subtitleEl = document.getElementById('track-subtitle');
-    const counterEl = document.getElementById('track-counter');
-    const seekBar = document.getElementById('seek-bar');
-    const currentTimeEl = document.getElementById('current-time');
-    const totalTimeEl = document.getElementById('total-time');
-    const playPauseBtn = document.getElementById('play-pause-btn');
-    const playIcon = document.getElementById('play-icon');
-    const pauseIcon = document.getElementById('pause-icon');
-    const prevBtn = document.getElementById('prev-btn');
-    const nextBtn = document.getElementById('next-btn');
-    const shuffleBtn = document.getElementById('shuffle-btn');
-    const loopBtn = document.getElementById('loop-btn');
-    const sleepBtn = document.getElementById('sleep-timer-btn');
-    const playlistContainer = document.getElementById('playlist-container');
-    const playlistBadge = document.getElementById('playlist-badge');
+    const ADMIN_PASSCODE = '1110';
+    const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
-    let tracks = [];
-    let currentIdx = 0;
-    let isShuffle = false;
-    let isLoop = true;
+    let deferredPrompt = null;
+    let dailyItems = [];
+    let dailySha = null;
+    let dailyEditIdx = -1;
 
-    const sleepOptions = [0, 5, 10, 15, 30, 45];
-    let sleepStep = 0;
-    let sleepEndAt = 0;
-    let sleepTimeout = null;
+    let meeItems = [];
+    let meeSha = null;
+    let meeEditIdx = -1;
 
-    function formatTime(sec) {
-      if (!isFinite(sec) || sec < 0) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${String(s).padStart(2, '0')}`;
+    let storyItems = [];
+    let storySha = null;
+    let storyEditIdx = -1;
+    let pickedAudioFile = null;
+
+    let missSha = null;
+    let autoWorkflowState = 'unknown';
+
+    function showToast(msg, duration = 3200) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function getMyanmarToday() {
+      const now = new Date();
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      const mmt = new Date(utc + 6.5 * 3600000);
+      const y = mmt.getFullYear();
+      const m = String(mmt.getMonth() + 1).padStart(2, '0');
+      const d = String(mmt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function b64EncodeUnicode(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function b64DecodeUnicode(b64) {
+      const clean = (b64 || '').replace(/\n/g, '');
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const commaIdx = result.indexOf(',');
+          resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+        };
+        reader.onerror = () => reject(new Error('ဖိုင်ဖတ်မရပါ'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getConfig() {
+      return {
+        repo: (localStorage.getItem('formee_gh_repo') || 'icon778/formee').trim(),
+        branch: (localStorage.getItem('formee_gh_branch') || 'main').trim(),
+        token: (localStorage.getItem('formee_gh_token') || '').trim(),
+        geminiKey: (localStorage.getItem('formee_gemini_key') || '').trim()
+      };
+    }
+
+    function loadConfigToInputs() {
+      const cfg = getConfig();
+      document.getElementById('cfg-repo').value = cfg.repo;
+      document.getElementById('cfg-branch').value = cfg.branch;
+      document.getElementById('cfg-token').value = cfg.token;
+      document.getElementById('cfg-gemini').value = cfg.geminiKey;
+    }
+
+    function saveConfig() {
+      localStorage.setItem('formee_gh_repo', document.getElementById('cfg-repo').value.trim() || 'icon778/formee');
+      localStorage.setItem('formee_gh_branch', document.getElementById('cfg-branch').value.trim() || 'main');
+      localStorage.setItem('formee_gh_token', document.getElementById('cfg-token').value.trim());
+      localStorage.setItem('formee_gemini_key', document.getElementById('cfg-gemini').value.trim());
+      showToast('✅ Setup သိမ်းပြီးပါပြီ');
+      toggleSetup(false);
+      initData();
+    }
+
+    function toggleSetup(force) {
+      const card = document.getElementById('setup-card');
+      if (typeof force === 'boolean') {
+        card.classList.toggle('hidden', !force);
+      } else {
+        card.classList.toggle('hidden');
+      }
+      if (!card.classList.contains('hidden')) loadConfigToInputs();
+    }
+
+    function unlockAdmin() {
+      const val = document.getElementById('passcode-input').value.trim();
+      if (val === ADMIN_PASSCODE) {
+        sessionStorage.setItem('formee_admin_unlocked', '1');
+        document.getElementById('lock-screen').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        initApp();
+      } else {
+        showToast('❌ Passcode မှားနေပါတယ်');
+      }
+    }
+
+    document.getElementById('passcode-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') unlockAdmin();
+    });
+
+    function switchTab(tab) {
+      document.getElementById('tab-daily').classList.toggle('active', tab === 'daily');
+      document.getElementById('tab-mee').classList.toggle('active', tab === 'mee');
+      document.getElementById('tab-story').classList.toggle('active', tab === 'story');
+      document.getElementById('section-daily').classList.toggle('hidden', tab !== 'daily');
+      document.getElementById('section-mee').classList.toggle('hidden', tab !== 'mee');
+      document.getElementById('section-story').classList.toggle('hidden', tab !== 'story');
+    }
+
+    async function ghFetch(path, options = {}) {
+      const { repo, token } = getConfig();
+      if (!token) throw new Error('GitHub PAT မထည့်ရသေးပါ (Setup ထဲမှာ ထည့်ပါ)');
+      const res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
+        ...options,
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`GitHub ${res.status}: ${errText}`);
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    async function readJsonFile(filePath, fallback = []) {
+      const { branch } = getConfig();
+      try {
+        const data = await ghFetch(`/contents/${filePath}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`);
+        const text = b64DecodeUnicode(data.content);
+        const parsed = JSON.parse(text);
+        return { items: parsed, sha: data.sha };
+      } catch (err) {
+        if (String(err.message).includes('404')) {
+          return { items: fallback, sha: null };
+        }
+        throw err;
+      }
+    }
+
+    async function writeJsonFile(filePath, dataObj, sha, commitMsg) {
+      const { branch } = getConfig();
+      const content = b64EncodeUnicode(JSON.stringify(dataObj, null, 2) + '\n');
+      const body = { message: commitMsg, content, branch };
+      if (sha) body.sha = sha;
+      return ghFetch(`/contents/${filePath}`, {
+        method: 'PUT',
+        body: JSON.stringify(body)
+      });
+    }
+
+    async function uploadBinaryFile(filePath, base64Content, commitMsg) {
+      const { branch } = getConfig();
+      let existingSha = null;
+      try {
+        const meta = await ghFetch(`/contents/${filePath}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`);
+        existingSha = meta.sha;
+      } catch (err) {
+        if (!String(err.message).includes('404')) throw err;
+      }
+      const body = { message: commitMsg, content: base64Content, branch };
+      if (existingSha) body.sha = existingSha;
+      return ghFetch(`/contents/${filePath}`, {
+        method: 'PUT',
+        body: JSON.stringify(body)
+      });
+    }
+
+    // ---- ADMIN ONESIGNAL NOTI ----
+    function enableAdminNoti() {
+      if (!('Notification' in window)) {
+        showToast('⚠️ ဒီ Browser မှာ Noti မရပါ (Home Screen App ကနေ ဖွင့်ပါ)');
+        return;
+      }
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          await OneSignal.Notifications.requestPermission();
+          await OneSignal.User.PushSubscription.optIn();
+          await OneSignal.User.addTag('role', 'admin');
+          showToast('✅ Admin Noti ချိတ်ပြီးပါပြီ! မင်းဖုန်းဆီပဲ Noti တက်ပါမယ်', 4000);
+        } catch (err) {
+          showToast('❌ Noti Error: ' + (err.message || err));
+        }
+      });
+    }
+
+    // ---- MISS YOU TRACKER ----
+    async function loadMissYouStatus() {
+      try {
+        const res = await readJsonFile('miss-you.json', { count: 0, lastTapped: null, history: [] });
+        missSha = res.sha;
+        const data = res.items || {};
+        const count = Number(data.count) || 0;
+        const last = data.lastTapped || '-';
+        const history = Array.isArray(data.history) ? data.history : [];
+
+        document.getElementById('miss-count-pill').textContent = `💗 ${count} ကြိမ်`;
+        document.getElementById('miss-big-num').textContent = count;
+        document.getElementById('miss-last-tapped').textContent = count > 0
+          ? `သူက မင်းကို လွမ်းနေပါတယ် 💖 (${last})`
+          : 'မနှိပ်သေးပါ';
+
+        const histEl = document.getElementById('miss-history-list');
+        histEl.innerHTML = history.slice(0, 6).map(t => `<span class="history-chip">${escapeHtml(t)}</span>`).join('');
+      } catch (err) {
+        document.getElementById('miss-last-tapped').textContent = 'ဖတ်မရသေးပါ';
+      }
+    }
+
+    async function resetMissYouCount() {
+      if (!confirm('Miss You Count ကို 0 ပြန်ထားမှာ သေချာလား?')) return;
+      try {
+        const latest = await readJsonFile('miss-you.json', { count: 0, lastTapped: null, history: [] });
+        const resp = await writeJsonFile('miss-you.json', { count: 0, lastTapped: null, history: [] }, latest.sha, 'Reset miss-you.json count');
+        missSha = resp.content.sha;
+        await loadMissYouStatus();
+        showToast('✅ Miss You Count Reset ပြီးပါပြီ');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ---- GEMINI AI HELPER ----
+    async function callGeminiJSON(prompt) {
+      const { geminiKey } = getConfig();
+      if (!geminiKey) {
+        toggleSetup(true);
+        throw new Error('Gemini API Key မထည့်ရသေးပါ (Setup ထဲမှာ ထည့်ပါ)');
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.9
+          }
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const apiMsg = data?.error?.message || `HTTP ${res.status}`;
+        throw new Error(`Gemini Error: ${apiMsg}`);
+      }
+
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!rawText) {
+        throw new Error('Gemini မှ စာသားမရပါ');
+      }
+
+      const cleaned = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/```$/i, '')
+        .trim();
+
+      try {
+        return JSON.parse(cleaned);
+      } catch (_) {
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (match) return JSON.parse(match[0]);
+        throw new Error('AI JSON format ဖတ်မရပါ');
+      }
+    }
+
+    // ---- DAILY AI PREVIEW ----
+    async function generateDailyPreview(slot, btnEl) {
+      const originalText = btnEl.textContent;
+      const allBtns = document.querySelectorAll('#section-daily .ai-row button');
+      allBtns.forEach(b => b.disabled = true);
+      btnEl.textContent = '⏳...';
+
+      try {
+        let prompt = '';
+        if (slot === 'morning') {
+          prompt = `Write a short, warm, romantic Good Morning message in Burmese for a beloved girlfriend. Return ONLY valid JSON with exact keys: {"title": "short Burmese or English title with morning emoji", "mood": "☀️ Good Morning", "text": "2-3 sweet sentences in natural Burmese wishing her a happy day"}.`;
+        } else if (slot === 'day') {
+          prompt = `Write a short, caring, romantic Afternoon/Daytime check-in message in Burmese for a beloved girlfriend (asking if she ate lunch, reminding her not to get too tired, and saying I miss her). Return ONLY valid JSON with exact keys: {"title": "short Burmese or English title with sun/heart emoji", "mood": "🌤️ Thinking of You", "text": "2-3 sweet caring sentences in natural Burmese"}.`;
+        } else {
+          prompt = `Write a short, warm, romantic Good Night message in Burmese for a beloved girlfriend. Return ONLY valid JSON with exact keys: {"title": "short Burmese or English title with moon/star emoji", "mood": "🌙 Good Night", "text": "2-3 sweet comforting sentences in natural Burmese wishing her sweet dreams"}.`;
+        }
+
+        const result = await callGeminiJSON(prompt);
+        document.getElementById('daily-date').value = document.getElementById('daily-date').value || getMyanmarToday();
+        document.getElementById('daily-mood').value = result.mood || (slot === 'morning' ? '☀️ Good Morning' : slot === 'day' ? '🌤️ Thinking of You' : '🌙 Good Night');
+        document.getElementById('daily-title').value = result.title || '';
+        document.getElementById('daily-text').value = result.text || '';
+        showToast('✨ စာသားထုတ်ပြီးပါပြီ! စစ်ပြီး တင်နိုင်ပါပြီ');
+      } catch (err) {
+        console.error(err);
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        allBtns.forEach(b => b.disabled = false);
+        btnEl.textContent = originalText;
+      }
+    }
+
+    // ---- FOR MEE AI PREVIEW ----
+    async function generateMeePreview(style, btnEl) {
+      const originalText = btnEl.textContent;
+      const allBtns = document.querySelectorAll('#section-mee .ai-row button');
+      allBtns.forEach(b => b.disabled = true);
+      btnEl.textContent = '⏳...';
+
+      try {
+        let tone = 'sweet and deeply loving';
+        if (style === 'poetic') tone = 'poetic, gentle, and lyrical';
+        if (style === 'miss') tone = 'tender, longing, and missing her deeply';
+
+        const prompt = `Write a romantic ${tone} love note in Burmese for a beloved girlfriend. Return ONLY valid JSON with exact keys: {"title": "short romantic title in Burmese or English with emoji", "text": "3-4 heartfelt sentences in natural Burmese"}.`;
+        const result = await callGeminiJSON(prompt);
+
+        document.getElementById('mee-date').value = document.getElementById('mee-date').value || getMyanmarToday();
+        document.getElementById('mee-title').value = result.title || '';
+        document.getElementById('mee-text').value = result.text || '';
+        showToast('✨ စာသားထုတ်ပြီးပါပြီ! စစ်ပြီး တင်နိုင်ပါပြီ');
+      } catch (err) {
+        console.error(err);
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        allBtns.forEach(b => b.disabled = false);
+        btnEl.textContent = originalText;
+      }
+    }
+
+    // ---- DAILY CRUD ----
+    async function loadDailyList() {
+      try {
+        const res = await readJsonFile('daily.json', []);
+        dailyItems = Array.isArray(res.items) ? res.items : [];
+        dailySha = res.sha;
+        renderDailyList();
+      } catch (err) {
+        showToast('❌ Daily load error: ' + err.message);
+      }
+    }
+
+    function renderDailyList() {
+      document.getElementById('daily-count').textContent = dailyItems.length;
+      const container = document.getElementById('daily-list');
+      if (!dailyItems.length) {
+        container.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">စာမရှိသေးပါ</p>';
+        return;
+      }
+      container.innerHTML = dailyItems.map((item, idx) => `
+        <div class="list-item">
+          <div class="list-meta">
+            <span class="meta-pill">${escapeHtml(item.date || '')}</span>
+            <span>${escapeHtml(item.mood || '')}</span>
+          </div>
+          <div class="list-title">${escapeHtml(item.title || '')}</div>
+          <div class="list-text">${escapeHtml(item.text || '')}</div>
+          <div class="list-actions">
+            <button class="btn btn-sm" onclick="editDaily(${idx})">✏️ Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteDaily(${idx})">🗑️ Delete</button>
+          </div>
+        </div>
+      `).reverse().join('');
+    }
+
+    function editDaily(idx) {
+      const item = dailyItems[idx];
+      if (!item) return;
+      dailyEditIdx = idx;
+      document.getElementById('daily-date').value = item.date || getMyanmarToday();
+      document.getElementById('daily-mood').value = item.mood || '';
+      document.getElementById('daily-title').value = item.title || '';
+      document.getElementById('daily-text').value = item.text || '';
+      document.getElementById('daily-form-heading').innerHTML = '<span class="icon-box">✏️</span> Daily ပြင်ဆင်ရန်';
+      document.getElementById('daily-cancel-btn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetDailyForm() {
+      dailyEditIdx = -1;
+      document.getElementById('daily-date').value = getMyanmarToday();
+      document.getElementById('daily-mood').value = '';
+      document.getElementById('daily-title').value = '';
+      document.getElementById('daily-text').value = '';
+      document.getElementById('daily-form-heading').innerHTML = '<span class="icon-box">✨</span> Daily အသစ်ရေးရန်';
+      document.getElementById('daily-cancel-btn').classList.add('hidden');
+    }
+
+    async function saveDailyEntry() {
+      const date = document.getElementById('daily-date').value || getMyanmarToday();
+      const mood = document.getElementById('daily-mood').value.trim() || '💖 Daily';
+      const title = document.getElementById('daily-title').value.trim();
+      const text = document.getElementById('daily-text').value.trim();
+      if (!title || !text) {
+        showToast('⚠️ Title နဲ့ Message ဖြည့်ပေးပါ');
+        return;
+      }
+
+      const btn = document.getElementById('daily-save-btn');
+      btn.disabled = true;
+      showToast('⏳ GitHub ပေါ် တင်နေပါပြီ...');
+
+      try {
+        const latest = await readJsonFile('daily.json', []);
+        dailyItems = Array.isArray(latest.items) ? latest.items : [];
+        dailySha = latest.sha;
+
+        const entry = { date, mood, title, text };
+        if (dailyEditIdx >= 0 && dailyEditIdx < dailyItems.length) {
+          dailyItems[dailyEditIdx] = entry;
+        } else {
+          dailyItems.push(entry);
+        }
+
+        const resp = await writeJsonFile('daily.json', dailyItems, dailySha, `Update daily.json: ${title}`);
+        dailySha = resp.content.sha;
+        resetDailyForm();
+        renderDailyList();
+        showToast('✅ တင်ပြီးပါပြီ! Noti တက်ပါတော့မယ်', 3800);
+      } catch (err) {
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteDaily(idx) {
+      if (!confirm('ဒီ Daily စာကို ဖျက်မှာ သေချာလား?')) return;
+      showToast('⏳ ဖျက်နေပါပြီ...');
+      try {
+        const latest = await readJsonFile('daily.json', []);
+        dailyItems = Array.isArray(latest.items) ? latest.items : [];
+        dailySha = latest.sha;
+        dailyItems.splice(idx, 1);
+        const resp = await writeJsonFile('daily.json', dailyItems, dailySha, 'Delete entry from daily.json');
+        dailySha = resp.content.sha;
+        renderDailyList();
+        showToast('✅ ဖျက်ပြီးပါပြီ');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ---- FOR MEE CRUD ----
+    async function loadMeeList() {
+      try {
+        const res = await readJsonFile('for-mee.json', []);
+        meeItems = Array.isArray(res.items) ? res.items : [];
+        meeSha = res.sha;
+        renderMeeList();
+      } catch (err) {
+        showToast('❌ For Mee load error: ' + err.message);
+      }
+    }
+
+    function renderMeeList() {
+      document.getElementById('mee-count').textContent = meeItems.length;
+      const container = document.getElementById('mee-list');
+      if (!meeItems.length) {
+        container.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">စာမရှိသေးပါ</p>';
+        return;
+      }
+      container.innerHTML = meeItems.map((item, idx) => `
+        <div class="list-item">
+          <div class="list-meta">
+            <span class="meta-pill">${escapeHtml(item.date || '')}</span>
+            <span>${escapeHtml(item.photo || '')}</span>
+          </div>
+          <div class="list-title">${escapeHtml(item.title || '')}</div>
+          <div class="list-text">${escapeHtml(item.text || '')}</div>
+          <div class="list-actions">
+            <button class="btn btn-sm" onclick="editMee(${idx})">✏️ Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteMee(${idx})">🗑️ Delete</button>
+          </div>
+        </div>
+      `).reverse().join('');
+    }
+
+    function editMee(idx) {
+      const item = meeItems[idx];
+      if (!item) return;
+      meeEditIdx = idx;
+      document.getElementById('mee-date').value = item.date || getMyanmarToday();
+      document.getElementById('mee-photo').value = item.photo || '';
+      document.getElementById('mee-title').value = item.title || '';
+      document.getElementById('mee-text').value = item.text || '';
+      document.getElementById('mee-form-heading').innerHTML = '<span class="icon-box">✏️</span> For Mee ပြင်ဆင်ရန်';
+      document.getElementById('mee-cancel-btn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetMeeForm() {
+      meeEditIdx = -1;
+      document.getElementById('mee-date').value = getMyanmarToday();
+      document.getElementById('mee-photo').value = '';
+      document.getElementById('mee-title').value = '';
+      document.getElementById('mee-text').value = '';
+      document.getElementById('mee-form-heading').innerHTML = '<span class="icon-box">💌</span> For Mee အသစ်ရေးရန်';
+      document.getElementById('mee-cancel-btn').classList.add('hidden');
+    }
+
+    async function saveMeeEntry() {
+      const date = document.getElementById('mee-date').value || getMyanmarToday();
+      const photo = document.getElementById('mee-photo').value.trim();
+      const title = document.getElementById('mee-title').value.trim();
+      const text = document.getElementById('mee-text').value.trim();
+      if (!title || !text) {
+        showToast('⚠️ Title နဲ့ Message ဖြည့်ပေးပါ');
+        return;
+      }
+
+      const btn = document.getElementById('mee-save-btn');
+      btn.disabled = true;
+      showToast('⏳ GitHub ပေါ် တင်နေပါပြီ...');
+
+      try {
+        const latest = await readJsonFile('for-mee.json', []);
+        meeItems = Array.isArray(latest.items) ? latest.items : [];
+        meeSha = latest.sha;
+
+        const entry = photo ? { date, title, text, photo } : { date, title, text };
+        if (meeEditIdx >= 0 && meeEditIdx < meeItems.length) {
+          meeItems[meeEditIdx] = entry;
+        } else {
+          meeItems.push(entry);
+        }
+
+        const resp = await writeJsonFile('for-mee.json', meeItems, meeSha, `Update for-mee.json: ${title}`);
+        meeSha = resp.content.sha;
+        resetMeeForm();
+        renderMeeList();
+        showToast('✅ တင်ပြီးပါပြီ! Noti တက်ပါတော့မယ်', 3800);
+      } catch (err) {
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteMee(idx) {
+      if (!confirm('ဒီ For Mee စာကို ဖျက်မှာ သေချာလား?')) return;
+      showToast('⏳ ဖျက်နေပါပြီ...');
+      try {
+        const latest = await readJsonFile('for-mee.json', []);
+        meeItems = Array.isArray(latest.items) ? latest.items : [];
+        meeSha = latest.sha;
+        meeItems.splice(idx, 1);
+        const resp = await writeJsonFile('for-mee.json', meeItems, meeSha, 'Delete entry from for-mee.json');
+        meeSha = resp.content.sha;
+        renderMeeList();
+        showToast('✅ ဖျက်ပြီးပါပြီ');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ---- AUDIO STORIES UPLOAD & CRUD ----
+    function handleAudioFilePick(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 24 * 1024 * 1024) {
+        showToast('⚠️ ဖိုင်အရွယ်အစား 24MB ထက် ကျော်နေပါတယ်', 4000);
+        input.value = '';
+        return;
+      }
+      pickedAudioFile = file;
+      const safeName = file.name.replace(/\s+/g, '_');
+      document.getElementById('story-file-label').textContent = `✅ ရွေးပြီး: ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)`;
+      document.getElementById('story-audio-path').value = `audio/${safeName}`;
+      if (!document.getElementById('story-title').value.trim()) {
+        document.getElementById('story-title').value = file.name.replace(/\.[^/.]+$/, '');
+      }
+
+      const tempAudio = new Audio(URL.createObjectURL(file));
+      tempAudio.addEventListener('loadedmetadata', () => {
+        if (isFinite(tempAudio.duration)) {
+          const m = Math.floor(tempAudio.duration / 60);
+          const s = Math.floor(tempAudio.duration % 60);
+          document.getElementById('story-duration').value = `${m}:${String(s).padStart(2, '0')}`;
+        }
+        URL.revokeObjectURL(tempAudio.src);
+      });
+    }
+
+    async function loadStoriesList() {
+      try {
+        const res = await readJsonFile('stories.json', []);
+        storyItems = Array.isArray(res.items) ? res.items : [];
+        storySha = res.sha;
+        renderStoriesList();
+      } catch (err) {
+        showToast('❌ Stories load error: ' + err.message);
+      }
+    }
+
+    function renderStoriesList() {
+      document.getElementById('story-count').textContent = storyItems.length;
+      const container = document.getElementById('story-list');
+      if (!storyItems.length) {
+        container.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">Audio Story မရှိသေးပါ</p>';
+        return;
+      }
+      container.innerHTML = storyItems.map((item, idx) => `
+        <div class="list-item">
+          <div class="list-meta">
+            <span class="meta-pill">${escapeHtml(item.audio || '')}</span>
+            <span>${escapeHtml(item.duration || '')}</span>
+          </div>
+          <div class="list-title">${escapeHtml(item.title || '')}</div>
+          <div class="list-text">${escapeHtml(item.subtitle || '')}</div>
+          <div class="list-actions">
+            <button class="btn btn-sm" onclick="editStory(${idx})">✏️ Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteStory(${idx})">🗑️ Delete</button>
+          </div>
+        </div>
+      `).reverse().join('');
+    }
+
+    function editStory(idx) {
+      const item = storyItems[idx];
+      if (!item) return;
+      storyEditIdx = idx;
+      pickedAudioFile = null;
+      document.getElementById('story-file-input').value = '';
+      document.getElementById('story-file-label').textContent = '🎵 အသံဖိုင်အသစ် ပြောင်းချင်မှ ရွေးပါ';
+      document.getElementById('story-audio-path').value = item.audio || '';
+      document.getElementById('story-cover').value = item.cover || 'her/her-1.jpg';
+      document.getElementById('story-duration').value = item.duration || '';
+      document.getElementById('story-title').value = item.title || '';
+      document.getElementById('story-subtitle').value = item.subtitle || '';
+      document.getElementById('story-form-heading').innerHTML = '<span class="icon-box">✏️</span> Story ပြင်ဆင်ရန်';
+      document.getElementById('story-cancel-btn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetStoryForm() {
+      storyEditIdx = -1;
+      pickedAudioFile = null;
+      document.getElementById('story-file-input').value = '';
+      document.getElementById('story-file-label').textContent = '🎵 နှိပ်ပြီး အသံဖိုင် ရွေးပါ (24MB အောက်)';
+      document.getElementById('story-audio-path').value = '';
+      document.getElementById('story-cover').value = 'her/her-1.jpg';
+      document.getElementById('story-duration').value = '';
+      document.getElementById('story-title').value = '';
+      document.getElementById('story-subtitle').value = '';
+      document.getElementById('story-form-heading').innerHTML = '<span class="icon-box">🎧</span> Audio Story အသစ်တင်ရန်';
+      document.getElementById('story-cancel-btn').classList.add('hidden');
+    }
+
+    async function saveStoryEntry() {
+      const audio = document.getElementById('story-audio-path').value.trim();
+      const cover = document.getElementById('story-cover').value.trim() || 'her/her-1.jpg';
+      const duration = document.getElementById('story-duration').value.trim();
+      const title = document.getElementById('story-title').value.trim();
+      const subtitle = document.getElementById('story-subtitle').value.trim();
+
+      if (!audio || !title) {
+        showToast('⚠️ အသံဖိုင်နဲ့ Title ဖြည့်ပေးပါ');
+        return;
+      }
+
+      const btn = document.getElementById('story-save-btn');
+      btn.disabled = true;
+
+      try {
+        if (pickedAudioFile) {
+          showToast('⏳ အသံဖိုင်ကို GitHub ပေါ် တင်နေပါပြီ...', 8000);
+          const b64 = await fileToBase64(pickedAudioFile);
+          await uploadBinaryFile(audio, b64, `Upload audio story: ${audio}`);
+        }
+
+        showToast('⏳ stories.json ကို သိမ်းနေပါပြီ...');
+        const latest = await readJsonFile('stories.json', []);
+        storyItems = Array.isArray(latest.items) ? latest.items : [];
+        storySha = latest.sha;
+
+        const entry = { title, subtitle, audio, cover, duration };
+        if (storyEditIdx >= 0 && storyEditIdx < storyItems.length) {
+          storyItems[storyEditIdx] = entry;
+        } else {
+          storyItems.push(entry);
+        }
+
+        const resp = await writeJsonFile('stories.json', storyItems, storySha, `Update stories.json: ${title}`);
+        storySha = resp.content.sha;
+        resetStoryForm();
+        renderStoriesList();
+        showToast('✅ Audio Story တင်ပြီးပါပြီ! 💖', 3800);
+      } catch (err) {
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteStory(idx) {
+      if (!confirm('ဒီ Story ကို Playlist ထဲက ဖျက်မှာ သေချာလား?')) return;
+      showToast('⏳ ဖျက်နေပါပြီ...');
+      try {
+        const latest = await readJsonFile('stories.json', []);
+        storyItems = Array.isArray(latest.items) ? latest.items : [];
+        storySha = latest.sha;
+        storyItems.splice(idx, 1);
+        const resp = await writeJsonFile('stories.json', storyItems, storySha, 'Delete entry from stories.json');
+        storySha = resp.content.sha;
+        renderStoriesList();
+        showToast('✅ ဖျက်ပြီးပါပြီ');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ---- AUTO DAILY WORKFLOW TOGGLE ----
+    async function checkAutoDailyStatus() {
+      const pill = document.getElementById('auto-status-pill');
+      const btn = document.getElementById('auto-toggle-btn');
+      try {
+        const data = await ghFetch('/actions/workflows/auto-daily.yml');
+        autoWorkflowState = data.state;
+        const isActive = autoWorkflowState === 'active';
+        pill.textContent = isActive ? '🟢 ON' : '🔴 OFF';
+        btn.textContent = isActive ? 'Turn OFF Auto Daily' : 'Turn ON Auto Daily';
+        btn.className = isActive ? 'btn btn-danger' : 'btn btn-success';
+      } catch (err) {
+        pill.textContent = '⚠️ Error';
+        btn.textContent = 'Retry Status';
+      }
+    }
+
+    async function toggleAutoDaily() {
+      const action = autoWorkflowState === 'active' ? 'disable' : 'enable';
+      try {
+        await ghFetch(`/actions/workflows/auto-daily.yml/${action}`, { method: 'PUT' });
+        await checkAutoDailyStatus();
+        showToast(action === 'enable' ? '✅ Auto Daily AI ဖွင့်ပြီးပါပြီ' : '⏸️ Auto Daily AI ပိတ်ပြီးပါပြီ');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
     }
 
     function escapeHtml(str) {
-      return String(str || '')
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    function updatePlayUI(playing) {
-      if (playing) {
-        playIcon.classList.add('hidden');
-        pauseIcon.classList.remove('hidden');
-        coverFrame.classList.add('playing');
-        nowEq.classList.add('playing');
-      } else {
-        playIcon.classList.remove('hidden');
-        pauseIcon.classList.add('hidden');
-        coverFrame.classList.remove('playing');
-        nowEq.classList.remove('playing');
-      }
+    // ---- PWA INSTALL & INIT ----
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('install-btn').classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('install-btn').classList.add('hidden');
     }
 
-    function checkSleepTimer() {
-      if (sleepEndAt <= 0) return false;
-      const remainingMs = sleepEndAt - Date.now();
-      if (remainingMs <= 0) {
-        audio.pause();
-        clearTimeout(sleepTimeout);
-        sleepStep = 0;
-        sleepEndAt = 0;
-        sleepBtn.textContent = '🌙 Sleep: Off';
-        return true;
-      }
-      const minsLeft = Math.ceil(remainingMs / 60000);
-      sleepBtn.textContent = `🌙 Sleep: ${minsLeft}m`;
-      return false;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/OneSignalSDKWorker.js').catch(() => {});
     }
 
-    function renderPlaylist() {
-      playlistBadge.textContent = `${tracks.length} tracks`;
-      if (!tracks.length) {
-        playlistContainer.innerHTML = `
-          <div class="text-center py-6 px-3">
-            <p class="font-myanmar text-xs sm:text-sm text-pink-200/80 leading-relaxed">
-              stories.json ထဲမှာ အသံဖိုင်တွေ မထည့်ရသေးပါဘူး 💖
-            </p>
-          </div>
-        `;
+    function initData() {
+      const { token } = getConfig();
+      if (!token) {
+        toggleSetup(true);
         return;
       }
-
-      playlistContainer.innerHTML = tracks.map((t, i) => {
-        const isActive = i === currentIdx;
-        return `
-          <button type="button" onclick="selectTrack(${i})" class="track-row ${isActive ? 'active' : ''} w-full text-left rounded-2xl p-3 flex items-center gap-3">
-            <img src="${escapeHtml(t.cover || 'her/hero.jpg')}" alt="" class="w-11 h-11 rounded-xl object-cover border border-pink-300/30 shrink-0" onerror="this.src='her/hero.jpg'" />
-            <div class="flex-1 min-w-0">
-              <div class="text-sm font-bold text-pink-50 truncate">${escapeHtml(t.title || `Story #${i + 1}`)}</div>
-              <div class="text-[11px] text-pink-200/75 font-myanmar truncate mt-0.5">${escapeHtml(t.subtitle || '')}</div>
-            </div>
-            <div class="text-[11px] font-semibold text-pink-300/85 shrink-0">
-              ${isActive ? '🎧' : escapeHtml(t.duration || '▶')}
-            </div>
-          </button>
-        `;
-      }).join('');
+      loadMissYouStatus();
+      loadDailyList();
+      loadMeeList();
+      loadStoriesList();
+      checkAutoDailyStatus();
     }
 
-    function loadTrack(idx, autoPlay = false) {
-      if (!tracks.length) return;
-      currentIdx = (idx + tracks.length) % tracks.length;
-      const t = tracks[currentIdx];
-
-      audio.src = t.audio;
-      coverEl.src = t.cover || 'her/hero.jpg';
-      coverEl.onerror = () => { coverEl.src = 'her/hero.jpg'; };
-      titleEl.textContent = t.title || `Story #${currentIdx + 1}`;
-      subtitleEl.textContent = t.subtitle || '';
-      counterEl.textContent = `${currentIdx + 1} / ${tracks.length}`;
-      seekBar.value = 0;
-      currentTimeEl.textContent = '0:00';
-      totalTimeEl.textContent = t.duration || '0:00';
-
-      renderPlaylist();
-
-      if (autoPlay) {
-        audio.play().catch(() => updatePlayUI(false));
-      } else {
-        updatePlayUI(false);
-      }
+    function initApp() {
+      document.getElementById('daily-date').value = getMyanmarToday();
+      document.getElementById('mee-date').value = getMyanmarToday();
+      loadConfigToInputs();
+      initData();
     }
 
-    window.selectTrack = function (idx) {
-      loadTrack(idx, true);
-    };
-
-    function playNext(auto = true) {
-      if (!tracks.length) return;
-      if (checkSleepTimer()) return;
-      if (isShuffle && tracks.length > 1) {
-        let nextIdx = currentIdx;
-        while (nextIdx === currentIdx) {
-          nextIdx = Math.floor(Math.random() * tracks.length);
-        }
-        loadTrack(nextIdx, auto);
-        return;
-      }
-      if (currentIdx + 1 < tracks.length) {
-        loadTrack(currentIdx + 1, auto);
-      } else if (isLoop) {
-        loadTrack(0, auto);
-      } else {
-        updatePlayUI(false);
-      }
+    if (sessionStorage.getItem('formee_admin_unlocked') === '1') {
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      initApp();
     }
-
-    playPauseBtn.addEventListener('click', () => {
-      if (!tracks.length) return;
-      if (audio.paused) {
-        audio.play().catch(() => {});
-      } else {
-        audio.pause();
-      }
-    });
-
-    prevBtn.addEventListener('click', () => loadTrack(currentIdx - 1, true));
-    nextBtn.addEventListener('click', () => playNext(true));
-
-    audio.addEventListener('ended', () => playNext(true));
-    audio.addEventListener('play', () => updatePlayUI(true));
-    audio.addEventListener('pause', () => updatePlayUI(false));
-
-    audio.addEventListener('timeupdate', () => {
-      if (checkSleepTimer()) return;
-      if (audio.duration) {
-        seekBar.value = (audio.currentTime / audio.duration) * 100;
-        currentTimeEl.textContent = formatTime(audio.currentTime);
-        totalTimeEl.textContent = formatTime(audio.duration);
-      }
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) checkSleepTimer();
-    });
-
-    seekBar.addEventListener('input', () => {
-      if (audio.duration) {
-        audio.currentTime = (seekBar.value / 100) * audio.duration;
-      }
-    });
-
-    shuffleBtn.addEventListener('click', () => {
-      isShuffle = !isShuffle;
-      shuffleBtn.className = isShuffle
-        ? 'w-10 h-10 rounded-full bg-pink-500/30 border border-pink-300/50 text-white flex items-center justify-center text-sm transition-colors'
-        : 'w-10 h-10 rounded-full bg-pink-500/15 border border-pink-300/20 text-pink-200/80 hover:text-white flex items-center justify-center text-sm transition-colors';
-    });
-
-    loopBtn.addEventListener('click', () => {
-      isLoop = !isLoop;
-      loopBtn.className = isLoop
-        ? 'w-10 h-10 rounded-full bg-pink-500/30 border border-pink-300/50 text-white flex items-center justify-center text-sm transition-colors'
-        : 'w-10 h-10 rounded-full bg-pink-500/15 border border-pink-300/20 text-pink-200/80 hover:text-white flex items-center justify-center text-sm transition-colors';
-    });
-
-    sleepBtn.addEventListener('click', () => {
-      clearTimeout(sleepTimeout);
-      sleepStep = (sleepStep + 1) % sleepOptions.length;
-      const mins = sleepOptions[sleepStep];
-      if (mins === 0) {
-        sleepEndAt = 0;
-        sleepBtn.textContent = '🌙 Sleep: Off';
-      } else {
-        sleepEndAt = Date.now() + mins * 60 * 1000;
-        sleepBtn.textContent = `🌙 Sleep: ${mins}m`;
-        sleepTimeout = setTimeout(checkSleepTimer, mins * 60 * 1000);
-      }
-    });
-
-    async function loadStories() {
-      try {
-        const res = await fetch(`stories.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error('stories.json not found');
-        const json = await res.json();
-        tracks = Array.isArray(json) ? json.filter(item => item && item.audio) : [];
-        if (tracks.length > 0) {
-          loadTrack(0, false);
-        } else {
-          titleEl.textContent = 'No Stories Yet';
-          subtitleEl.textContent = 'stories.json ထဲမှာ အသံဖိုင် ထည့်ပေးပါ';
-          renderPlaylist();
-        }
-      } catch (e) {
-        tracks = [];
-        titleEl.textContent = 'stories.json မရှိသေးပါ';
-        subtitleEl.textContent = 'Repo ထဲမှာ stories.json ဖန်တီးပြီး အသံဖိုင်လင့်ခ်များ ထည့်ပါ';
-        renderPlaylist();
-      }
-    }
-
-    loadStories();
   </script>
 </body>
 </html>
