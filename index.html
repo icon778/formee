@@ -505,18 +505,61 @@
       100% { transform: scale(1.4); opacity: 0; }
     }
 
-    /* Opened Velvet Rose Scroll Card */
-    .velvet-scroll-frame {
+    /* Unrolling Royal Velvet Scroll Letter */
+    .scroll-rod {
       position: relative;
-      background: linear-gradient(155deg, rgba(56, 18, 44, 0.96), rgba(31, 10, 26, 0.98) 55%, rgba(20, 6, 17, 0.99));
-      border: 1px solid rgba(255, 175, 215, 0.4);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 42px rgba(255, 105, 180, 0.28), inset 0 1px 0 rgba(255, 225, 240, 0.16);
-    }
-    .scroll-roller-bar {
-      height: 12px;
+      width: 100%;
+      height: 22px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #4b1c3c, #d9649c, #ffd1e8, #d9649c, #4b1c3c);
-      box-shadow: 0 4px 14px rgba(255, 105, 180, 0.35);
+      background: linear-gradient(180deg, #ffd1e8 0%, #c8508c 45%, #5c1a3d 100%);
+      border: 1px solid rgba(255, 210, 232, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 105, 180, 0.35);
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .scroll-rod-cap {
+      width: 16px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ffe5f2 0%, #e06ca8 50%, #7a2352 100%);
+      border: 1px solid rgba(255, 220, 238, 0.65);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .velvet-scroll-sheet {
+      width: 91%;
+      margin: -4px auto;
+      background: linear-gradient(165deg, rgba(56, 18, 45, 0.98) 0%, rgba(33, 10, 27, 0.99) 55%, rgba(22, 6, 18, 0.99) 100%);
+      border-left: 2px solid rgba(255, 175, 215, 0.42);
+      border-right: 2px solid rgba(255, 175, 215, 0.42);
+      box-shadow: inset 0 18px 28px rgba(0, 0, 0, 0.45), inset 0 -18px 28px rgba(0, 0, 0, 0.45), 0 22px 55px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      transform-origin: top center;
+    }
+
+    .velvet-scroll-sheet.unrolling {
+      animation: scrollUnroll 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes scrollUnroll {
+      0%   { max-height: 0px; opacity: 0.35; }
+      100% { max-height: 76vh; opacity: 1; }
+    }
+
+    .scroll-inner-paper {
+      margin: 14px;
+      padding: 18px 18px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 175, 215, 0.24);
+      background: radial-gradient(circle at top center, rgba(255, 133, 192, 0.08), transparent 70%);
+      animation: scrollInkFade 0.55s ease 0.25s both;
+    }
+
+    @keyframes scrollInkFade {
+      0%   { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
@@ -620,6 +663,13 @@
         <path d="m10 9 5 3-5 3V9z" fill="currentColor" stroke="none" />
       </svg>
     </button>
+
+    <!-- Listen to Stories (story.html) -->
+    <a href="story.html" id="audio-story-btn" title="Story နားထောင်မယ်" class="hero-icon-btn w-11 h-11 rounded-2xl flex items-center justify-center relative group">
+      <svg class="w-5 h-5 text-pink-200 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>
+      </svg>
+    </a>
   </div>
 
   <main class="relative z-10">
@@ -797,7 +847,6 @@
         <circle cx="75.5" cy="38.5" r="1.6" fill="#291122"/>
         <path d="M81 40L91 43L81 45Z" fill="#ffb8d9"/>
         <path class="bird-wing-left" d="M40 42C32 16 50 4 68 8C64 24 55 36 44 46Z" fill="#ffffff"/>
-        <!-- Velvet Rose Silk Scroll Carried by Bird -->
         <g transform="translate(60, 52) rotate(-10)">
           <rect x="0" y="4" width="32" height="16" rx="4" fill="#3a142d" stroke="#ff9ec9" stroke-width="1.4"/>
           <ellipse cx="2" cy="12" rx="2.6" ry="8" fill="#6b2450" stroke="#ffb8d9" stroke-width="1"/>
@@ -828,30 +877,47 @@
     </div>
   </div>
 
-  <!-- ==================== OPENED SINGLE SCROLL MODAL (WEB THEME VIBE) ==================== -->
+  <!-- ==================== UNROLLING VELVET SCROLL LETTER MODAL ==================== -->
   <div id="scroll-letter-modal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-    <div class="velvet-scroll-frame relative max-w-md w-full rounded-[30px] overflow-hidden modal-pop">
-      <div class="scroll-roller-bar mx-5 mt-3.5"></div>
-      <div class="relative px-6 pt-5 pb-6">
-        <div class="flex items-center justify-between gap-3 mb-4">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="scroll-modal-badge" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-pink-500/20 border border-pink-300/35 text-pink-200">💌</span>
-            <span id="scroll-modal-date" class="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-white/5 border border-pink-300/20 text-pink-200/80 hidden"></span>
+    <div class="relative max-w-md w-full flex flex-col items-center">
+      <!-- Top Scroll Rod -->
+      <div class="scroll-rod">
+        <span class="scroll-rod-cap -ml-1"></span>
+        <span class="text-[10px] tracking-[0.28em] uppercase text-pink-100/90 font-serif">✦</span>
+        <span class="scroll-rod-cap -mr-1"></span>
+      </div>
+
+      <!-- Unrolling Scroll Sheet -->
+      <div id="velvet-scroll-sheet" class="velvet-scroll-sheet">
+        <div class="scroll-inner-paper">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="scroll-modal-badge" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-pink-500/20 border border-pink-300/35 text-pink-200">💌</span>
+              <span id="scroll-modal-date" class="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-white/5 border border-pink-300/20 text-pink-200/80 hidden"></span>
+            </div>
+            <button id="close-scroll-modal" type="button" class="w-8 h-8 rounded-full bg-pink-500/20 hover:bg-pink-500/40 text-pink-100 flex items-center justify-center text-sm transition-colors shrink-0">✕</button>
           </div>
-          <button id="close-scroll-modal" type="button" class="w-8 h-8 rounded-full bg-pink-500/20 hover:bg-pink-500/40 text-pink-100 flex items-center justify-center text-sm transition-colors shrink-0">✕</button>
-        </div>
 
-        <h3 id="scroll-modal-title" class="font-serif text-xl sm:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-100 via-rose-200 to-pink-300 mb-3"></h3>
+          <h3 id="scroll-modal-title" class="font-serif text-xl sm:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-100 via-rose-200 to-pink-300 mb-3"></h3>
 
-        <div class="max-h-[55vh] overflow-y-auto no-scrollbar pr-1">
-          <p id="scroll-modal-body" class="font-myanmar text-sm sm:text-[15px] leading-[2.0] text-pink-50/95 whitespace-pre-line text-left"></p>
-        </div>
+          <div class="max-h-[48vh] overflow-y-auto no-scrollbar pr-1">
+            <p id="scroll-modal-body" class="font-myanmar text-sm sm:text-[15px] leading-[2.0] text-pink-50/95 whitespace-pre-line text-left"></p>
+          </div>
 
-        <div class="mt-5 pt-3 border-t border-pink-300/15 flex items-center justify-end text-xs text-pink-300/75">
-          <span>💖</span>
+          <!-- Wax Seal Signature at Bottom of Paper -->
+          <div class="mt-5 pt-3 border-t border-pink-300/15 flex items-center justify-between">
+            <span class="text-xs text-pink-300/50 tracking-widest">✦ ✦ ✦</span>
+            <span class="w-8 h-8 rounded-full bg-gradient-to-br from-pink-400 to-rose-600 border border-pink-200/60 shadow-[0_0_14px_rgba(255,105,180,0.5)] flex items-center justify-center text-xs">💖</span>
+          </div>
         </div>
       </div>
-      <div class="scroll-roller-bar mx-5 mb-3.5"></div>
+
+      <!-- Bottom Scroll Rod -->
+      <div class="scroll-rod">
+        <span class="scroll-rod-cap -ml-1"></span>
+        <span class="text-[10px] tracking-[0.28em] uppercase text-pink-100/90 font-serif">✦</span>
+        <span class="scroll-rod-cap -mr-1"></span>
+      </div>
     </div>
   </div>
 
@@ -1994,12 +2060,13 @@
       const birdEl = document.getElementById('bird-messenger');
       const scrollEl = document.getElementById('dropped-scroll');
       const scrollModal = document.getElementById('scroll-letter-modal');
+      const scrollSheet = document.getElementById('velvet-scroll-sheet');
       const scrollModalBadge = document.getElementById('scroll-modal-badge');
       const scrollModalDate = document.getElementById('scroll-modal-date');
       const scrollModalTitle = document.getElementById('scroll-modal-title');
       const scrollModalBody = document.getElementById('scroll-modal-body');
       const closeScrollModal = document.getElementById('close-scroll-modal');
-      if (!birdEl || !scrollEl || !scrollModal) return;
+      if (!birdEl || !scrollEl || !scrollModal || !scrollSheet) return;
 
       const deliveryQueue = [];
       let activeDelivery = null;
@@ -2029,13 +2096,18 @@
         }
         scrollModalTitle.textContent = item.title || (item.type === 'formee' ? 'For Mee' : 'Daily Moment');
         scrollModalBody.textContent = item.text || '';
+
+        scrollSheet.classList.remove('unrolling');
         scrollModal.classList.remove('hidden');
         scrollModal.classList.add('flex');
+        void scrollSheet.offsetWidth;
+        scrollSheet.classList.add('unrolling');
       }
 
       function closeSingleScrollModal() {
         scrollModal.classList.add('hidden');
         scrollModal.classList.remove('flex');
+        scrollSheet.classList.remove('unrolling');
         if (!activeDelivery && deliveryQueue.length > 0) {
           setTimeout(showNextBird, 900);
         }
