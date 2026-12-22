@@ -672,7 +672,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-white">GitHub Sync &amp; Encryption</h3>
-          <p class="text-[11px] text-zinc-400">finance.json (AES-256-GCM)</p>
+          <p class="text-[11px] text-zinc-400">finance.json (Instant Push • AES-256-GCM)</p>
         </div>
         <button id="close-sync-btn" type="button" class="text-zinc-400 hover:text-white px-2">✕</button>
       </div>
@@ -714,8 +714,8 @@
 
         <div class="flex items-center justify-between rounded-xl bg-surface-900 border border-white/[0.06] px-3 py-2">
           <div>
-            <p class="text-xs font-medium text-white">Auto-Sync</p>
-            <p class="text-[10px] text-zinc-400">ပြင်ဆင်ပြီး ၂ စက္ကန့်အကြာ အလိုအလျောက် တင်မယ်</p>
+            <p class="text-xs font-medium text-white">Auto-Sync (Instant Push)</p>
+            <p class="text-[10px] text-zinc-400">ထည့်/ပြင်/ဖျက်တိုင်း GitHub JSON သို့ ချက်ချင်း တင်မယ်</p>
           </div>
           <label class="relative inline-flex items-center cursor-pointer">
             <input id="gh-autosync" type="checkbox" class="sr-only peer" />
@@ -761,7 +761,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-xl text-xs font-semibold shadow-2xl whitespace-nowrap"></div>
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-xl text-xs font-semibold shadow-2xl max-w-[90vw] truncate"></div>
 
   <script>
     // ==================== CONSTANTS ====================
@@ -811,7 +811,8 @@
     let pendingConfirmFn = null;
 
     let lastSyncedAt = state.updatedAt || null;
-    let autoSyncTimer = null;
+    let isPushing = false;
+    let pushQueued = false;
 
     // ==================== HELPERS ====================
     function esc(str) {
@@ -861,13 +862,13 @@
     function showToast(msg, isError = false) {
       const el = document.getElementById('toast');
       el.textContent = msg;
-      el.className = `fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-xl text-xs font-semibold shadow-2xl whitespace-nowrap toast-anim ${
+      el.className = `fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-xl text-xs font-semibold shadow-2xl max-w-[90vw] truncate toast-anim ${
         isError
           ? 'bg-rose-950 border border-rose-500/40 text-rose-100'
           : 'bg-surface-800 border border-white/15 text-white'
       }`;
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      el._t = setTimeout(() => el.classList.add('hidden'), isError ? 3600 : 2600);
     }
 
     function openConfirm(title, message, onConfirm) {
@@ -1034,21 +1035,22 @@
     function saveState(markDirty = true) {
       if (markDirty) state.updatedAt = new Date().toISOString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
       if (markDirty) {
         const cfg = getGhConfig();
         if (cfg.token) {
-          setSyncUI('dirty', 'မတင်ရသေးသော ပြင်ဆင်မှုရှိ');
           if (cfg.autoSync) {
-            clearTimeout(autoSyncTimer);
-            autoSyncTimer = setTimeout(() => pushToGitHub(true), 2000);
+            queuePushToGitHub(false);
+          } else {
+            setSyncUI('dirty', 'မတင်ရသေးသော ပြင်ဆင်မှုရှိ');
           }
         } else {
-          setSyncUI('idle', 'Local Storage တွင် သိမ်းထားသည်');
+          setSyncUI('idle', 'GitHub Token မရှိသေး၍ Local တွင်သာ သိမ်းထားသည်');
         }
       }
     }
 
-    // ==================== GITHUB SYNC ====================
+    // ==================== GITHUB SYNC (INSTANT PUSH + QUEUE) ====================
     function getGhConfig() {
       return {
         repo: (localStorage.getItem(GH_REPO_KEY) || 'icon778/formee').trim(),
@@ -1102,15 +1104,32 @@
       if (message) box.textContent = 'အခြေအနေ: ' + message;
     }
 
-    async function fetchRemoteRawViaAPI(cfg) {
+    function queuePushToGitHub(silent = false) {
+      if (isPushing) {
+        pushQueued = true;
+        return;
+      }
+      pushToGitHub(silent);
+    }
+
+    async function fetchRemoteRawViaAPI(cfg, needParse = true) {
       const url = `https://api.github.com/repos/${cfg.repo}/contents/${GH_FILE_PATH}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
       const headers = { Accept: 'application/vnd.github+json' };
       if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
+
       const res = await fetch(url, { headers, cache: 'no-store' });
       if (res.status === 404) return { exists: false, sha: null, parsed: null };
-      if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+      if (!res.ok) {
+        const errText = await res.json().catch(() => ({}));
+        throw new Error(`GitHub API ${res.status}: ${errText.message || 'Unknown error'}`);
+      }
+
       const json = await res.json();
-      return { exists: true, sha: json.sha, parsed: JSON.parse(base64ToUtf8(json.content || '')) };
+      if (!needParse) return { exists: true, sha: json.sha, parsed: null };
+
+      const rawText = base64ToUtf8(json.content || '').trim();
+      if (!rawText) return { exists: true, sha: json.sha, parsed: null };
+      return { exists: true, sha: json.sha, parsed: JSON.parse(rawText) };
     }
 
     async function pullFromGitHub(silent = false) {
@@ -1120,7 +1139,7 @@
         let parsed = null;
         if (cfg.repo) {
           try {
-            const remote = await fetchRemoteRawViaAPI(cfg);
+            const remote = await fetchRemoteRawViaAPI(cfg, true);
             if (remote.exists) parsed = remote.parsed;
           } catch (apiErr) {
             if (cfg.token) throw apiErr;
@@ -1167,30 +1186,35 @@
           if (!silent) showToast('Encrypt Passphrase မမှန်ပါ', true);
         } else if (!silent) {
           setSyncUI('error', `Pull မရပါ: ${err.message}`);
-          showToast('Pull မအောင်မြင်ပါ', true);
+          showToast(`Pull မရပါ: ${err.message}`, true);
         }
         return false;
       }
     }
 
-    async function pushToGitHub(silent = false) {
+    async function pushToGitHub(silent = false, retried = false) {
       const cfg = getGhConfig();
       if (!cfg.token) {
         setSyncUI('idle', 'Push လုပ်ရန် GitHub Token ထည့်ပေးပါ');
         if (!silent) showToast('GitHub Token အရင်ထည့်ပေးပါ', true);
         return false;
       }
-      setSyncUI('syncing', cfg.encPass ? 'Encrypt လုပ်ပြီး GitHub သို့ တင်နေသည်...' : 'GitHub သို့ တင်နေသည်...');
+
+      isPushing = true;
+      setSyncUI('syncing', cfg.encPass ? 'Encrypt လုပ်ပြီး GitHub သို့ တင်နေသည်...' : 'GitHub သို့ ချက်ချင်း တင်နေသည်...');
+
       try {
-        const existing = await fetchRemoteRawViaAPI(cfg);
-        state.updatedAt = new Date().toISOString();
+        const existing = await fetchRemoteRawViaAPI(cfg, false);
+        if (!state.updatedAt) state.updatedAt = new Date().toISOString();
         const fileObj = cfg.encPass ? await encryptPayload(state, cfg.encPass) : state;
+
         const body = {
-          message: `chore: sync finance.json${cfg.encPass ? ' (encrypted)' : ''} (${new Date().toISOString().slice(0, 16).replace('T', ' ')})`,
+          message: `sync: finance.json${cfg.encPass ? ' (encrypted)' : ''} (${new Date().toISOString().slice(0, 19).replace('T', ' ')})`,
           content: utf8ToBase64(JSON.stringify(fileObj, null, 2)),
           branch: cfg.branch
         };
-        if (existing.exists) body.sha = existing.sha;
+        if (existing.exists && existing.sha) body.sha = existing.sha;
+
         const res = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${GH_FILE_PATH}`, {
           method: 'PUT',
           headers: {
@@ -1200,16 +1224,32 @@
           },
           body: JSON.stringify(body)
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        if (res.status === 409 && !retried) {
+          isPushing = false;
+          return pushToGitHub(silent, true);
+        }
+
+        if (!res.ok) {
+          const errText = await res.json().catch(() => ({}));
+          throw new Error(`HTTP ${res.status}: ${errText.message || 'Push failed'}`);
+        }
+
         lastSyncedAt = state.updatedAt;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        setSyncUI('synced', cfg.encPass ? '🔒 Encrypt & Sync ပြီးပါပြီ' : 'GitHub သို့ Sync ပြီးပါပြီ');
-        if (!silent) showToast(cfg.encPass ? 'Encrypt & Sync ပြီးပါပြီ' : 'Sync ပြီးပါပြီ');
+        setSyncUI('synced', cfg.encPass ? '🔒 Encrypt & Sync ပြီးပါပြီ' : 'GitHub JSON အပ်ဒိတ်ပြီးပါပြီ');
+        if (!silent) showToast(cfg.encPass ? 'Encrypt & Sync ပြီးပါပြီ ✓' : 'GitHub သို့ တင်ပြီးပါပြီ ✓');
         return true;
       } catch (err) {
         setSyncUI('error', `Push မရပါ: ${err.message}`);
-        if (!silent) showToast('Push မအောင်မြင်ပါ', true);
+        if (!silent) showToast(`Push မရပါ: ${err.message}`, true);
         return false;
+      } finally {
+        isPushing = false;
+        if (pushQueued) {
+          pushQueued = false;
+          pushToGitHub(true);
+        }
       }
     }
 
@@ -2025,7 +2065,7 @@
       else localStorage.removeItem(GH_ENC_KEY);
       localStorage.setItem(GH_AUTOSYNC_KEY, String(autoSync));
 
-      setSyncUI('idle', encPass ? '🔒 Config သိမ်းပြီး (AES-256)' : 'Config သိမ်းပြီး');
+      setSyncUI('idle', encPass ? '🔒 Config သိမ်းပြီး (AES-256 • Instant Push)' : 'Config သိမ်းပြီး (Instant Push)');
       showToast('Config သိမ်းပြီးပါပြီ ✓');
     });
     document.getElementById('gh-pull-btn').addEventListener('click', () => pullFromGitHub(false));
