@@ -1,5 +1,8 @@
 {
-  "updatedAt": null,
-  "months": {},
-  "debts": []
+  "enc": true,
+  "v": 1,
+  "updatedAt": "2026-12-22T15:02:11.934Z",
+  "salt": "aRSZFXdKLHeEPeIRApGZig==",
+  "iv": "jK5F1hKEqYLHROWP",
+  "data": "rK34SQDWzml/iLmWE0p4i4F5HY/rgT0EprVotZZ5dahDOOed49JQr/u2U6R/EvjStQHmsbP2ZqxVV8ZD2l5yygPKa2YdkxUUkC12NfFTCzYG8p31UEGqYZ2SX3LgilDtbs896DCs+NeDjJb4naKGZZb1iGvrdLF2TxDU/+wYYtGXmtIP9267RDqZD60W70Qzq5/x2+LhETyLxW32y+qh"
 }
