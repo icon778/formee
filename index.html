@@ -178,7 +178,7 @@
     .santa-hat-mascot { animation: hatFloat 3.4s ease-in-out infinite; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)); }
     .pine-corner { position: absolute; pointer-events: none; z-index: 2; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5)); }
 
-    /* Red Santa Hat on About Her Photo (Slightly Right of Center) */
+    /* Red Santa Hat on About Her Photo */
     @keyframes photoHatFloat {
       0%, 100% { transform: translateX(-50%) rotate(5deg) translateY(0px); }
       50% { transform: translateX(-50%) rotate(9deg) translateY(-3px); }
@@ -498,13 +498,13 @@
       </svg>
     </button>
 
-    <a href="story.html" id="audio-story-btn" title="Story နားထောင်မယ်" class="hero-icon-btn w-11 h-11 rounded-2xl flex items-center justify-center relative group">
+    <a href="mini.html" id="mini-app-btn" title="Mini Apps" class="hero-icon-btn w-11 h-11 rounded-2xl flex items-center justify-center relative group">
       <svg class="snow-cap snow-cap--icon" viewBox="0 0 64 46" fill="none" aria-hidden="true">
         <path d="M3 12C6 4 17 2 28 3C39 4 50 4 56 10C61 15 62 24 58 31C56 34 52 33 51 29C50 24 52 20 48 16C44 12 37 14 31 12C25 10 18 14 11 13C6 12 4 15 3 12Z" fill="url(#snowGrad)"/>
         <path class="snow-drop" d="M53.5 34.5C51.5 37.5 49.5 39.2 50 41.8C50.4 44 52.3 45 54 44.8C56 44.5 57.2 42.6 56.7 40.4C56.3 38.4 54.8 36.6 53.5 34.5Z" fill="url(#snowGrad)"/>
       </svg>
       <svg class="w-5 h-5 text-pink-200 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>
+        <rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>
       </svg>
     </a>
   </div>
@@ -550,7 +550,7 @@
       <div class="grid md:grid-cols-12 gap-10 items-center">
         <div class="md:col-span-5 flex justify-center">
           <div class="relative inline-block">
-            <!-- Red Santa Hat slightly shifted right (toward icon side, still on photo) -->
+            <!-- Red Santa Hat on About Her Photo -->
             <svg class="xmas-photo-santa-hat" viewBox="0 0 92 66" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <path d="M12 46 C16 18, 44 6, 76 22 C80 24, 83 28, 82 32 C66 28, 56 34, 58 46 Z" fill="url(#redHatGrad)"/>
               <path d="M18 42 C24 22, 46 14, 68 23" stroke="#ff9ebb" stroke-width="2" stroke-opacity="0.45" stroke-linecap="round"/>
