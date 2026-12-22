@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Apps — Her' World</title>
+
+  <!-- PWA / Home Screen App Meta Tags -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#120810" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Her' World" />
+  <link rel="apple-touch-icon" href="her/hero.jpg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Padauk:wght@400;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Myanmar"', '"Padauk"', 'sans-serif'],
+            serif: ['"Playfair Display"', '"Noto Sans Myanmar"', 'serif'],
+            myanmar: ['"Noto Sans Myanmar"', '"Padauk"', 'sans-serif'],
+          },
+          colors: {
+            plum: { 950: '#120810', 900: '#1d0d1a', 800: '#2b1224' },
+            blush: { 300: '#ffb8d9', 400: '#ff85c0', 500: '#ff4fa3' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 105, 180, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(168, 85, 247, 0.14), transparent 46%),
+        linear-gradient(165deg, #120810 0%, #240f1e 55%, #160913 100%);
+      color: #fde8f2;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', 'Padauk', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .topo-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.14;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%23ff94c8' stroke-width='1'%3E%3Cpath d='M-40 120 C 120 40, 240 200, 420 110 S 580 60, 660 150'/%3E%3Cpath d='M-40 200 C 110 120, 260 280, 440 190 S 570 140, 660 230'/%3E%3Cpath d='M-40 280 C 140 200, 250 360, 430 270 S 590 220, 660 310'/%3E%3Cpath d='M-40 360 C 120 290, 270 440, 450 350 S 580 300, 660 390'/%3E%3Cpath d='M-40 440 C 130 370, 240 520, 420 430 S 570 380, 660 470'/%3E%3Cpath d='M-40 520 C 150 450, 280 590, 460 510 S 600 460, 660 550'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 600px 600px;
+    }
+
+    #galaxy-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 1; pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: fixed; border-radius: 9999px; filter: blur(110px);
+      pointer-events: none; z-index: 0; opacity: 0.3;
+    }
+
+    .mini-topbar {
+      position: relative;
+      background: rgba(31, 13, 27, 0.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 210, 232, 0.28);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 4px rgba(255, 255, 255, 0.14);
+    }
+
+    .topbar-snow {
+      position: absolute; top: -6px; left: 20px; right: 20px; height: 11px;
+      pointer-events: none; z-index: 4;
+      background-repeat: repeat-x; background-size: 110px 11px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='11' viewBox='0 0 110 11'%3E%3Cpath d='M0 5 Q11 0 22 5 Q34 1 46 6 Q58 0 70 5 Q83 1 95 5 Q104 2 110 5 L110 7 Q102 9 94 6 Q82 11 72 6 Q59 8 49 5 Q38 11 28 6 Q16 8 8 5 Q4 9 0 6 Z' fill='%23ffffff' fill-opacity='0.92'/%3E%3C/svg%3E");
+      filter: drop-shadow(0 2px 4px rgba(210, 240, 255, 0.42));
+    }
+
+    .snow-text {
+      text-shadow: 0 -2px 5px rgba(255, 255, 255, 0.58), 0 0 18px rgba(220, 242, 255, 0.22), 0 6px 26px rgba(255, 105, 180, 0.3);
+    }
+
+    .app-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 26px 18px 22px;
+      border-radius: 28px;
+      background: linear-gradient(155deg, rgba(58, 22, 48, 0.78), rgba(26, 10, 22, 0.92));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 200, 226, 0.28);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+      cursor: pointer;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .app-card::after {
+      content: '';
+      position: absolute; inset: 0; border-radius: 28px; pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, rgba(235, 248, 255, 0.16), transparent 55%);
+    }
+
+    .app-card:hover {
+      transform: translateY(-5px) scale(1.015);
+      border-color: rgba(255, 165, 210, 0.62);
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.52), 0 0 28px rgba(255, 105, 180, 0.22);
+    }
+
+    .app-card:active {
+      transform: scale(0.97);
+    }
+
+    .card-snowtop {
+      position: absolute; top: -1px; left: 16px; right: 16px; height: 11px;
+      pointer-events: none; z-index: 5;
+      background-repeat: repeat-x; background-size: 96px 11px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='11' viewBox='0 0 96 11'%3E%3Cpath d='M0 0 L96 0 L96 5.5 Q83 10 72 5.5 Q58 9 46 4.5 Q34 11 22 6 Q10 10 0 5.5 Z' fill='%23ffffff' fill-opacity='0.86'/%3E%3C/svg%3E");
+      filter: drop-shadow(0 2px 5px rgba(195, 235, 255, 0.45));
+    }
+
+    .app-icon-tile {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .app-card:hover .app-icon-tile {
+      transform: scale(1.08) rotate(-2deg);
+    }
+
+    .icon-story {
+      background: linear-gradient(145deg, #ff5ea8 0%, #c0266f 58%, #6d1441 100%);
+      border: 1px solid rgba(255, 210, 232, 0.48);
+    }
+
+    .icon-finance {
+      background: linear-gradient(145deg, #38bdf8 0%, #2563eb 52%, #1e2952 100%);
+      border: 1px solid rgba(195, 235, 255, 0.48);
+    }
+
+    /* Passcode Lock Screen */
+    .lock-card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(52, 19, 44, 0.86), rgba(22, 8, 19, 0.94));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(255, 200, 226, 0.3);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 32px rgba(255, 105, 180, 0.16);
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1.8px solid rgba(255, 184, 217, 0.55);
+      background: transparent;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pin-dot.filled {
+      background: linear-gradient(135deg, #ff79b9, #f43f5e);
+      border-color: #ffe4f1;
+      transform: scale(1.15);
+      box-shadow: 0 0 12px rgba(255, 105, 180, 0.7);
+    }
+    .pin-dot.error {
+      background: #f43f5e;
+      border-color: #fda4af;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.85);
+    }
+
+    .pin-key {
+      height: 54px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 195, 224, 0.2);
+      color: #fde8f2;
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .pin-key:hover {
+      background: rgba(255, 105, 180, 0.18);
+      border-color: rgba(255, 184, 217, 0.45);
+    }
+    .pin-key:active {
+      transform: scale(0.92);
+      background: rgba(255, 105, 180, 0.3);
+    }
+    .pin-key--fn {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: rgba(253, 224, 238, 0.8);
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shakeX 0.38s ease-in-out; }
+
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up-1 { animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both; }
+    .fade-up-2 { animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
+    .fade-up-3 { animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-500/40 selection:text-white flex flex-col">
+
+  <div class="topo-bg"></div>
+  <canvas id="galaxy-canvas"></canvas>
+  <div class="ambient-glow w-72 h-72 bg-pink-500/30 top-[-50px] left-[-50px]"></div>
+  <div class="ambient-glow w-80 h-80 bg-fuchsia-600/20 bottom-[-70px] right-[-60px]"></div>
+
+  <!-- Passcode Lock Screen -->
+  <div id="mini-lock-screen" class="fixed inset-0 z-50 flex items-center justify-center px-5 py-6 bg-[#120810]/65 backdrop-blur-xl">
+    <div id="lock-card" class="lock-card w-full max-w-[330px] rounded-[32px] p-6 sm:p-7 text-center">
+      <span class="card-snowtop" aria-hidden="true"></span>
+      <a href="index.html" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-pink-100 flex items-center justify-center transition-colors" title="Home">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </a>
+
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-pink-500/35 to-rose-500/25 border border-pink-300/40 flex items-center justify-center text-2xl shadow-lg">
+        🔒
+      </div>
+      <h1 class="snow-text font-serif text-2xl font-bold text-pink-50">Mini Apps</h1>
+      <p id="lock-msg" class="mt-1.5 text-xs text-pink-200/80 font-myanmar min-h-[18px]">ဆက်ဖွင့်ရန် Passcode ထည့်ပါ</p>
+
+      <!-- 4 PIN Dots -->
+      <div id="pin-dots" class="flex items-center justify-center gap-4 my-5">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" class="pin-key" data-digit="1">1</button>
+        <button type="button" class="pin-key" data-digit="2">2</button>
+        <button type="button" class="pin-key" data-digit="3">3</button>
+        <button type="button" class="pin-key" data-digit="4">4</button>
+        <button type="button" class="pin-key" data-digit="5">5</button>
+        <button type="button" class="pin-key" data-digit="6">6</button>
+        <button type="button" class="pin-key" data-digit="7">7</button>
+        <button type="button" class="pin-key" data-digit="8">8</button>
+        <button type="button" class="pin-key" data-digit="9">9</button>
+        <button type="button" class="pin-key pin-key--fn" id="pin-clear">Clear</button>
+        <button type="button" class="pin-key" data-digit="0">0</button>
+        <button type="button" class="pin-key pin-key--fn" id="pin-back" aria-label="Backspace">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unlocked Mini App Hub -->
+  <div id="mini-app-content" class="hidden flex-1 flex flex-col">
+    <!-- Top Navigation -->
+    <header class="relative z-20 px-4 pt-5 max-w-lg w-full mx-auto">
+      <div class="mini-topbar rounded-full px-3 py-2 flex items-center justify-between gap-2">
+        <div class="topbar-snow" aria-hidden="true"></div>
+        <a href="index.html" class="relative z-10 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-500/20 hover:bg-pink-500/35 border border-pink-300/30 text-xs font-semibold text-pink-100 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+          <span>Home</span>
+        </a>
+        <span class="relative z-10 text-xs sm:text-sm font-bold tracking-wide text-pink-100/95 flex items-center gap-1.5">
+          <span>✨</span><span>Mini Apps</span>
+        </span>
+        <button type="button" id="relock-btn" class="relative z-10 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-pink-300/25 text-[11px] font-semibold text-pink-100 transition-colors" title="Lock again">
+          <span>🔒</span><span>Lock</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 flex flex-col justify-center px-5 py-10 max-w-lg w-full mx-auto">
+      <div class="text-center mb-9 fade-up-1">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] tracking-[0.2em] uppercase font-semibold bg-pink-500/15 border border-pink-300/25 text-pink-200 mb-4">
+          ❄️ Her' World Hub
+        </span>
+        <h1 class="snow-text font-serif text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white via-pink-100 to-rose-200">
+          Mini Apps
+        </h1>
+        <p class="mt-2.5 text-xs sm:text-sm text-pink-100/75 font-myanmar leading-relaxed">
+          ဖွင့်ချင်တဲ့ Mini App လေးကို ရွေးပြီး အသုံးပြုလို့ရပါတယ်
+        </p>
+      </div>
+
+      <!-- App Grid (Story + Finance) -->
+      <div class="grid grid-cols-2 gap-4 sm:gap-5">
+        <!-- 1. Audio Story -->
+        <a href="story.html" class="app-card fade-up-2">
+          <span class="card-snowtop" aria-hidden="true"></span>
+          <div class="app-icon-tile icon-story mb-4">
+            <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>
+            </svg>
+          </div>
+          <h2 class="relative z-10 text-base sm:text-lg font-bold text-pink-50">Story</h2>
+          <p class="relative z-10 text-[11px] sm:text-xs text-pink-200/75 font-myanmar mt-1.5 leading-relaxed">
+            အသံဇာတ်လမ်းလေးတွေ နားထောင်ရန်
+          </p>
+          <span class="relative z-10 mt-4 inline-flex items-center gap-1 px-3.5 py-1 rounded-full text-[11px] font-semibold bg-gradient-to-r from-pink-500/85 to-rose-500/85 text-white shadow-md shadow-pink-500/25">
+            Open →
+          </span>
+        </a>
+
+        <!-- 2. Finance -->
+        <a href="finance.html" class="app-card fade-up-3">
+          <span class="card-snowtop" aria-hidden="true"></span>
+          <div class="app-icon-tile icon-finance mb-4">
+            <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+            </svg>
+          </div>
+          <h2 class="relative z-10 text-base sm:text-lg font-bold text-sky-50">Finance</h2>
+          <p class="relative z-10 text-[11px] sm:text-xs text-sky-100/75 font-myanmar mt-1.5 leading-relaxed">
+            ငွေစာရင်း မှတ်တမ်းလေး
+          </p>
+          <span class="relative z-10 mt-4 inline-flex items-center gap-1 px-3.5 py-1 rounded-full text-[11px] font-semibold bg-gradient-to-r from-sky-500/85 to-blue-500/85 text-white shadow-md shadow-sky-500/25">
+            Open →
+          </span>
+        </a>
+      </div>
+    </main>
+
+    <footer class="relative z-10 py-6 text-center text-[11px] text-pink-200/45 border-t border-pink-300/10">
+      Made with 💖 for Mee
+    </footer>
+  </div>
+
+  <script>
+    // Galaxy Stars & Gentle Falling Snow
+    (function initGalaxyAndSnow() {
+      const canvas = document.getElementById('galaxy-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const stars = Array.from({ length: Math.min(60, Math.floor((innerWidth * innerHeight) / 15000) + 28) }, () => ({
+        x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.4,
+        baseAlpha: Math.random() * 0.48 + 0.16, speed: Math.random() * 0.02 + 0.008, phase: Math.random() * Math.PI * 2
+      }));
+      const snowflakes = Array.from({ length: Math.min(44, Math.floor(innerWidth / 24) + 18) }, () => ({
+        x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + 0.8,
+        vy: Math.random() * 0.8 + 0.3, vx: Math.random() * 0.4 - 0.2,
+        swayPhase: Math.random() * Math.PI * 2, swaySpeed: Math.random() * 0.015 + 0.006, alpha: Math.random() * 0.5 + 0.32
+      }));
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, w, h); frame++;
+        for (const s of stars) {
+          const alpha = Math.max(0.08, Math.min(0.88, s.baseAlpha + Math.sin(frame * s.speed + s.phase) * 0.26));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${alpha})`; ctx.fill();
+        }
+        for (const f of snowflakes) {
+          f.swayPhase += f.swaySpeed; f.y += f.vy; f.x += f.vx + Math.sin(f.swayPhase) * 0.3;
+          if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+          if (f.x > w + 8) f.x = -8; if (f.x < -8) f.x = w + 8;
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+          ctx.shadowBlur = f.r > 1.9 ? 6 : 2.5; ctx.shadowColor = 'rgba(220,240,255,0.7)'; ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    // Passcode Lock Logic (1123)
+    (function initMiniLock() {
+      const MINI_PASSCODE = '1123';
+      const SESSION_KEY = 'formee_mini_unlocked';
+      const lockScreen = document.getElementById('mini-lock-screen');
+      const lockCard = document.getElementById('lock-card');
+      const lockMsg = document.getElementById('lock-msg');
+      const appContent = document.getElementById('mini-app-content');
+      const dots = document.querySelectorAll('#pin-dots .pin-dot');
+      let entered = '';
+      let isChecking = false;
+
+      function updateDots(isError = false) {
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('filled', !isError && i < entered.length);
+          dot.classList.toggle('error', isError);
+        });
+      }
+
+      function unlockMini() {
+        sessionStorage.setItem(SESSION_KEY, '1');
+        lockScreen.classList.add('hidden');
+        appContent.classList.remove('hidden');
+      }
+
+      function lockMini() {
+        sessionStorage.removeItem(SESSION_KEY);
+        entered = '';
+        lockMsg.textContent = 'ဆက်ဖွင့်ရန် Passcode ထည့်ပါ';
+        lockMsg.className = 'mt-1.5 text-xs text-pink-200/80 font-myanmar min-h-[18px]';
+        updateDots(false);
+        appContent.classList.add('hidden');
+        lockScreen.classList.remove('hidden');
+      }
+
+      function pushDigit(d) {
+        if (isChecking || entered.length >= 4) return;
+        entered += d;
+        updateDots(false);
+        if (entered.length === 4) {
+          isChecking = true;
+          setTimeout(() => {
+            if (entered === MINI_PASSCODE) {
+              unlockMini();
+              isChecking = false;
+            } else {
+              updateDots(true);
+              lockMsg.textContent = 'Passcode မှားနေပါတယ် ပြန်ကြိုးစားပါ';
+              lockMsg.className = 'mt-1.5 text-xs text-rose-300 font-myanmar min-h-[18px]';
+              lockCard.classList.remove('shake');
+              void lockCard.offsetWidth;
+              lockCard.classList.add('shake');
+              setTimeout(() => {
+                entered = '';
+                updateDots(false);
+                isChecking = false;
+              }, 480);
+            }
+          }, 140);
+        }
+      }
+
+      document.querySelectorAll('.pin-key[data-digit]').forEach(btn => {
+        btn.addEventListener('click', () => pushDigit(btn.dataset.digit));
+      });
+      document.getElementById('pin-clear').addEventListener('click', () => {
+        if (isChecking) return;
+        entered = '';
+        lockMsg.textContent = 'ဆက်ဖွင့်ရန် Passcode ထည့်ပါ';
+        lockMsg.className = 'mt-1.5 text-xs text-pink-200/80 font-myanmar min-h-[18px]';
+        updateDots(false);
+      });
+      document.getElementById('pin-back').addEventListener('click', () => {
+        if (isChecking || !entered.length) return;
+        entered = entered.slice(0, -1);
+        updateDots(false);
+      });
+      document.getElementById('relock-btn').addEventListener('click', lockMini);
+
+      window.addEventListener('keydown', (e) => {
+        if (lockScreen.classList.contains('hidden')) return;
+        if (e.key >= '0' && e.key <= '9') pushDigit(e.key);
+        else if (e.key === 'Backspace') { entered = entered.slice(0, -1); updateDots(false); }
+        else if (e.key === 'Escape') { entered = ''; updateDots(false); }
+      });
+
+      if (sessionStorage.getItem(SESSION_KEY) === '1') {
+        unlockMini();
+      }
+    })();
+  </script>
+</body>
+</html>
