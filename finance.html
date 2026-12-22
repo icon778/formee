@@ -47,7 +47,6 @@
 
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     body {
       margin: 0;
       min-height: 100vh;
@@ -56,19 +55,12 @@
       font-family: 'Inter', 'Noto Sans Myanmar', system-ui, sans-serif;
       overflow-x: hidden;
     }
-
     .num { font-variant-numeric: tabular-nums; }
-
-    .card {
-      background: #161019;
-      border: 1px solid rgba(255, 255, 255, 0.075);
-    }
-
+    .card { background: #161019; border: 1px solid rgba(255, 255, 255, 0.075); }
     .card-elevated {
       background: linear-gradient(160deg, #1f1625 0%, #140f17 100%);
       border: 1px solid rgba(244, 114, 182, 0.16);
     }
-
     .app-input {
       background: #0f0a11;
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -76,56 +68,25 @@
       outline: none;
       transition: border-color 0.18s, box-shadow 0.18s;
     }
-    .app-input:focus {
-      border-color: #e84a92;
-      box-shadow: 0 0 0 3px rgba(232, 74, 146, 0.16);
-    }
+    .app-input:focus { border-color: #e84a92; box-shadow: 0 0 0 3px rgba(232, 74, 146, 0.16); }
     .app-input::placeholder { color: rgba(245, 239, 244, 0.32); }
-
     .cat-chip {
       background: #120d15;
       border: 1px solid rgba(255, 255, 255, 0.09);
       color: rgba(245, 239, 244, 0.72);
       transition: all 0.15s ease;
     }
-    .cat-chip.active {
-      background: rgba(232, 74, 146, 0.18);
-      border-color: rgba(244, 114, 182, 0.75);
-      color: #fff;
-    }
-
-    .bnav-btn {
-      color: rgba(245, 239, 244, 0.45);
-      transition: color 0.18s ease;
-    }
+    .cat-chip.active { background: rgba(232, 74, 146, 0.18); border-color: rgba(244, 114, 182, 0.75); color: #fff; }
+    .bnav-btn { color: rgba(245, 239, 244, 0.45); transition: color 0.18s ease; }
     .bnav-btn.active { color: #f472b6; }
-
-    .seg-btn {
-      color: rgba(245, 239, 244, 0.6);
-      transition: all 0.18s ease;
-    }
-    .seg-btn.active {
-      background: #2b1e32;
-      color: #fff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-    }
-
-    .modal-backdrop {
-      background: rgba(6, 4, 8, 0.76);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-    }
-
+    .seg-btn { color: rgba(245, 239, 244, 0.6); transition: all 0.18s ease; }
+    .seg-btn.active { background: #2b1e32; color: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+    .modal-backdrop { background: rgba(6, 4, 8, 0.76); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
     @keyframes spinSlow { to { transform: rotate(360deg); } }
     .animate-spin-slow { animation: spinSlow 1s linear infinite; }
-
-    @keyframes toastIn {
-      from { opacity: 0; transform: translate(-50%, 10px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
+    @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .toast-anim { animation: toastIn 0.2s ease-out; }
   </style>
 </head>
@@ -150,7 +111,7 @@
         <svg id="sync-icon" class="w-3.5 h-3.5 text-zinc-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
         </svg>
-        <span id="sync-label">Sync</span>
+        <span id="sync-label">Sheets</span>
       </button>
     </header>
 
@@ -159,23 +120,17 @@
       <!-- Month Switcher -->
       <div id="month-switcher-bar" class="card rounded-2xl px-2 py-2 flex items-center justify-between gap-2">
         <button id="prev-month-btn" type="button" class="w-9 h-9 rounded-xl bg-surface-850 hover:bg-surface-800 border border-white/[0.06] flex items-center justify-center text-zinc-300 active:scale-95 transition shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
         </button>
 
         <button id="open-month-modal-btn" type="button" class="flex-1 min-w-0 py-1.5 px-2 rounded-xl hover:bg-white/[0.04] transition flex items-center justify-center gap-2">
           <span id="month-display-label" class="text-sm font-semibold text-white whitespace-nowrap">ဒီဇင်ဘာ 2026</span>
           <span id="month-settled-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 whitespace-nowrap">✓ ရှင်းပြီး</span>
-          <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
+          <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
         </button>
 
         <button id="next-month-btn" type="button" class="w-9 h-9 rounded-xl bg-surface-850 hover:bg-surface-800 border border-white/[0.06] flex items-center justify-center text-zinc-300 active:scale-95 transition shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
         </button>
       </div>
 
@@ -187,9 +142,7 @@
               <p class="text-xs font-medium text-zinc-400">လက်ကျန်ငွေ (Remaining Balance)</p>
               <p id="dash-remaining" class="text-3xl font-extrabold tracking-tight text-white num mt-1">0 Ks</p>
             </div>
-            <span id="dash-formula-badge" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-300 border border-emerald-400/25 whitespace-nowrap">
-              ✓ ကိုက်ညီ
-            </span>
+            <span id="dash-formula-badge" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-300 border border-emerald-400/25 whitespace-nowrap">✓ ကိုက်ညီ</span>
           </div>
 
           <p id="dash-formula-line" class="text-[11px] text-zinc-400 num mb-4">ပေးငွေ 0 + ဘတ်ဂျက် 0 = ဝင်ငွေ 0</p>
@@ -203,45 +156,27 @@
           </div>
 
           <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/[0.07]">
-            <button id="qa-add-expense" type="button" class="py-2 px-2 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-[11px] font-semibold active:scale-95 transition">
-              + အသုံးထည့်
-            </button>
-            <button id="qa-edit-income" type="button" class="py-2 px-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-white/[0.08] text-zinc-100 text-[11px] font-semibold active:scale-95 transition">
-              ဝင်ငွေပြင်
-            </button>
-            <button id="qa-settle-month" type="button" class="py-2 px-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-white/[0.08] text-emerald-300 text-[11px] font-semibold active:scale-95 transition">
-              စာရင်းရှင်း
-            </button>
+            <button id="qa-add-expense" type="button" class="py-2 px-2 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-[11px] font-semibold active:scale-95 transition">+ အသုံးထည့်</button>
+            <button id="qa-edit-income" type="button" class="py-2 px-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-white/[0.08] text-zinc-100 text-[11px] font-semibold active:scale-95 transition">ဝင်ငွေပြင်</button>
+            <button id="qa-settle-month" type="button" class="py-2 px-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-white/[0.08] text-emerald-300 text-[11px] font-semibold active:scale-95 transition">စာရင်းရှင်း</button>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div class="card rounded-2xl p-3.5">
-            <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 mb-1">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span>ဝင်ငွေ (Income)</span>
-            </div>
+            <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 mb-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>ဝင်ငွေ (Income)</span></div>
             <p id="dash-income" class="text-base font-bold text-white num">0 Ks</p>
           </div>
           <div class="card rounded-2xl p-3.5">
-            <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 mb-1">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span>ပေးငွေ (Giving)</span>
-            </div>
+            <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 mb-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span>ပေးငွေ (Giving)</span></div>
             <p id="dash-giving" class="text-base font-bold text-amber-300 num">0 Ks</p>
           </div>
           <div class="card rounded-2xl p-3.5">
-            <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 mb-1">
-              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-              <span>တစ်လဘတ်ဂျက်</span>
-            </div>
+            <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 mb-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span><span>တစ်လဘတ်ဂျက်</span></div>
             <p id="dash-budget" class="text-base font-bold text-sky-300 num">0 Ks</p>
           </div>
           <div class="card rounded-2xl p-3.5">
-            <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 mb-1">
-              <span class="w-2 h-2 rounded-full bg-accent-400"></span>
-              <span>သုံးစရိတ် (Spent)</span>
-            </div>
+            <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 mb-1"><span class="w-2 h-2 rounded-full bg-accent-400"></span><span>သုံးစရိတ် (Spent)</span></div>
             <p id="dash-spent" class="text-base font-bold text-accent-300 num">0 Ks</p>
           </div>
         </div>
@@ -271,22 +206,18 @@
         <div class="card rounded-2xl p-4">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-semibold text-white">နောက်ဆုံး စာရင်းများ</h2>
-            <button id="dash-view-all-ledger" type="button" class="text-xs font-medium text-accent-400 hover:text-accent-300">
-              အားလုံးကြည့် →
-            </button>
+            <button id="dash-view-all-ledger" type="button" class="text-xs font-medium text-accent-400 hover:text-accent-300">အားလုံးကြည့် →</button>
           </div>
           <div id="dash-recent-list" class="space-y-1"></div>
         </div>
       </section>
 
-      <!-- ==================== TAB 2: LEDGER (MONTHLY) ==================== -->
+      <!-- ==================== TAB 2: LEDGER ==================== -->
       <section id="view-ledger" class="hidden space-y-4">
         <div class="card rounded-2xl p-3.5">
           <div class="flex items-center justify-between mb-2.5">
             <span class="text-xs font-semibold text-zinc-300">လစဉ် ငွေစာရင်းအကျဉ်း</span>
-            <button id="ledger-edit-income-btn" type="button" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-white/[0.08] text-[11px] font-medium text-accent-300 active:scale-95 transition">
-              ဝင်ငွေ/ပေးငွေ ပြင်
-            </button>
+            <button id="ledger-edit-income-btn" type="button" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-white/[0.08] text-[11px] font-medium text-accent-300 active:scale-95 transition">ဝင်ငွေ/ပေးငွေ ပြင်</button>
           </div>
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="rounded-xl bg-surface-950/80 border border-white/[0.05] py-2 px-1">
@@ -315,21 +246,15 @@
           <div class="mt-2.5 pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-2">
             <span id="ldg-settle-meta" class="text-[11px] text-zinc-400">လက်ရှိ စာရင်းဖွင့်ထားဆဲ</span>
             <div class="flex items-center gap-1.5">
-              <button id="ldg-csv-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-surface-850 border border-white/[0.09] text-zinc-200 hover:bg-surface-800 active:scale-95 transition">
-                CSV
-              </button>
-              <button id="ldg-settle-btn" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 active:scale-95 transition">
-                ဒီလ စာရင်းရှင်းမယ်
-              </button>
+              <button id="ldg-csv-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-surface-850 border border-white/[0.09] text-zinc-200 hover:bg-surface-800 active:scale-95 transition">CSV</button>
+              <button id="ldg-settle-btn" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 active:scale-95 transition">ဒီလ စာရင်းရှင်းမယ်</button>
             </div>
           </div>
         </div>
 
         <div class="space-y-2.5">
           <div class="relative">
-            <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-            </svg>
+            <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" /></svg>
             <input id="ledger-search" type="text" placeholder="မှတ်ချက် သို့မဟုတ် Category ရှာရန်..." class="app-input w-full rounded-xl pl-9 pr-3 py-2 text-xs" />
           </div>
           <div id="ledger-filter-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
@@ -338,56 +263,35 @@
         <div id="ledger-groups" class="space-y-3"></div>
       </section>
 
-      <!-- ==================== TAB 3: REPORTS (MONTHLY / YEARLY) ==================== -->
+      <!-- ==================== TAB 3: REPORTS ==================== -->
       <section id="view-reports" class="hidden space-y-4">
         <div class="card rounded-2xl p-2 flex items-center justify-between gap-2">
           <button id="prev-year-btn" type="button" class="w-9 h-9 rounded-xl bg-surface-850 border border-white/[0.06] flex items-center justify-center text-zinc-300 active:scale-95 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
           </button>
           <div class="text-center">
             <p class="text-[10px] text-zinc-400">နှစ်စဉ် အစီရင်ခံစာ</p>
             <p id="report-year-label" class="text-base font-bold text-white num">2026</p>
           </div>
           <button id="next-year-btn" type="button" class="w-9 h-9 rounded-xl bg-surface-850 border border-white/[0.06] flex items-center justify-center text-zinc-300 active:scale-95 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-          <div class="card rounded-2xl p-3.5">
-            <p class="text-[11px] text-zinc-400">တစ်နှစ် ဝင်ငွေ</p>
-            <p id="rep-year-income" class="text-base font-bold text-white num mt-0.5">0 Ks</p>
-          </div>
-          <div class="card rounded-2xl p-3.5">
-            <p class="text-[11px] text-zinc-400">တစ်နှစ် ပေးငွေ</p>
-            <p id="rep-year-giving" class="text-base font-bold text-amber-300 num mt-0.5">0 Ks</p>
-          </div>
-          <div class="card rounded-2xl p-3.5">
-            <p class="text-[11px] text-zinc-400">တစ်နှစ် သုံးစရိတ်</p>
-            <p id="rep-year-spent" class="text-base font-bold text-accent-300 num mt-0.5">0 Ks</p>
-          </div>
-          <div class="card rounded-2xl p-3.5">
-            <p class="text-[11px] text-zinc-400">အသားတင် လက်ကျန်</p>
-            <p id="rep-year-remain" class="text-base font-bold text-emerald-300 num mt-0.5">0 Ks</p>
-          </div>
+          <div class="card rounded-2xl p-3.5"><p class="text-[11px] text-zinc-400">တစ်နှစ် ဝင်ငွေ</p><p id="rep-year-income" class="text-base font-bold text-white num mt-0.5">0 Ks</p></div>
+          <div class="card rounded-2xl p-3.5"><p class="text-[11px] text-zinc-400">တစ်နှစ် ပေးငွေ</p><p id="rep-year-giving" class="text-base font-bold text-amber-300 num mt-0.5">0 Ks</p></div>
+          <div class="card rounded-2xl p-3.5"><p class="text-[11px] text-zinc-400">တစ်နှစ် သုံးစရိတ်</p><p id="rep-year-spent" class="text-base font-bold text-accent-300 num mt-0.5">0 Ks</p></div>
+          <div class="card rounded-2xl p-3.5"><p class="text-[11px] text-zinc-400">အသားတင် လက်ကျန်</p><p id="rep-year-remain" class="text-base font-bold text-emerald-300 num mt-0.5">0 Ks</p></div>
         </div>
 
-        <!-- CSV Export Actions -->
         <div class="grid grid-cols-2 gap-2.5">
           <button id="rep-export-month-csv" type="button" class="card rounded-xl py-2.5 px-3 text-xs font-semibold text-zinc-200 hover:bg-surface-800 active:scale-95 transition flex items-center justify-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
-            </svg>
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" /></svg>
             <span>လစဉ် CSV</span>
           </button>
           <button id="rep-export-year-csv" type="button" class="card rounded-xl py-2.5 px-3 text-xs font-semibold text-zinc-200 hover:bg-surface-800 active:scale-95 transition flex items-center justify-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
-            </svg>
+            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" /></svg>
             <span>နှစ်စဉ် CSV</span>
           </button>
         </div>
@@ -432,9 +336,7 @@
               <p class="text-xs text-zinc-400">ကျန်ရှိ အကြွေး စုစုပေါင်း</p>
               <p id="debt-remain-hero" class="text-2xl font-extrabold text-rose-300 num mt-0.5">0 Ks</p>
             </div>
-            <button id="open-add-debt-btn" type="button" class="px-3.5 py-2 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-xs font-semibold active:scale-95 transition">
-              + အကြွေးထည့်
-            </button>
+            <button id="open-add-debt-btn" type="button" class="px-3.5 py-2 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-xs font-semibold active:scale-95 transition">+ အကြွေးထည့်</button>
           </div>
           <div class="grid grid-cols-2 gap-2.5 mb-3">
             <div class="rounded-xl bg-surface-950/75 border border-white/[0.06] px-3 py-2">
@@ -454,7 +356,6 @@
             <div id="debt-progress-bar" class="h-full rounded-full bg-emerald-400 transition-all duration-300" style="width:0%;"></div>
           </div>
         </div>
-
         <div id="debt-list" class="space-y-2.5"></div>
       </section>
     </main>
@@ -462,9 +363,7 @@
 
   <!-- Floating Quick Add Button -->
   <button id="fab-add-btn" type="button" class="fixed right-4 bottom-20 z-30 px-4 py-3.5 rounded-2xl bg-accent-500 hover:bg-accent-600 text-white shadow-xl shadow-black/50 flex items-center gap-1.5 text-sm font-semibold active:scale-95 transition">
-    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-    </svg>
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
     <span class="hidden sm:inline">ထည့်</span>
   </button>
 
@@ -472,33 +371,25 @@
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-surface-950/95 backdrop-blur-md border-t border-white/[0.08]">
     <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
       <button type="button" data-nav="dashboard" class="bnav-btn active flex flex-col items-center justify-center gap-1 text-[10px] font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6" />
-        </svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6" /></svg>
         <span>Dashboard</span>
       </button>
       <button type="button" data-nav="ledger" class="bnav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9h6m-6 4h4" />
-        </svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9h6m-6 4h4" /></svg>
         <span>စာရင်း</span>
       </button>
       <button type="button" data-nav="reports" class="bnav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
         <span>ချုပ်</span>
       </button>
       <button type="button" data-nav="debt" class="bnav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-        </svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
         <span>အကြွေး</span>
       </button>
     </div>
   </nav>
 
-  <!-- ==================== MODAL: MONTH PICKER ==================== -->
+  <!-- MODAL: MONTH PICKER -->
   <div id="month-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="card w-full max-w-xs rounded-3xl p-4 space-y-3">
       <div class="flex items-center justify-between">
@@ -511,7 +402,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: MONTHLY INCOME & GIVING ==================== -->
+  <!-- MODAL: MONTHLY INCOME & GIVING -->
   <div id="income-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="card w-full max-w-sm rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -534,14 +425,12 @@
           <span class="text-zinc-400">တစ်လအသုံးစရိတ်</span>
           <span id="inc-preview-budget" class="font-bold text-sky-300 num">0 Ks</span>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold active:scale-95 transition">
-          သိမ်းမယ်
-        </button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold active:scale-95 transition">သိမ်းမယ်</button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL: ADD / EDIT EXPENSE ==================== -->
+  <!-- MODAL: ADD / EDIT EXPENSE -->
   <div id="expense-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
     <div class="card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -559,25 +448,20 @@
             <input id="exp-date" type="date" class="app-input w-full rounded-xl px-3 py-2.5 text-xs" required />
           </label>
         </div>
-
         <div>
           <span class="block text-[11px] text-zinc-400 mb-1.5">Category ရွေးပါ</span>
           <div id="expense-cat-chips" class="grid grid-cols-2 gap-2"></div>
         </div>
-
         <label class="block">
           <span class="block text-[11px] text-zinc-400 mb-1">မှတ်ချက်</span>
           <input id="exp-note" type="text" placeholder="ဥပမာ - မနက်စာ၊ Grab၊ ဘေလ်..." class="app-input w-full rounded-xl px-3 py-2.5 text-sm" />
         </label>
-
-        <button id="expense-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold active:scale-95 transition">
-          စာရင်းသွင်းမယ်
-        </button>
+        <button id="expense-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold active:scale-95 transition">စာရင်းသွင်းမယ်</button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL: ADD / EDIT DEBT ==================== -->
+  <!-- MODAL: ADD / EDIT DEBT -->
   <div id="debt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="card w-full max-w-sm rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -597,14 +481,12 @@
           <span class="block text-[11px] text-zinc-400 mb-1">ပေးပြီး (Optional)</span>
           <input id="debt-paid" type="number" inputmode="numeric" min="0" placeholder="0" class="app-input w-full rounded-xl px-3 py-2.5 text-sm num" />
         </label>
-        <button id="debt-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold active:scale-95 transition">
-          သိမ်းမယ်
-        </button>
+        <button id="debt-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold active:scale-95 transition">သိမ်းမယ်</button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL: REPAY DEBT ==================== -->
+  <!-- MODAL: REPAY DEBT -->
   <div id="repay-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="card w-full max-w-sm rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -618,16 +500,12 @@
       <form id="repay-form" class="space-y-3">
         <div class="flex gap-2">
           <input id="repay-amount" type="number" inputmode="numeric" min="1" placeholder="ပေးမည့်ပမာဏ" class="app-input flex-1 rounded-xl px-3 py-2.5 text-sm font-semibold num" required />
-          <button id="repay-full-btn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 whitespace-nowrap">
-            အကုန်ဆပ်
-          </button>
+          <button id="repay-full-btn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 whitespace-nowrap">အကုန်ဆပ်</button>
         </div>
-
         <label class="block">
           <span class="block text-[11px] text-zinc-400 mb-1">ဆပ်သည့်နေ့စွဲ</span>
           <input id="repay-date" type="date" class="app-input w-full rounded-xl px-3 py-2 text-xs" required />
         </label>
-
         <label class="flex items-start gap-2.5 rounded-xl bg-surface-900 border border-white/[0.07] p-3 cursor-pointer">
           <input id="repay-add-expense" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-pink-500 rounded cursor-pointer shrink-0" />
           <span class="text-xs text-zinc-200 leading-snug">
@@ -635,15 +513,12 @@
             <span class="block text-[10px] text-zinc-400 mt-0.5">💳 အကြွေးဆပ် Category ဖြင့် လက်ကျန်ငွေမှ နုတ်ပေးပါမယ်</span>
           </span>
         </label>
-
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold active:scale-95 transition">
-          အတည်ပြုမယ်
-        </button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold active:scale-95 transition">အတည်ပြုမယ်</button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL: CONFIRM DELETE ==================== -->
+  <!-- MODAL: CONFIRM DELETE -->
   <div id="confirm-modal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 modal-backdrop">
     <div class="card w-full max-w-xs rounded-3xl p-5 space-y-4 text-center">
       <div class="w-11 h-11 mx-auto rounded-2xl bg-rose-500/15 border border-rose-400/25 flex items-center justify-center text-rose-400">
@@ -656,23 +531,19 @@
         <p id="confirm-msg" class="text-xs text-zinc-400 mt-1">ဒီစာရင်းကို ဖျက်ပြီးရင် ပြန်ယူလို့ မရပါဘူး။</p>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
-        <button id="confirm-cancel-btn" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-surface-850 border border-white/[0.08] text-zinc-200 hover:bg-surface-800 active:scale-95 transition">
-          မဖျက်တော့ဘူး
-        </button>
-        <button id="confirm-ok-btn" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white active:scale-95 transition">
-          ဖျက်မယ်
-        </button>
+        <button id="confirm-cancel-btn" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-surface-850 border border-white/[0.08] text-zinc-200 hover:bg-surface-800 active:scale-95 transition">မဖျက်တော့ဘူး</button>
+        <button id="confirm-ok-btn" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white active:scale-95 transition">ဖျက်မယ်</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: GITHUB SYNC & ENCRYPTION ==================== -->
+  <!-- MODAL: GOOGLE SHEETS SYNC & BACKUP -->
   <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop overflow-y-auto">
     <div class="card w-full max-w-md rounded-3xl p-5 space-y-4 my-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-white">GitHub Sync &amp; Encryption</h3>
-          <p class="text-[11px] text-zinc-400">finance.json (AES-256-GCM)</p>
+          <h3 class="text-base font-bold text-white">Google Sheets Sync</h3>
+          <p class="text-[11px] text-zinc-400">Apps Script Web App ဖြင့် တိုက်ရိုက် ချိတ်ဆက်ရန်</p>
         </div>
         <button id="close-sync-btn" type="button" class="text-zinc-400 hover:text-white px-2">✕</button>
       </div>
@@ -682,75 +553,46 @@
       </div>
 
       <div class="space-y-2.5">
-        <div class="grid grid-cols-3 gap-2">
-          <label class="col-span-2 block">
-            <span class="block text-[11px] text-zinc-400 mb-1">GitHub Repo</span>
-            <input id="gh-repo" type="text" placeholder="icon778/formee" class="app-input w-full rounded-xl px-3 py-2 text-xs" />
-          </label>
-          <label class="block">
-            <span class="block text-[11px] text-zinc-400 mb-1">Branch</span>
-            <input id="gh-branch" type="text" placeholder="main" class="app-input w-full rounded-xl px-3 py-2 text-xs" />
-          </label>
-        </div>
-
         <label class="block">
-          <span class="block text-[11px] text-zinc-400 mb-1">GitHub Token</span>
-          <div class="flex gap-2">
-            <input id="gh-token" type="password" placeholder="ghp_... သို့မဟုတ် github_pat_..." class="app-input flex-1 rounded-xl px-3 py-2 text-xs" />
-            <button id="toggle-token-btn" type="button" class="px-3 rounded-xl bg-surface-850 border border-white/[0.09] text-xs text-zinc-300">ပြ</button>
-          </div>
+          <span class="block text-[11px] text-zinc-400 mb-1">Apps Script Web App URL</span>
+          <input id="gs-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="app-input w-full rounded-xl px-3 py-2 text-xs" />
         </label>
 
         <label class="block">
-          <span class="flex items-center justify-between text-[11px] text-zinc-400 mb-1">
-            <span>🔒 Encrypt Passphrase (AES-256)</span>
-            <span class="text-[10px] text-emerald-300">Public repo အတွက်</span>
-          </span>
+          <span class="block text-[11px] text-zinc-400 mb-1">Secret Key (Code.gs ထဲက SECRET_KEY)</span>
           <div class="flex gap-2">
-            <input id="gh-enc-pass" type="password" placeholder="အနည်းဆုံး ၈ လုံးအထက် ထည့်ပါ..." class="app-input flex-1 rounded-xl px-3 py-2 text-xs" />
-            <button id="toggle-enc-btn" type="button" class="px-3 rounded-xl bg-surface-850 border border-white/[0.09] text-xs text-zinc-300">ပြ</button>
+            <input id="gs-secret" type="password" placeholder="Secret Key ထည့်ပါ..." class="app-input flex-1 rounded-xl px-3 py-2 text-xs" />
+            <button id="toggle-secret-btn" type="button" class="px-3 rounded-xl bg-surface-850 border border-white/[0.09] text-xs text-zinc-300">ပြ</button>
           </div>
         </label>
 
         <div class="flex items-center justify-between rounded-xl bg-surface-900 border border-white/[0.06] px-3 py-2">
           <div>
             <p class="text-xs font-medium text-white">Auto-Sync</p>
-            <p class="text-[10px] text-zinc-400">ပြင်ဆင်ပြီး ၂ စက္ကန့်အကြာ အလိုအလျောက် တင်မယ်</p>
+            <p class="text-[10px] text-zinc-400">ပြင်ဆင်ပြီး ၂ စက္ကန့်အကြာ Google Sheet သို့ အလိုအလျောက် တင်မယ်</p>
           </div>
           <label class="relative inline-flex items-center cursor-pointer">
-            <input id="gh-autosync" type="checkbox" class="sr-only peer" />
+            <input id="gs-autosync" type="checkbox" class="sr-only peer" />
             <div class="w-10 h-5 bg-surface-950 border border-white/15 rounded-full peer peer-checked:bg-accent-500 transition-all after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
           </label>
         </div>
 
-        <button id="save-gh-config-btn" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-surface-800 border border-white/[0.1] text-white hover:bg-surface-700 active:scale-95 transition">
-          Config သိမ်းမယ်
-        </button>
+        <button id="save-gs-config-btn" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-surface-800 border border-white/[0.1] text-white hover:bg-surface-700 active:scale-95 transition">Config သိမ်းမယ်</button>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/[0.07]">
-        <button id="gh-pull-btn" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-sky-500/15 border border-sky-400/30 text-sky-300 active:scale-95 transition">
-          ↓ Pull (ယူ)
-        </button>
-        <button id="gh-push-btn" type="button" class="py-2.5 rounded-xl text-xs font-semibold text-white bg-accent-500 hover:bg-accent-600 active:scale-95 transition">
-          ↑ Push (တင်)
-        </button>
+        <button id="gs-pull-btn" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-sky-500/15 border border-sky-400/30 text-sky-300 active:scale-95 transition">↓ Pull (Sheet မှ ယူ)</button>
+        <button id="gs-push-btn" type="button" class="py-2.5 rounded-xl text-xs font-semibold text-white bg-accent-500 hover:bg-accent-600 active:scale-95 transition">↑ Push (Sheet သို့ တင်)</button>
       </div>
 
       <div class="pt-2 border-t border-white/[0.07] space-y-2">
-        <p class="text-[11px] text-zinc-400">Export CSV (Google Sheets / Excel) &amp; JSON Backup</p>
+        <p class="text-[11px] text-zinc-400">Export CSV &amp; Local JSON Backup</p>
         <div class="grid grid-cols-2 gap-2.5">
-          <button id="sync-export-month-csv" type="button" class="py-2 rounded-xl text-xs font-semibold bg-surface-850 border border-white/[0.08] text-emerald-300 hover:bg-surface-800 transition">
-            လစဉ် CSV
-          </button>
-          <button id="sync-export-year-csv" type="button" class="py-2 rounded-xl text-xs font-semibold bg-surface-850 border border-white/[0.08] text-sky-300 hover:bg-surface-800 transition">
-            နှစ်စဉ် CSV
-          </button>
+          <button id="sync-export-month-csv" type="button" class="py-2 rounded-xl text-xs font-semibold bg-surface-850 border border-white/[0.08] text-emerald-300 hover:bg-surface-800 transition">လစဉ် CSV</button>
+          <button id="sync-export-year-csv" type="button" class="py-2 rounded-xl text-xs font-semibold bg-surface-850 border border-white/[0.08] text-sky-300 hover:bg-surface-800 transition">နှစ်စဉ် CSV</button>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <button id="export-json-btn" type="button" class="py-2 rounded-xl text-xs font-semibold bg-surface-850 border border-white/[0.08] text-zinc-200 hover:bg-surface-800 transition">
-            Download JSON
-          </button>
+          <button id="export-json-btn" type="button" class="py-2 rounded-xl text-xs font-semibold bg-surface-850 border border-white/[0.08] text-zinc-200 hover:bg-surface-800 transition">Download JSON</button>
           <label class="py-2 rounded-xl text-xs font-semibold bg-surface-850 border border-white/[0.08] text-zinc-200 hover:bg-surface-800 transition text-center cursor-pointer">
             Import JSON
             <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" />
@@ -766,13 +608,9 @@
   <script>
     // ==================== CONSTANTS ====================
     const STORAGE_KEY = 'formee_finance_v1';
-    const GH_REPO_KEY = 'formee_gh_repo';
-    const GH_BRANCH_KEY = 'formee_gh_branch';
-    const GH_TOKEN_KEY = 'formee_gh_token';
-    const GH_ENC_KEY = 'formee_finance_enc_pass';
-    const GH_AUTOSYNC_KEY = 'formee_finance_autosync';
-    const GH_FILE_PATH = 'finance.json';
-    const PBKDF2_ITERATIONS = 150000;
+    const GS_URL_KEY = 'formee_gs_url';
+    const GS_SECRET_KEY = 'formee_gs_secret';
+    const GS_AUTOSYNC_KEY = 'formee_finance_autosync';
 
     const CATEGORIES = [
       { id: 'food', label: 'အစားအသောက်', icon: '🍜', color: '#f472b6' },
@@ -805,8 +643,8 @@
     let ledgerFilterCat = 'all';
     let ledgerSearch = '';
 
-    let editingExpense = null; // { monthKey, id } | null
-    let editingDebtId = null;  // string | null
+    let editingExpense = null;
+    let editingDebtId = null;
     let repayDebtId = null;
     let pendingConfirmFn = null;
 
@@ -815,16 +653,12 @@
 
     // ==================== HELPERS ====================
     function esc(str) {
-      return String(str ?? '').replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[s]));
+      return String(str ?? '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
     }
     function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('en-US') + ' Ks'; }
     function fmtShort(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
     function fmtCompact(n) {
-      const v = Number(n) || 0;
-      const abs = Math.abs(v);
-      const sign = v < 0 ? '-' : '';
+      const v = Number(n) || 0, abs = Math.abs(v), sign = v < 0 ? '-' : '';
       if (abs >= 1000000) return sign + (abs / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
       if (abs >= 1000) return sign + (abs / 1000).toFixed(abs >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k';
       return String(Math.round(v));
@@ -844,27 +678,11 @@
     function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
     function getCat(id) { return CAT_MAP[id] || CAT_MAP.other; }
 
-    function bytesToBase64(bytes) {
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-    function base64ToBytes(b64) {
-      const bin = atob(b64.replace(/\s+/g, ''));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes;
-    }
-    function utf8ToBase64(str) { return bytesToBase64(new TextEncoder().encode(str)); }
-    function base64ToUtf8(b64) { return new TextDecoder().decode(base64ToBytes(b64)); }
-
     function showToast(msg, isError = false) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.className = `fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-xl text-xs font-semibold shadow-2xl whitespace-nowrap toast-anim ${
-        isError
-          ? 'bg-rose-950 border border-rose-500/40 text-rose-100'
-          : 'bg-surface-800 border border-white/15 text-white'
+        isError ? 'bg-rose-950 border border-rose-500/40 text-rose-100' : 'bg-surface-800 border border-white/15 text-white'
       }`;
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.add('hidden'), 2600);
@@ -877,108 +695,48 @@
       showModal('confirm-modal');
     }
 
-    // ==================== CSV EXPORT (UTF-8 BOM for Excel & Sheets) ====================
+    // ==================== CSV EXPORT ====================
     function csvCell(val) {
       const s = String(val ?? '');
-      if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-      return s;
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     }
     function downloadCSV(filename, rows) {
       const content = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
       const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
+      a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
       showToast(`${filename} ထုတ်ပြီးပါပြီ ✓`);
     }
-
     function exportMonthCSV(monthKey) {
       const st = computeMonthStats(monthKey);
       const rows = [
         ['Month Summary', monthKey],
-        ['Income (Ks)', st.income],
-        ['Giving (Ks)', st.giving],
-        ['Monthly Budget (Ks)', st.budget],
-        ['Total Spent (Ks)', st.spent],
-        ['Remaining (Ks)', st.remain],
-        ['Status', st.m.settled ? 'Settled' : 'Open'],
-        [],
-        ['Date', 'Category', 'Note', 'Amount (Ks)']
+        ['Income (Ks)', st.income], ['Giving (Ks)', st.giving], ['Monthly Budget (Ks)', st.budget],
+        ['Total Spent (Ks)', st.spent], ['Remaining (Ks)', st.remain], ['Status', st.m.settled ? 'Settled' : 'Open'],
+        [], ['Date', 'Category', 'Note', 'Amount (Ks)']
       ];
-      const sorted = (st.m.expenses || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      for (const e of sorted) {
+      (st.m.expenses || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')).forEach(e => {
         rows.push([e.date, getCat(e.category).label, e.note || '', Number(e.amount) || 0]);
-      }
+      });
       downloadCSV(`finance-${monthKey}.csv`, rows);
     }
-
     function exportYearCSV(year) {
-      const rows = [
-        [`Yearly Finance Summary (${year})`],
-        ['Month', 'Income (Ks)', 'Giving (Ks)', 'Budget (Ks)', 'Spent (Ks)', 'Remaining (Ks)', 'Status']
-      ];
+      const rows = [[`Yearly Finance Summary (${year})`], ['Month','Income (Ks)','Giving (Ks)','Budget (Ks)','Spent (Ks)','Remaining (Ks)','Status']];
       let yInc = 0, yGiv = 0, ySpent = 0;
-      const detailRows = [['Date', 'Month', 'Category', 'Note', 'Amount (Ks)']];
-
+      const detailRows = [['Date','Month','Category','Note','Amount (Ks)']];
       for (let i = 1; i <= 12; i++) {
         const key = `${year}-${String(i).padStart(2, '0')}`;
         const st = computeMonthStats(key);
         if (st.income === 0 && st.giving === 0 && st.spent === 0) continue;
         yInc += st.income; yGiv += st.giving; ySpent += st.spent;
         rows.push([key, st.income, st.giving, st.budget, st.spent, st.remain, st.m.settled ? 'Settled' : 'Open']);
-        for (const e of (st.m.expenses || [])) {
-          detailRows.push([e.date, key, getCat(e.category).label, e.note || '', Number(e.amount) || 0]);
-        }
+        (st.m.expenses || []).forEach(e => detailRows.push([e.date, key, getCat(e.category).label, e.note || '', Number(e.amount) || 0]));
       }
       rows.push(['TOTAL', yInc, yGiv, yInc - yGiv, ySpent, yInc - yGiv - ySpent, '']);
-      rows.push([]);
-      rows.push(['All Expense Details']);
-      rows.push(...detailRows);
-
+      rows.push([], ['All Expense Details'], ...detailRows);
       downloadCSV(`finance-${year}-summary.csv`, rows);
-    }
-
-    // ==================== AES-256-GCM ====================
-    async function deriveAesKey(passphrase, saltBytes) {
-      const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
-      return crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: saltBytes, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
-        km,
-        { name: 'AES-GCM', length: 256 },
-        false,
-        ['encrypt', 'decrypt']
-      );
-    }
-    async function encryptPayload(dataObj, passphrase) {
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveAesKey(passphrase, salt);
-      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(dataObj)));
-      return {
-        enc: true,
-        v: 1,
-        updatedAt: dataObj.updatedAt || new Date().toISOString(),
-        salt: bytesToBase64(salt),
-        iv: bytesToBase64(iv),
-        data: bytesToBase64(new Uint8Array(cipherBuf))
-      };
-    }
-    async function decryptPayload(envelope, passphrase) {
-      if (!passphrase) throw new Error('PASS_REQUIRED');
-      const key = await deriveAesKey(passphrase, base64ToBytes(envelope.salt));
-      try {
-        const plainBuf = await crypto.subtle.decrypt(
-          { name: 'AES-GCM', iv: base64ToBytes(envelope.iv) },
-          key,
-          base64ToBytes(envelope.data)
-        );
-        return JSON.parse(new TextDecoder().decode(plainBuf));
-      } catch (e) {
-        throw new Error('PASS_INVALID');
-      }
     }
 
     // ==================== DATA ====================
@@ -1015,7 +773,6 @@
         : [];
       return { updatedAt: data.updatedAt || null, months, debts };
     }
-
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1023,24 +780,20 @@
       } catch (e) {}
       return { updatedAt: null, months: {}, debts: [] };
     }
-
     function getMonthData(key) {
-      if (!state.months[key]) {
-        state.months[key] = { income: 0, giving: 0, expenses: [], settled: false, settledAt: null };
-      }
+      if (!state.months[key]) state.months[key] = { income: 0, giving: 0, expenses: [], settled: false, settledAt: null };
       return state.months[key];
     }
-
     function saveState(markDirty = true) {
       if (markDirty) state.updatedAt = new Date().toISOString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (markDirty) {
-        const cfg = getGhConfig();
-        if (cfg.token) {
-          setSyncUI('dirty', 'မတင်ရသေးသော ပြင်ဆင်မှုရှိ');
+        const cfg = getGsConfig();
+        if (cfg.url && cfg.secret) {
+          setSyncUI('dirty', 'Google Sheet သို့ မတင်ရသေးသော ပြင်ဆင်မှုရှိ');
           if (cfg.autoSync) {
             clearTimeout(autoSyncTimer);
-            autoSyncTimer = setTimeout(() => pushToGitHub(true), 2000);
+            autoSyncTimer = setTimeout(() => pushToSheets(true), 2000);
           }
         } else {
           setSyncUI('idle', 'Local Storage တွင် သိမ်းထားသည်');
@@ -1048,14 +801,12 @@
       }
     }
 
-    // ==================== GITHUB SYNC ====================
-    function getGhConfig() {
+    // ==================== GOOGLE SHEETS SYNC ====================
+    function getGsConfig() {
       return {
-        repo: (localStorage.getItem(GH_REPO_KEY) || 'icon778/formee').trim(),
-        branch: (localStorage.getItem(GH_BRANCH_KEY) || 'main').trim() || 'main',
-        token: (localStorage.getItem(GH_TOKEN_KEY) || '').trim(),
-        encPass: localStorage.getItem(GH_ENC_KEY) || '',
-        autoSync: localStorage.getItem(GH_AUTOSYNC_KEY) !== 'false'
+        url: (localStorage.getItem(GS_URL_KEY) || '').trim(),
+        secret: localStorage.getItem(GS_SECRET_KEY) || '',
+        autoSync: localStorage.getItem(GS_AUTOSYNC_KEY) !== 'false'
       };
     }
 
@@ -1065,28 +816,27 @@
       const label = document.getElementById('sync-label');
       const sub = document.getElementById('header-sync-subtitle');
       const box = document.getElementById('sync-status-box');
-      const hasEnc = Boolean(getGhConfig().encPass);
 
       icon.classList.remove('animate-spin-slow');
       dot.className = 'w-2 h-2 rounded-full';
 
       if (status === 'synced') {
         dot.classList.add('bg-emerald-400');
-        label.textContent = hasEnc ? 'Locked' : 'Synced';
+        label.textContent = 'Synced';
         sub.textContent = lastSyncedAt
-          ? `${hasEnc ? '🔒 Encrypted' : 'GitHub'} • ${new Date(lastSyncedAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
-          : 'GitHub Synced';
+          ? `Sheets • ${new Date(lastSyncedAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+          : 'Google Sheets Synced';
         box.className = 'rounded-xl bg-emerald-950/50 border border-emerald-400/25 px-3.5 py-2.5 text-xs text-emerald-200';
       } else if (status === 'syncing') {
         dot.classList.add('bg-accent-400');
         icon.classList.add('animate-spin-slow');
         label.textContent = 'Syncing';
-        sub.textContent = 'GitHub နှင့် ချိတ်ဆက်နေသည်...';
+        sub.textContent = 'Google Sheet နှင့် ချိတ်ဆက်နေသည်...';
         box.className = 'rounded-xl bg-surface-900 border border-accent-400/30 px-3.5 py-2.5 text-xs text-accent-300';
       } else if (status === 'dirty') {
         dot.classList.add('bg-amber-400');
         label.textContent = 'Pending';
-        sub.textContent = 'GitHub သို့ မတင်ရသေး';
+        sub.textContent = 'Sheet သို့ မတင်ရသေး';
         box.className = 'rounded-xl bg-amber-950/40 border border-amber-400/25 px-3.5 py-2.5 text-xs text-amber-200';
       } else if (status === 'error') {
         dot.classList.add('bg-rose-400');
@@ -1095,59 +845,34 @@
         box.className = 'rounded-xl bg-rose-950/50 border border-rose-400/30 px-3.5 py-2.5 text-xs text-rose-200';
       } else {
         dot.classList.add('bg-zinc-500');
-        label.textContent = 'Sync';
-        sub.textContent = hasEnc ? '🔒 Offline • Local' : 'Offline • Local';
+        label.textContent = 'Sheets';
+        sub.textContent = 'Offline • Local';
         box.className = 'rounded-xl bg-surface-950 border border-white/[0.08] px-3.5 py-2.5 text-xs text-zinc-300';
       }
       if (message) box.textContent = 'အခြေအနေ: ' + message;
     }
 
-    async function fetchRemoteRawViaAPI(cfg) {
-      const url = `https://api.github.com/repos/${cfg.repo}/contents/${GH_FILE_PATH}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
-      const headers = { Accept: 'application/vnd.github+json' };
-      if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
-      const res = await fetch(url, { headers, cache: 'no-store' });
-      if (res.status === 404) return { exists: false, sha: null, parsed: null };
-      if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-      const json = await res.json();
-      return { exists: true, sha: json.sha, parsed: JSON.parse(base64ToUtf8(json.content || '')) };
-    }
-
-    async function pullFromGitHub(silent = false) {
-      const cfg = getGhConfig();
-      if (!silent) setSyncUI('syncing', 'GitHub မှ finance.json ယူနေသည်...');
+    async function pullFromSheets(silent = false) {
+      const cfg = getGsConfig();
+      if (!cfg.url || !cfg.secret) {
+        if (!silent) { setSyncUI('idle', 'Web App URL နဲ့ Secret Key ထည့်ပေးပါ'); showToast('URL နဲ့ Secret Key အရင်ထည့်ပါ', true); }
+        return false;
+      }
+      if (!silent) setSyncUI('syncing', 'Google Sheet မှ Data ယူနေသည်...');
       try {
-        let parsed = null;
-        if (cfg.repo) {
-          try {
-            const remote = await fetchRemoteRawViaAPI(cfg);
-            if (remote.exists) parsed = remote.parsed;
-          } catch (apiErr) {
-            if (cfg.token) throw apiErr;
-          }
-        }
-        if (!parsed && !cfg.token) {
-          const res = await fetch(`./${GH_FILE_PATH}?t=${Date.now()}`, { cache: 'no-store' });
-          if (res.ok) parsed = await res.json();
-        }
-        if (!parsed) {
-          if (!silent) {
-            setSyncUI('idle', 'finance.json မတွေ့သေးပါ');
-            showToast('GitHub မှာ finance.json မရှိသေးပါ');
-          }
-          return false;
-        }
-        let remoteObj = parsed;
-        if (parsed && parsed.enc === true && parsed.data && parsed.salt && parsed.iv) {
-          if (!silent) setSyncUI('syncing', 'Decrypt လုပ်နေသည်...');
-          remoteObj = await decryptPayload(parsed, cfg.encPass);
-        }
-        const remoteData = normalizeData(remoteObj);
+        const sep = cfg.url.includes('?') ? '&' : '?';
+        const res = await fetch(`${cfg.url}${sep}key=${encodeURIComponent(cfg.secret)}&t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error === 'INVALID_KEY' ? 'Secret Key မှားနေပါသည်' : (json.error || 'Unknown error'));
+
+        const remoteData = normalizeData(json.data);
         const localEmpty = Object.keys(state.months).length === 0 && state.debts.length === 0;
+        const remoteEmpty = Object.keys(remoteData.months).length === 0 && remoteData.debts.length === 0;
         const remoteTime = remoteData.updatedAt ? new Date(remoteData.updatedAt).getTime() : 0;
         const localTime = state.updatedAt ? new Date(state.updatedAt).getTime() : 0;
 
-        if (!silent || localEmpty || remoteTime > localTime) {
+        if (!silent || (!remoteEmpty && (localEmpty || remoteTime > localTime))) {
           state = remoteData;
           lastSyncedAt = state.updatedAt || new Date().toISOString();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1155,60 +880,44 @@
         } else {
           lastSyncedAt = state.updatedAt || new Date().toISOString();
         }
-        setSyncUI('synced', parsed.enc ? '🔒 Decrypt လုပ်ပြီး Sync ပြီးပါပြီ' : 'GitHub မှ ရယူပြီးပါပြီ');
-        if (!silent) showToast(parsed.enc ? 'Decrypt & Pull ပြီးပါပြီ' : 'Pull ပြီးပါပြီ');
+
+        setSyncUI('synced', 'Google Sheet မှ အောင်မြင်စွာ ရယူပြီးပါပြီ');
+        if (!silent) showToast('Sheet မှ Pull လုပ်ပြီးပါပြီ ✓');
         return true;
       } catch (err) {
-        if (err.message === 'PASS_REQUIRED') {
-          setSyncUI('error', 'Encrypt Passphrase ထည့်ပေးပါ');
-          if (!silent) showToast('Encrypt Passphrase ထည့်ပေးပါ', true);
-        } else if (err.message === 'PASS_INVALID') {
-          setSyncUI('error', 'Encrypt Passphrase မှားနေပါသည်');
-          if (!silent) showToast('Encrypt Passphrase မမှန်ပါ', true);
-        } else if (!silent) {
-          setSyncUI('error', `Pull မရပါ: ${err.message}`);
-          showToast('Pull မအောင်မြင်ပါ', true);
-        }
+        setSyncUI('error', `Pull မရပါ: ${err.message}`);
+        if (!silent) showToast('Pull မအောင်မြင်ပါ: ' + err.message, true);
         return false;
       }
     }
 
-    async function pushToGitHub(silent = false) {
-      const cfg = getGhConfig();
-      if (!cfg.token) {
-        setSyncUI('idle', 'Push လုပ်ရန် GitHub Token ထည့်ပေးပါ');
-        if (!silent) showToast('GitHub Token အရင်ထည့်ပေးပါ', true);
+    async function pushToSheets(silent = false) {
+      const cfg = getGsConfig();
+      if (!cfg.url || !cfg.secret) {
+        setSyncUI('idle', 'Web App URL နဲ့ Secret Key ထည့်ပေးပါ');
+        if (!silent) showToast('URL နဲ့ Secret Key အရင်ထည့်ပါ', true);
         return false;
       }
-      setSyncUI('syncing', cfg.encPass ? 'Encrypt လုပ်ပြီး GitHub သို့ တင်နေသည်...' : 'GitHub သို့ တင်နေသည်...');
+      setSyncUI('syncing', 'Google Sheet သို့ Data တင်နေသည်...');
       try {
-        const existing = await fetchRemoteRawViaAPI(cfg);
         state.updatedAt = new Date().toISOString();
-        const fileObj = cfg.encPass ? await encryptPayload(state, cfg.encPass) : state;
-        const body = {
-          message: `chore: sync finance.json${cfg.encPass ? ' (encrypted)' : ''} (${new Date().toISOString().slice(0, 16).replace('T', ' ')})`,
-          content: utf8ToBase64(JSON.stringify(fileObj, null, 2)),
-          branch: cfg.branch
-        };
-        if (existing.exists) body.sha = existing.sha;
-        const res = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${GH_FILE_PATH}`, {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${cfg.token}`,
-            Accept: 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(body)
+        const res = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ key: cfg.secret, data: state })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error === 'INVALID_KEY' ? 'Secret Key မှားနေပါသည်' : (json.error || 'Unknown error'));
+
         lastSyncedAt = state.updatedAt;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        setSyncUI('synced', cfg.encPass ? '🔒 Encrypt & Sync ပြီးပါပြီ' : 'GitHub သို့ Sync ပြီးပါပြီ');
-        if (!silent) showToast(cfg.encPass ? 'Encrypt & Sync ပြီးပါပြီ' : 'Sync ပြီးပါပြီ');
+        setSyncUI('synced', 'Google Sheet သို့ Sync ပြီးပါပြီ');
+        if (!silent) showToast('Google Sheet သို့ Push ပြီးပါပြီ ✓');
         return true;
       } catch (err) {
         setSyncUI('error', `Push မရပါ: ${err.message}`);
-        if (!silent) showToast('Push မအောင်မြင်ပါ', true);
+        if (!silent) showToast('Push မအောင်မြင်ပါ: ' + err.message, true);
         return false;
       }
     }
@@ -1220,21 +929,18 @@
       const giving = Number(m.giving) || 0;
       const budget = income - giving;
       const spent = (m.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const remain = budget - spent;
-      return { m, income, giving, budget, spent, remain };
+      return { m, income, giving, budget, spent, remain: budget - spent };
     }
 
     function renderMonthHeader() {
       document.getElementById('month-display-label').textContent = formatMonthTitle(selectedMonth);
-      const { m } = computeMonthStats(selectedMonth);
-      document.getElementById('month-settled-pill').classList.toggle('hidden', !m.settled);
+      document.getElementById('month-settled-pill').classList.toggle('hidden', !computeMonthStats(selectedMonth).m.settled);
       document.getElementById('month-switcher-bar').classList.toggle('hidden', activeView === 'reports' || activeView === 'debt');
       document.getElementById('fab-add-btn').classList.toggle('hidden', activeView === 'reports' || activeView === 'debt');
     }
 
     function renderDonut(expenses, container, totalEl) {
-      const totals = {};
-      let grand = 0;
+      const totals = {}; let grand = 0;
       for (const e of expenses) {
         const id = CAT_MAP[e.category] ? e.category : 'other';
         totals[id] = (totals[id] || 0) + (Number(e.amount) || 0);
@@ -1242,48 +948,21 @@
       }
       totalEl.textContent = fmt(grand);
       const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
-      if (sorted.length === 0 || grand === 0) {
+      if (!sorted.length || !grand) {
         container.innerHTML = `<p class="text-xs text-zinc-500 py-4 w-full text-center">ဒီလအတွက် အသုံးစရိတ် မရှိသေးပါ</p>`;
         return;
       }
-
-      const r = 38;
-      const c = 2 * Math.PI * r;
-      let offset = 0;
-      const arcs = sorted.map(([catId, val]) => {
-        const pct = val / grand;
-        const dash = pct * c;
-        const svg = `<circle cx="48" cy="48" r="${r}" fill="none" stroke="${getCat(catId).color}" stroke-width="11" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${-offset}" />`;
-        offset += dash;
-        return svg;
+      const r = 38, c = 2 * Math.PI * r; let offset = 0;
+      const arcs = sorted.map(([cid, val]) => {
+        const dash = (val / grand) * c;
+        const svg = `<circle cx="48" cy="48" r="${r}" fill="none" stroke="${getCat(cid).color}" stroke-width="11" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${-offset}" />`;
+        offset += dash; return svg;
       }).join('');
-
-      const legend = sorted.slice(0, 4).map(([catId, val]) => {
-        const cat = getCat(catId);
-        const pct = Math.round((val / grand) * 100);
-        return `
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cat.color}"></span>
-              <span class="text-zinc-200 truncate">${cat.label}</span>
-            </div>
-            <span class="text-zinc-400 num shrink-0">${pct}%</span>
-          </div>
-        `;
+      const legend = sorted.slice(0, 4).map(([cid, val]) => {
+        const cat = getCat(cid);
+        return `<div class="flex items-center justify-between gap-2 text-xs"><div class="flex items-center gap-1.5 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cat.color}"></span><span class="text-zinc-200 truncate">${cat.label}</span></div><span class="text-zinc-400 num shrink-0">${Math.round((val / grand) * 100)}%</span></div>`;
       }).join('');
-
-      container.innerHTML = `
-        <div class="relative w-24 h-24 shrink-0">
-          <svg viewBox="0 0 96 96" class="w-24 h-24 -rotate-90">
-            <circle cx="48" cy="48" r="${r}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="11" />
-            ${arcs}
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span class="text-[10px] text-zinc-400">${sorted.length} မျိုး</span>
-          </div>
-        </div>
-        <div class="flex-1 min-w-0 space-y-1.5">${legend}</div>
-      `;
+      container.innerHTML = `<div class="relative w-24 h-24 shrink-0"><svg viewBox="0 0 96 96" class="w-24 h-24 -rotate-90"><circle cx="48" cy="48" r="${r}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="11" />${arcs}</svg><div class="absolute inset-0 flex items-center justify-center"><span class="text-[10px] text-zinc-400">${sorted.length} မျိုး</span></div></div><div class="flex-1 min-w-0 space-y-1.5">${legend}</div>`;
     }
 
     function renderDashboard() {
@@ -1293,13 +972,10 @@
       remEl.className = `text-3xl font-extrabold tracking-tight num mt-1 ${remain < 0 ? 'text-rose-400' : 'text-white'}`;
 
       const badge = document.getElementById('dash-formula-badge');
-      if (budget < 0) {
-        badge.textContent = '⚠ ပေးငွေ ကျော်နေ';
-        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/30 whitespace-nowrap';
-      } else {
-        badge.textContent = '✓ ကိုက်ညီ';
-        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-300 border border-emerald-400/25 whitespace-nowrap';
-      }
+      badge.textContent = budget < 0 ? '⚠ ပေးငွေ ကျော်နေ' : '✓ ကိုက်ညီ';
+      badge.className = budget < 0
+        ? 'px-2.5 py-1 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/30 whitespace-nowrap'
+        : 'px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-300 border border-emerald-400/25 whitespace-nowrap';
       document.getElementById('dash-formula-line').textContent = `ပေးငွေ ${fmtShort(giving)} + ဘတ်ဂျက် ${fmtShort(budget)} = ဝင်ငွေ ${fmtShort(income)}`;
 
       const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : (spent > 0 ? 100 : 0);
@@ -1314,7 +990,6 @@
       document.getElementById('dash-spent').textContent = fmt(spent);
       document.getElementById('qa-settle-month').textContent = m.settled ? 'ပြန်ဖွင့်' : 'စာရင်းရှင်း';
 
-      // Trend chart
       const chartYear = Number(selectedMonth.split('-')[0]);
       document.getElementById('dash-chart-year-sub').textContent = `${chartYear} ဝင်ငွေ vs သုံးစရိတ်`;
       const stats12 = Array.from({ length: 12 }, (_, i) => {
@@ -1324,20 +999,15 @@
       });
       const maxVal = Math.max(1, ...stats12.map(s => Math.max(s.inc, s.spent)));
       const chartEl = document.getElementById('dash-trend-chart');
-      chartEl.innerHTML = stats12.map(s => {
-        const ih = Math.round((s.inc / maxVal) * 88);
-        const sh = Math.round((s.spent / maxVal) * 88);
-        const isSel = s.key === selectedMonth;
-        return `
-          <button type="button" data-pick-month="${s.key}" class="flex-1 flex flex-col items-center gap-1 h-full justify-end group">
-            <div class="w-full flex items-end justify-center gap-0.5 h-24">
-              <div class="w-1.5 rounded-t-sm transition-all ${s.inc ? 'bg-emerald-400/80' : 'bg-white/[0.05]'}" style="height:${s.inc ? Math.max(4, ih) : 3}px"></div>
-              <div class="w-1.5 rounded-t-sm transition-all ${s.spent ? 'bg-accent-400' : 'bg-white/[0.05]'}" style="height:${s.spent ? Math.max(4, sh) : 3}px"></div>
-            </div>
-            <span class="text-[9px] font-medium ${isSel ? 'text-accent-300 font-bold' : 'text-zinc-500 group-hover:text-zinc-300'}">${s.short[0]}</span>
-          </button>
-        `;
-      }).join('');
+      chartEl.innerHTML = stats12.map(s => `
+        <button type="button" data-pick-month="${s.key}" class="flex-1 flex flex-col items-center gap-1 h-full justify-end group">
+          <div class="w-full flex items-end justify-center gap-0.5 h-24">
+            <div class="w-1.5 rounded-t-sm ${s.inc ? 'bg-emerald-400/80' : 'bg-white/[0.05]'}" style="height:${s.inc ? Math.max(4, Math.round((s.inc / maxVal) * 88)) : 3}px"></div>
+            <div class="w-1.5 rounded-t-sm ${s.spent ? 'bg-accent-400' : 'bg-white/[0.05]'}" style="height:${s.spent ? Math.max(4, Math.round((s.spent / maxVal) * 88)) : 3}px"></div>
+          </div>
+          <span class="text-[9px] font-medium ${s.key === selectedMonth ? 'text-accent-300 font-bold' : 'text-zinc-500'}">${s.short[0]}</span>
+        </button>
+      `).join('');
       chartEl.querySelectorAll('button[data-pick-month]').forEach(btn => {
         btn.addEventListener('click', () => { selectedMonth = btn.dataset.pickMonth; renderAll(); });
       });
@@ -1346,28 +1016,15 @@
 
       const recent = (m.expenses || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id).localeCompare(String(a.id))).slice(0, 4);
       const recentEl = document.getElementById('dash-recent-list');
-      if (recent.length === 0) {
-        recentEl.innerHTML = `<p class="text-xs text-zinc-500 py-5 text-center">မှတ်တမ်း မရှိသေးပါ</p>`;
-      } else {
-        recentEl.innerHTML = recent.map(e => {
-          const cat = getCat(e.category);
-          return `
-            <button type="button" data-dash-edit="${esc(e.id)}" class="w-full text-left flex items-center justify-between gap-2.5 py-2 px-1 rounded-xl hover:bg-white/[0.03] border-b border-white/[0.04] last:border-0 transition">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-surface-850 border border-white/[0.06] flex items-center justify-center text-sm shrink-0">${cat.icon}</div>
-                <div class="min-w-0">
-                  <p class="text-xs font-medium text-white truncate">${esc(e.note || cat.label)}</p>
-                  <p class="text-[10px] text-zinc-500">${esc(cat.label)} • ${esc(e.date)}</p>
-                </div>
-              </div>
-              <span class="text-xs font-bold text-rose-300 num shrink-0">−${fmtShort(e.amount)}</span>
-            </button>
-          `;
-        }).join('');
-        recentEl.querySelectorAll('button[data-dash-edit]').forEach(btn => {
-          btn.addEventListener('click', () => openEditExpenseModal(selectedMonth, btn.dataset.dashEdit));
-        });
-      }
+      recentEl.innerHTML = recent.length === 0
+        ? `<p class="text-xs text-zinc-500 py-5 text-center">မှတ်တမ်း မရှိသေးပါ</p>`
+        : recent.map(e => {
+            const cat = getCat(e.category);
+            return `<button type="button" data-dash-edit="${esc(e.id)}" class="w-full text-left flex items-center justify-between gap-2.5 py-2 px-1 rounded-xl hover:bg-white/[0.03] border-b border-white/[0.04] last:border-0 transition"><div class="flex items-center gap-2.5 min-w-0"><div class="w-9 h-9 rounded-xl bg-surface-850 border border-white/[0.06] flex items-center justify-center text-sm shrink-0">${cat.icon}</div><div class="min-w-0"><p class="text-xs font-medium text-white truncate">${esc(e.note || cat.label)}</p><p class="text-[10px] text-zinc-500">${esc(cat.label)} • ${esc(e.date)}</p></div></div><span class="text-xs font-bold text-rose-300 num shrink-0">−${fmtShort(e.amount)}</span></button>`;
+          }).join('');
+      recentEl.querySelectorAll('button[data-dash-edit]').forEach(btn => {
+        btn.addEventListener('click', () => openEditExpenseModal(selectedMonth, btn.dataset.dashEdit));
+      });
     }
 
     function renderLedger() {
@@ -1394,13 +1051,10 @@
 
       const used = new Set((m.expenses || []).map(e => CAT_MAP[e.category] ? e.category : 'other'));
       if (ledgerFilterCat !== 'all' && !used.has(ledgerFilterCat)) ledgerFilterCat = 'all';
-      const fItems = [{ id: 'all', label: 'အားလုံး', icon: '' }, ...CATEGORIES.filter(c => used.has(c.id))];
       const fWrap = document.getElementById('ledger-filter-chips');
-      fWrap.innerHTML = fItems.map(it => `
-        <button type="button" data-fcat="${it.id}" class="cat-chip ${ledgerFilterCat === it.id ? 'active' : ''} px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap shrink-0">
-          ${it.icon ? it.icon + ' ' : ''}${it.label}
-        </button>
-      `).join('');
+      fWrap.innerHTML = [{ id: 'all', label: 'အားလုံး', icon: '' }, ...CATEGORIES.filter(c => used.has(c.id))].map(it =>
+        `<button type="button" data-fcat="${it.id}" class="cat-chip ${ledgerFilterCat === it.id ? 'active' : ''} px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap shrink-0">${it.icon ? it.icon + ' ' : ''}${it.label}</button>`
+      ).join('');
       fWrap.querySelectorAll('button[data-fcat]').forEach(btn => {
         btn.addEventListener('click', () => { ledgerFilterCat = btn.dataset.fcat; renderLedger(); });
       });
@@ -1409,24 +1063,18 @@
       const filtered = (m.expenses || []).filter(e => {
         const cid = CAT_MAP[e.category] ? e.category : 'other';
         if (ledgerFilterCat !== 'all' && cid !== ledgerFilterCat) return false;
-        if (!q) return true;
-        return (e.note || '').toLowerCase().includes(q) || getCat(cid).label.toLowerCase().includes(q);
+        return !q || (e.note || '').toLowerCase().includes(q) || getCat(cid).label.toLowerCase().includes(q);
       });
 
       const groupsEl = document.getElementById('ledger-groups');
-      if (filtered.length === 0) {
+      if (!filtered.length) {
         groupsEl.innerHTML = `<div class="card rounded-2xl py-10 text-center text-xs text-zinc-500">စာရင်း မတွေ့ပါ</div>`;
         return;
       }
 
       const byDate = {};
-      for (const e of filtered) {
-        const d = e.date || `${selectedMonth}-01`;
-        (byDate[d] = byDate[d] || []).push(e);
-      }
-      const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
-
-      groupsEl.innerHTML = dates.map(date => {
+      for (const e of filtered) (byDate[e.date || `${selectedMonth}-01`] = byDate[e.date || `${selectedMonth}-01`] || []).push(e);
+      groupsEl.innerHTML = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).map(date => {
         const items = byDate[date].slice().sort((a, b) => String(b.id).localeCompare(String(a.id)));
         const dayTotal = items.reduce((s, e) => s + (Number(e.amount) || 0), 0);
         return `
@@ -1442,26 +1090,17 @@
                   <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <div class="w-9 h-9 rounded-xl bg-surface-850 border border-white/[0.06] flex items-center justify-center text-sm shrink-0">${cat.icon}</div>
-                      <div class="min-w-0">
-                        <p class="text-xs font-medium text-white truncate">${esc(exp.note || cat.label)}</p>
-                        <p class="text-[10px] text-zinc-500">${esc(cat.label)}</p>
-                      </div>
+                      <div class="min-w-0"><p class="text-xs font-medium text-white truncate">${esc(exp.note || cat.label)}</p><p class="text-[10px] text-zinc-500">${esc(cat.label)}</p></div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                       <span class="text-xs font-bold text-rose-300 num mr-1">−${fmtShort(exp.amount)}</span>
-                      <button type="button" data-edit-exp="${esc(exp.id)}" class="w-7 h-7 rounded-lg bg-surface-850 hover:bg-sky-500/20 text-zinc-400 hover:text-sky-300 flex items-center justify-center transition" title="ပြင်မယ်">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-.828.5l-3 1 1-3a2 2 0 01.5-.828z" />
-                        </svg>
-                      </button>
-                      <button type="button" data-del-exp="${esc(exp.id)}" class="w-7 h-7 rounded-lg bg-surface-850 hover:bg-rose-500/20 text-zinc-500 hover:text-rose-300 flex items-center justify-center text-xs transition" title="ဖျက်မယ်">✕</button>
+                      <button type="button" data-edit-exp="${esc(exp.id)}" class="w-7 h-7 rounded-lg bg-surface-850 hover:bg-sky-500/20 text-zinc-400 hover:text-sky-300 flex items-center justify-center transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-.828.5l-3 1 1-3a2 2 0 01.5-.828z" /></svg></button>
+                      <button type="button" data-del-exp="${esc(exp.id)}" class="w-7 h-7 rounded-lg bg-surface-850 hover:bg-rose-500/20 text-zinc-500 hover:text-rose-300 flex items-center justify-center text-xs transition">✕</button>
                     </div>
-                  </div>
-                `;
+                  </div>`;
               }).join('')}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
 
       groupsEl.querySelectorAll('button[data-edit-exp]').forEach(btn => {
@@ -1471,12 +1110,9 @@
         btn.addEventListener('click', () => {
           const target = getMonthData(selectedMonth);
           const item = target.expenses.find(e => e.id === btn.dataset.delExp);
-          const label = item ? `${item.note || getCat(item.category).label} (${fmt(item.amount)})` : 'ဒီအသုံးစရိတ်';
-          openConfirm('အသုံးစရိတ် ဖျက်မလား?', `"${label}" ကို စာရင်းထဲမှ ဖျက်လိုက်ပါမယ်။`, () => {
+          openConfirm('အသုံးစရိတ် ဖျက်မလား?', `"${item ? (item.note || getCat(item.category).label) + ' (' + fmt(item.amount) + ')' : 'ဒီအသုံးစရိတ်'}" ကို ဖျက်လိုက်ပါမယ်။`, () => {
             target.expenses = target.expenses.filter(e => e.id !== btn.dataset.delExp);
-            saveState();
-            renderAll();
-            showToast('ဖျက်ပြီးပါပြီ');
+            saveState(); renderAll(); showToast('ဖျက်ပြီးပါပြီ');
           });
         });
       });
@@ -1484,20 +1120,16 @@
 
     function renderReports() {
       document.getElementById('report-year-label').textContent = selectedYear;
-      let yInc = 0, yGiv = 0, ySpent = 0;
-      const yearExpenses = [];
-      const rows = [];
-
+      let yInc = 0, yGiv = 0, ySpent = 0; const yearExpenses = [], rows = [];
       for (let i = 1; i <= 12; i++) {
         const key = `${selectedYear}-${String(i).padStart(2, '0')}`;
         const st = computeMonthStats(key);
-        if (st.income === 0 && st.giving === 0 && st.spent === 0) continue;
+        if (!st.income && !st.giving && !st.spent) continue;
         yInc += st.income; yGiv += st.giving; ySpent += st.spent;
         yearExpenses.push(...(st.m.expenses || []));
         rows.push({ key, name: MONTH_SHORT[i - 1], ...st });
       }
       const yRem = yInc - yGiv - ySpent;
-
       document.getElementById('rep-year-income').textContent = fmt(yInc);
       document.getElementById('rep-year-giving').textContent = fmt(yGiv);
       document.getElementById('rep-year-spent').textContent = fmt(ySpent);
@@ -1505,70 +1137,33 @@
       yrEl.textContent = fmt(yRem);
       yrEl.className = `text-base font-bold num mt-0.5 ${yRem < 0 ? 'text-rose-400' : 'text-emerald-300'}`;
 
-      document.querySelectorAll('button[data-repmode]').forEach(b => {
-        b.classList.toggle('active', b.dataset.repmode === reportMode);
-      });
+      document.querySelectorAll('button[data-repmode]').forEach(b => b.classList.toggle('active', b.dataset.repmode === reportMode));
       document.getElementById('rep-months-panel').classList.toggle('hidden', reportMode !== 'months');
       document.getElementById('rep-categories-panel').classList.toggle('hidden', reportMode !== 'categories');
 
-      const tbody = document.getElementById('rep-months-tbody');
-      const tfoot = document.getElementById('rep-months-tfoot');
-      if (rows.length === 0) {
+      const tbody = document.getElementById('rep-months-tbody'), tfoot = document.getElementById('rep-months-tfoot');
+      if (!rows.length) {
         tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-xs text-zinc-500">${selectedYear} အတွက် စာရင်းမရှိသေးပါ</td></tr>`;
         tfoot.innerHTML = '';
       } else {
-        tbody.innerHTML = rows.map(r => `
-          <tr data-jump-month="${r.key}" class="hover:bg-white/[0.03] cursor-pointer transition">
-            <td class="py-3 px-3 font-medium text-white whitespace-nowrap">${r.name} ${r.m.settled ? '<span class="text-emerald-400 text-[10px]">✓</span>' : ''}</td>
-            <td class="py-3 px-2 text-right text-zinc-200 whitespace-nowrap">${fmtCompact(r.income)}</td>
-            <td class="py-3 px-2 text-right text-amber-300 whitespace-nowrap">${fmtCompact(r.giving)}</td>
-            <td class="py-3 px-2 text-right text-accent-300 whitespace-nowrap">${fmtCompact(r.spent)}</td>
-            <td class="py-3 px-3 text-right font-semibold whitespace-nowrap ${r.remain < 0 ? 'text-rose-400' : 'text-emerald-300'}">${fmtCompact(r.remain)}</td>
-          </tr>
-        `).join('');
-        tfoot.innerHTML = `
-          <tr>
-            <td class="py-3 px-3 text-white">စုစုပေါင်း</td>
-            <td class="py-3 px-2 text-right text-white">${fmtCompact(yInc)}</td>
-            <td class="py-3 px-2 text-right text-amber-300">${fmtCompact(yGiv)}</td>
-            <td class="py-3 px-2 text-right text-accent-300">${fmtCompact(ySpent)}</td>
-            <td class="py-3 px-3 text-right ${yRem < 0 ? 'text-rose-400' : 'text-emerald-300'}">${fmtCompact(yRem)}</td>
-          </tr>
-        `;
-        tbody.querySelectorAll('tr[data-jump-month]').forEach(tr => {
-          tr.addEventListener('click', () => { selectedMonth = tr.dataset.jumpMonth; switchView('ledger'); });
-        });
+        tbody.innerHTML = rows.map(r => `<tr data-jump-month="${r.key}" class="hover:bg-white/[0.03] cursor-pointer transition"><td class="py-3 px-3 font-medium text-white whitespace-nowrap">${r.name} ${r.m.settled ? '<span class="text-emerald-400 text-[10px]">✓</span>' : ''}</td><td class="py-3 px-2 text-right text-zinc-200 whitespace-nowrap">${fmtCompact(r.income)}</td><td class="py-3 px-2 text-right text-amber-300 whitespace-nowrap">${fmtCompact(r.giving)}</td><td class="py-3 px-2 text-right text-accent-300 whitespace-nowrap">${fmtCompact(r.spent)}</td><td class="py-3 px-3 text-right font-semibold whitespace-nowrap ${r.remain < 0 ? 'text-rose-400' : 'text-emerald-300'}">${fmtCompact(r.remain)}</td></tr>`).join('');
+        tfoot.innerHTML = `<tr><td class="py-3 px-3 text-white">စုစုပေါင်း</td><td class="py-3 px-2 text-right text-white">${fmtCompact(yInc)}</td><td class="py-3 px-2 text-right text-amber-300">${fmtCompact(yGiv)}</td><td class="py-3 px-2 text-right text-accent-300">${fmtCompact(ySpent)}</td><td class="py-3 px-3 text-right ${yRem < 0 ? 'text-rose-400' : 'text-emerald-300'}">${fmtCompact(yRem)}</td></tr>`;
+        tbody.querySelectorAll('tr[data-jump-month]').forEach(tr => tr.addEventListener('click', () => { selectedMonth = tr.dataset.jumpMonth; switchView('ledger'); }));
       }
 
-      const totals = {};
-      let grand = 0;
+      const totals = {}; let grand = 0;
       for (const e of yearExpenses) {
         const cid = CAT_MAP[e.category] ? e.category : 'other';
-        totals[cid] = (totals[cid] || 0) + (Number(e.amount) || 0);
-        grand += Number(e.amount) || 0;
+        totals[cid] = (totals[cid] || 0) + (Number(e.amount) || 0); grand += Number(e.amount) || 0;
       }
       document.getElementById('rep-cat-grand').textContent = fmt(grand);
-      const barsEl = document.getElementById('rep-cat-bars');
       const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
-      if (sorted.length === 0 || grand === 0) {
-        barsEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">ဒီနှစ်အတွက် အသုံးစရိတ် မရှိသေးပါ</p>`;
-      } else {
-        barsEl.innerHTML = sorted.map(([cid, sum]) => {
-          const cat = getCat(cid);
-          const pct = Math.min(100, Math.round((sum / grand) * 100));
-          return `
-            <div>
-              <div class="flex items-center justify-between text-xs mb-1">
-                <span class="text-zinc-100 font-medium">${cat.icon} ${cat.label}</span>
-                <span class="text-zinc-300 num font-semibold">${fmt(sum)} <span class="text-zinc-500 font-normal">(${pct}%)</span></span>
-              </div>
-              <div class="w-full h-2 rounded-full bg-surface-950 overflow-hidden">
-                <div class="h-full rounded-full" style="width:${pct}%; background:${cat.color};"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
+      document.getElementById('rep-cat-bars').innerHTML = (!sorted.length || !grand)
+        ? `<p class="text-xs text-zinc-500 text-center py-6">ဒီနှစ်အတွက် အသုံးစရိတ် မရှိသေးပါ</p>`
+        : sorted.map(([cid, sum]) => {
+            const cat = getCat(cid), pct = Math.min(100, Math.round((sum / grand) * 100));
+            return `<div><div class="flex items-center justify-between text-xs mb-1"><span class="text-zinc-100 font-medium">${cat.icon} ${cat.label}</span><span class="text-zinc-300 num font-semibold">${fmt(sum)} <span class="text-zinc-500 font-normal">(${pct}%)</span></span></div><div class="w-full h-2 rounded-full bg-surface-950 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%; background:${cat.color};"></div></div></div>`;
+          }).join('');
     }
 
     function renderDebts() {
@@ -1584,16 +1179,12 @@
       document.getElementById('debt-progress-bar').style.width = `${overallPct}%`;
 
       const listEl = document.getElementById('debt-list');
-      if (state.debts.length === 0) {
+      if (!state.debts.length) {
         listEl.innerHTML = `<div class="card rounded-2xl py-10 text-center text-xs text-zinc-500">အကြွေး စာရင်းမရှိပါ 🎉</div>`;
         return;
       }
-
       listEl.innerHTML = state.debts.map(d => {
-        const dt = Number(d.total) || 0;
-        const dp = Math.min(dt, Number(d.paid) || 0);
-        const dr = Math.max(0, dt - dp);
-        const done = dr === 0;
+        const dt = Number(d.total) || 0, dp = Math.min(dt, Number(d.paid) || 0), dr = Math.max(0, dt - dp), done = dr === 0;
         const pct = dt > 0 ? Math.min(100, Math.round((dp / dt) * 100)) : 100;
         return `
           <div class="card rounded-2xl p-3.5 space-y-2.5">
@@ -1601,119 +1192,61 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
                   <p class="text-sm font-semibold text-white truncate">${esc(d.name)}</p>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${done ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/25' : 'bg-rose-500/15 text-rose-300 border border-rose-400/25'}">
-                    ${done ? '✓ ဆပ်ပြီး' : 'ကျန်သေး'}
-                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${done ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/25' : 'bg-rose-500/15 text-rose-300 border border-rose-400/25'}">${done ? '✓ ဆပ်ပြီး' : 'ကျန်သေး'}</span>
                 </div>
                 <p class="text-[11px] text-zinc-400 num mt-0.5">စုစုပေါင်း: ${fmt(dt)}</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" data-edit-debt="${esc(d.id)}" class="w-7 h-7 rounded-lg bg-surface-850 hover:bg-sky-500/20 text-zinc-400 hover:text-sky-300 flex items-center justify-center transition" title="ပြင်မယ်">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-.828.5l-3 1 1-3a2 2 0 01.5-.828z" />
-                  </svg>
-                </button>
-                <button type="button" data-del-debt="${esc(d.id)}" class="w-7 h-7 rounded-lg bg-surface-850 hover:bg-rose-500/20 text-zinc-500 hover:text-rose-300 flex items-center justify-center text-xs transition" title="ဖျက်မယ်">✕</button>
+                <button type="button" data-edit-debt="${esc(d.id)}" class="w-7 h-7 rounded-lg bg-surface-850 hover:bg-sky-500/20 text-zinc-400 hover:text-sky-300 flex items-center justify-center transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-.828.5l-3 1 1-3a2 2 0 01.5-.828z" /></svg></button>
+                <button type="button" data-del-debt="${esc(d.id)}" class="w-7 h-7 rounded-lg bg-surface-850 hover:bg-rose-500/20 text-zinc-500 hover:text-rose-300 flex items-center justify-center text-xs transition">✕</button>
               </div>
             </div>
-            <div class="w-full h-1.5 rounded-full bg-surface-950 overflow-hidden">
-              <div class="h-full rounded-full" style="width:${pct}%; background:${done ? '#34d399' : '#e84a92'};"></div>
-            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-950 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%; background:${done ? '#34d399' : '#e84a92'};"></div></div>
             <div class="flex items-center justify-between text-xs">
-              <div class="space-x-3 num">
-                <span class="text-emerald-300">ပေး: ${fmtShort(dp)}</span>
-                <span class="text-rose-300">ကျန်: ${fmtShort(dr)}</span>
-              </div>
+              <div class="space-x-3 num"><span class="text-emerald-300">ပေး: ${fmtShort(dp)}</span><span class="text-rose-300">ကျန်: ${fmtShort(dr)}</span></div>
               ${!done ? `<button type="button" data-repay-debt="${esc(d.id)}" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-accent-500/20 border border-accent-400/40 text-accent-300 active:scale-95 transition">+ ဆပ်မယ်</button>` : ''}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
 
-      listEl.querySelectorAll('button[data-edit-debt]').forEach(btn => {
-        btn.addEventListener('click', () => openEditDebtModal(btn.dataset.editDebt));
-      });
-      listEl.querySelectorAll('button[data-repay-debt]').forEach(btn => {
-        btn.addEventListener('click', () => openRepayModal(btn.dataset.repayDebt));
-      });
-      listEl.querySelectorAll('button[data-del-debt]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const d = state.debts.find(x => x.id === btn.dataset.delDebt);
-          openConfirm('အကြွေးစာရင်း ဖျက်မလား?', `"${d ? d.name : 'ဒီအကြွေး'}" ကို စာရင်းထဲမှ ဖျက်လိုက်ပါမယ်။`, () => {
-            state.debts = state.debts.filter(x => x.id !== btn.dataset.delDebt);
-            saveState();
-            renderDebts();
-            showToast('ဖျက်ပြီးပါပြီ');
-          });
+      listEl.querySelectorAll('button[data-edit-debt]').forEach(btn => btn.addEventListener('click', () => openEditDebtModal(btn.dataset.editDebt)));
+      listEl.querySelectorAll('button[data-repay-debt]').forEach(btn => btn.addEventListener('click', () => openRepayModal(btn.dataset.repayDebt)));
+      listEl.querySelectorAll('button[data-del-debt]').forEach(btn => btn.addEventListener('click', () => {
+        const d = state.debts.find(x => x.id === btn.dataset.delDebt);
+        openConfirm('အကြွေးစာရင်း ဖျက်မလား?', `"${d ? d.name : 'ဒီအကြွေး'}" ကို ဖျက်လိုက်ပါမယ်။`, () => {
+          state.debts = state.debts.filter(x => x.id !== btn.dataset.delDebt);
+          saveState(); renderDebts(); showToast('ဖျက်ပြီးပါပြီ');
         });
-      });
+      }));
     }
 
     function renderExpenseCatChips() {
       const wrap = document.getElementById('expense-cat-chips');
-      wrap.innerHTML = CATEGORIES.map(cat => `
-        <button type="button" data-cat="${cat.id}" class="cat-chip ${cat.id === selectedCategory ? 'active' : ''} rounded-xl px-2.5 py-2 text-xs font-medium flex items-center gap-1.5">
-          <span>${cat.icon}</span><span class="truncate">${cat.label}</span>
-        </button>
-      `).join('');
-      wrap.querySelectorAll('button[data-cat]').forEach(btn => {
-        btn.addEventListener('click', () => { selectedCategory = btn.dataset.cat; renderExpenseCatChips(); });
-      });
+      wrap.innerHTML = CATEGORIES.map(cat => `<button type="button" data-cat="${cat.id}" class="cat-chip ${cat.id === selectedCategory ? 'active' : ''} rounded-xl px-2.5 py-2 text-xs font-medium flex items-center gap-1.5"><span>${cat.icon}</span><span class="truncate">${cat.label}</span></button>`).join('');
+      wrap.querySelectorAll('button[data-cat]').forEach(btn => btn.addEventListener('click', () => { selectedCategory = btn.dataset.cat; renderExpenseCatChips(); }));
     }
 
-    function renderAll() {
-      renderMonthHeader();
-      renderDashboard();
-      renderLedger();
-      renderReports();
-      renderDebts();
-    }
-
+    function renderAll() { renderMonthHeader(); renderDashboard(); renderLedger(); renderReports(); renderDebts(); }
     function switchView(view) {
       activeView = view;
-      document.querySelectorAll('button[data-nav]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.nav === view);
-      });
-      document.getElementById('view-dashboard').classList.toggle('hidden', view !== 'dashboard');
-      document.getElementById('view-ledger').classList.toggle('hidden', view !== 'ledger');
-      document.getElementById('view-reports').classList.toggle('hidden', view !== 'reports');
-      document.getElementById('view-debt').classList.toggle('hidden', view !== 'debt');
+      document.querySelectorAll('button[data-nav]').forEach(btn => btn.classList.toggle('active', btn.dataset.nav === view));
+      ['dashboard','ledger','reports','debt'].forEach(v => document.getElementById('view-' + v).classList.toggle('hidden', v !== view));
       renderAll();
     }
 
     // ==================== MODALS ====================
-    function showModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-    function hideModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    }
+    function showModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
+    function hideModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
 
-    function openMonthPicker() {
-      mpYear = Number(selectedMonth.split('-')[0]);
-      renderMonthGrid();
-      showModal('month-modal');
-    }
+    function openMonthPicker() { mpYear = Number(selectedMonth.split('-')[0]); renderMonthGrid(); showModal('month-modal'); }
     function renderMonthGrid() {
       document.getElementById('mp-year-label').textContent = mpYear;
       const grid = document.getElementById('mp-grid');
       grid.innerHTML = MONTH_SHORT.map((lbl, idx) => {
         const key = `${mpYear}-${String(idx + 1).padStart(2, '0')}`;
-        const active = key === selectedMonth;
-        return `<button type="button" data-mp="${key}" class="py-2 rounded-xl text-xs font-semibold ${active ? 'bg-accent-500 text-white' : 'bg-surface-850 text-zinc-300 hover:bg-surface-800'}">${lbl}</button>`;
+        return `<button type="button" data-mp="${key}" class="py-2 rounded-xl text-xs font-semibold ${key === selectedMonth ? 'bg-accent-500 text-white' : 'bg-surface-850 text-zinc-300 hover:bg-surface-800'}">${lbl}</button>`;
       }).join('');
-      grid.querySelectorAll('button[data-mp]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedMonth = btn.dataset.mp;
-          ledgerFilterCat = 'all';
-          hideModal('month-modal');
-          renderAll();
-        });
-      });
+      grid.querySelectorAll('button[data-mp]').forEach(btn => btn.addEventListener('click', () => { selectedMonth = btn.dataset.mp; ledgerFilterCat = 'all'; hideModal('month-modal'); renderAll(); }));
     }
 
     function openIncomeModal() {
@@ -1721,16 +1254,12 @@
       document.getElementById('inc-modal-month').textContent = formatMonthTitle(selectedMonth);
       document.getElementById('inc-input').value = m.income ? m.income : '';
       document.getElementById('giv-input').value = m.giving ? m.giving : '';
-      updateIncomePreview();
-      showModal('income-modal');
+      updateIncomePreview(); showModal('income-modal');
     }
     function updateIncomePreview() {
-      const inc = Number(document.getElementById('inc-input').value) || 0;
-      const giv = Number(document.getElementById('giv-input').value) || 0;
-      const b = inc - giv;
+      const b = (Number(document.getElementById('inc-input').value) || 0) - (Number(document.getElementById('giv-input').value) || 0);
       const el = document.getElementById('inc-preview-budget');
-      el.textContent = fmt(b);
-      el.className = `font-bold num ${b < 0 ? 'text-rose-400' : 'text-sky-300'}`;
+      el.textContent = fmt(b); el.className = `font-bold num ${b < 0 ? 'text-rose-400' : 'text-sky-300'}`;
     }
 
     function openAddExpenseModal() {
@@ -1740,14 +1269,10 @@
       document.getElementById('exp-amount').value = '';
       document.getElementById('exp-note').value = '';
       document.getElementById('exp-date').value = getTodayDate().startsWith(selectedMonth) ? getTodayDate() : `${selectedMonth}-01`;
-      selectedCategory = 'food';
-      renderExpenseCatChips();
-      showModal('expense-modal');
+      selectedCategory = 'food'; renderExpenseCatChips(); showModal('expense-modal');
     }
-
     function openEditExpenseModal(monthKey, id) {
-      const m = getMonthData(monthKey);
-      const exp = m.expenses.find(e => e.id === id);
+      const exp = getMonthData(monthKey).expenses.find(e => e.id === id);
       if (!exp) return;
       editingExpense = { monthKey, id };
       document.getElementById('expense-modal-title').textContent = 'အသုံးစရိတ် ပြင်ဆင်ရန်';
@@ -1756,8 +1281,7 @@
       document.getElementById('exp-date').value = exp.date || `${monthKey}-01`;
       document.getElementById('exp-note').value = exp.note || '';
       selectedCategory = CAT_MAP[exp.category] ? exp.category : 'other';
-      renderExpenseCatChips();
-      showModal('expense-modal');
+      renderExpenseCatChips(); showModal('expense-modal');
     }
 
     function openAddDebtModal() {
@@ -1769,7 +1293,6 @@
       document.getElementById('debt-paid').value = '';
       showModal('debt-modal');
     }
-
     function openEditDebtModal(id) {
       const d = state.debts.find(x => x.id === id);
       if (!d) return;
@@ -1799,8 +1322,7 @@
       const m = getMonthData(selectedMonth);
       m.settled = !m.settled;
       m.settledAt = m.settled ? new Date().toISOString() : null;
-      saveState();
-      renderAll();
+      saveState(); renderAll();
       showToast(m.settled ? 'ဒီလ စာရင်းရှင်းပြီးပါပြီ ✓' : 'ဒီလ စာရင်း ပြန်ဖွင့်ပါပြီ');
     }
 
@@ -1808,15 +1330,11 @@
       const [y, mo] = selectedMonth.split('-').map(Number);
       const d = new Date(y, mo - 1 + delta, 1);
       selectedMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      ledgerFilterCat = 'all';
-      renderAll();
+      ledgerFilterCat = 'all'; renderAll();
     }
 
     // ==================== EVENTS ====================
-    document.querySelectorAll('button[data-nav]').forEach(btn => {
-      btn.addEventListener('click', () => switchView(btn.dataset.nav));
-    });
-
+    document.querySelectorAll('button[data-nav]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.nav)));
     document.getElementById('prev-month-btn').addEventListener('click', () => shiftMonth(-1));
     document.getElementById('next-month-btn').addEventListener('click', () => shiftMonth(1));
     document.getElementById('open-month-modal-btn').addEventListener('click', openMonthPicker);
@@ -1824,7 +1342,6 @@
     document.getElementById('mp-prev-year').addEventListener('click', () => { mpYear--; renderMonthGrid(); });
     document.getElementById('mp-next-year').addEventListener('click', () => { mpYear++; renderMonthGrid(); });
 
-    // Quick Actions
     document.getElementById('qa-add-expense').addEventListener('click', openAddExpenseModal);
     document.getElementById('fab-add-btn').addEventListener('click', openAddExpenseModal);
     document.getElementById('qa-edit-income').addEventListener('click', openIncomeModal);
@@ -1833,26 +1350,15 @@
     document.getElementById('ldg-settle-btn').addEventListener('click', toggleSettleCurrentMonth);
     document.getElementById('dash-view-all-ledger').addEventListener('click', () => switchView('ledger'));
 
-    // CSV Export Buttons
     document.getElementById('ldg-csv-btn').addEventListener('click', () => exportMonthCSV(selectedMonth));
     document.getElementById('rep-export-month-csv').addEventListener('click', () => exportMonthCSV(selectedMonth));
     document.getElementById('rep-export-year-csv').addEventListener('click', () => exportYearCSV(selectedYear));
     document.getElementById('sync-export-month-csv').addEventListener('click', () => exportMonthCSV(selectedMonth));
     document.getElementById('sync-export-year-csv').addEventListener('click', () => exportYearCSV(selectedYear));
 
-    // Confirm Modal
-    document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
-      pendingConfirmFn = null;
-      hideModal('confirm-modal');
-    });
-    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-      const fn = pendingConfirmFn;
-      pendingConfirmFn = null;
-      hideModal('confirm-modal');
-      if (typeof fn === 'function') fn();
-    });
+    document.getElementById('confirm-cancel-btn').addEventListener('click', () => { pendingConfirmFn = null; hideModal('confirm-modal'); });
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => { const fn = pendingConfirmFn; pendingConfirmFn = null; hideModal('confirm-modal'); if (typeof fn === 'function') fn(); });
 
-    // Income Modal
     document.getElementById('close-income-modal').addEventListener('click', () => hideModal('income-modal'));
     document.getElementById('inc-input').addEventListener('input', updateIncomePreview);
     document.getElementById('giv-input').addEventListener('input', updateIncomePreview);
@@ -1861,13 +1367,9 @@
       const m = getMonthData(selectedMonth);
       m.income = Math.max(0, Number(document.getElementById('inc-input').value) || 0);
       m.giving = Math.max(0, Number(document.getElementById('giv-input').value) || 0);
-      saveState();
-      hideModal('income-modal');
-      renderAll();
-      showToast('ဝင်ငွေ/ပေးငွေ သိမ်းပြီးပါပြီ ✓');
+      saveState(); hideModal('income-modal'); renderAll(); showToast('ဝင်ငွေ/ပေးငွေ သိမ်းပြီးပါပြီ ✓');
     });
 
-    // Add / Edit Expense Modal
     document.getElementById('close-expense-modal').addEventListener('click', () => hideModal('expense-modal'));
     document.getElementById('expense-form').addEventListener('submit', e => {
       e.preventDefault();
@@ -1875,51 +1377,29 @@
       const date = document.getElementById('exp-date').value || getTodayDate();
       const note = document.getElementById('exp-note').value.trim();
       if (!amount || amount <= 0) return;
-
       const targetMonth = date.slice(0, 7);
-
       if (editingExpense) {
         const oldMonth = getMonthData(editingExpense.monthKey);
         const idx = oldMonth.expenses.findIndex(x => x.id === editingExpense.id);
         const updated = { id: editingExpense.id, amount, note, category: selectedCategory, date };
         if (idx !== -1) {
-          if (editingExpense.monthKey === targetMonth) {
-            oldMonth.expenses[idx] = updated;
-          } else {
-            oldMonth.expenses.splice(idx, 1);
-            getMonthData(targetMonth).expenses.push(updated);
-          }
+          if (editingExpense.monthKey === targetMonth) oldMonth.expenses[idx] = updated;
+          else { oldMonth.expenses.splice(idx, 1); getMonthData(targetMonth).expenses.push(updated); }
         }
-        editingExpense = null;
-        selectedMonth = targetMonth;
-        saveState();
-        hideModal('expense-modal');
-        renderAll();
-        showToast('အသုံးစရိတ် ပြင်ဆင်ပြီးပါပြီ ✓');
+        editingExpense = null; selectedMonth = targetMonth;
+        saveState(); hideModal('expense-modal'); renderAll(); showToast('အသုံးစရိတ် ပြင်ဆင်ပြီးပါပြီ ✓');
       } else {
         getMonthData(targetMonth).expenses.push({ id: uid(), amount, note, category: selectedCategory, date });
         selectedMonth = targetMonth;
-        saveState();
-        hideModal('expense-modal');
-        renderAll();
-        showToast('အသုံးစရိတ် သွင်းပြီးပါပြီ ✓');
+        saveState(); hideModal('expense-modal'); renderAll(); showToast('အသုံးစရိတ် သွင်းပြီးပါပြီ ✓');
       }
     });
 
-    // Ledger Search
-    document.getElementById('ledger-search').addEventListener('input', e => {
-      ledgerSearch = e.target.value;
-      renderLedger();
-    });
-
-    // Reports
+    document.getElementById('ledger-search').addEventListener('input', e => { ledgerSearch = e.target.value; renderLedger(); });
     document.getElementById('prev-year-btn').addEventListener('click', () => { selectedYear--; renderReports(); });
     document.getElementById('next-year-btn').addEventListener('click', () => { selectedYear++; renderReports(); });
-    document.querySelectorAll('button[data-repmode]').forEach(btn => {
-      btn.addEventListener('click', () => { reportMode = btn.dataset.repmode; renderReports(); });
-    });
+    document.querySelectorAll('button[data-repmode]').forEach(btn => btn.addEventListener('click', () => { reportMode = btn.dataset.repmode; renderReports(); }));
 
-    // Add / Edit Debt Modal
     document.getElementById('open-add-debt-btn').addEventListener('click', openAddDebtModal);
     document.getElementById('close-debt-modal').addEventListener('click', () => hideModal('debt-modal'));
     document.getElementById('debt-form').addEventListener('submit', e => {
@@ -1928,32 +1408,21 @@
       const total = Number(document.getElementById('debt-total').value);
       const paid = Math.min(total, Math.max(0, Number(document.getElementById('debt-paid').value) || 0));
       if (!name || !total || total <= 0) return;
-
       if (editingDebtId) {
         const d = state.debts.find(x => x.id === editingDebtId);
-        if (d) {
-          d.name = name;
-          d.total = total;
-          d.paid = paid;
-        }
-        editingDebtId = null;
-        showToast('အကြွေးစာရင်း ပြင်ဆင်ပြီးပါပြီ ✓');
+        if (d) { d.name = name; d.total = total; d.paid = paid; }
+        editingDebtId = null; showToast('အကြွေးစာရင်း ပြင်ဆင်ပြီးပါပြီ ✓');
       } else {
         state.debts.unshift({ id: uid(), name, total, paid, createdAt: new Date().toISOString() });
         showToast('အကြွေး ထည့်ပြီးပါပြီ ✓');
       }
-
-      saveState();
-      hideModal('debt-modal');
-      renderDebts();
+      saveState(); hideModal('debt-modal'); renderDebts();
     });
 
-    // Repay Debt Modal (with optional auto-add to monthly expenses)
     document.getElementById('close-repay-btn').addEventListener('click', () => hideModal('repay-modal'));
     document.getElementById('repay-full-btn').addEventListener('click', () => {
       const debt = state.debts.find(d => d.id === repayDebtId);
-      if (!debt) return;
-      document.getElementById('repay-amount').value = Math.max(0, (Number(debt.total) || 0) - (Number(debt.paid) || 0));
+      if (debt) document.getElementById('repay-amount').value = Math.max(0, (Number(debt.total) || 0) - (Number(debt.paid) || 0));
     });
     document.getElementById('repay-form').addEventListener('submit', e => {
       e.preventDefault();
@@ -1961,117 +1430,73 @@
       if (!debt) return;
       const amt = Number(document.getElementById('repay-amount').value);
       if (!amt || amt <= 0) return;
-
       const remain = Math.max(0, (Number(debt.total) || 0) - (Number(debt.paid) || 0));
       const applied = Math.min(remain, amt);
       if (applied <= 0) return;
-
       debt.paid = (Number(debt.paid) || 0) + applied;
-
       const addToExpense = document.getElementById('repay-add-expense').checked;
       const payDate = document.getElementById('repay-date').value || getTodayDate();
       if (addToExpense) {
-        const targetMonth = payDate.slice(0, 7);
-        getMonthData(targetMonth).expenses.push({
-          id: uid(),
-          amount: applied,
-          note: `အကြွေးဆပ်: ${debt.name}`,
-          category: 'debt',
-          date: payDate
-        });
+        getMonthData(payDate.slice(0, 7)).expenses.push({ id: uid(), amount: applied, note: `အကြွေးဆပ်: ${debt.name}`, category: 'debt', date: payDate });
       }
-
-      saveState();
-      hideModal('repay-modal');
-      renderAll();
+      saveState(); hideModal('repay-modal'); renderAll();
       showToast(addToExpense ? 'ဆပ်ငွေ + အသုံးစရိတ်ထဲ ထည့်ပြီးပါပြီ ✓' : 'ပြန်ဆပ်ငွေ မှတ်တမ်းတင်ပြီးပါပြီ ✓');
     });
 
-    // Sync Modal
+    // Google Sheets Sync Modal
     document.getElementById('open-sync-btn').addEventListener('click', () => {
-      const cfg = getGhConfig();
-      document.getElementById('gh-repo').value = cfg.repo;
-      document.getElementById('gh-branch').value = cfg.branch;
-      document.getElementById('gh-token').value = cfg.token;
-      document.getElementById('gh-enc-pass').value = cfg.encPass;
-      document.getElementById('gh-autosync').checked = cfg.autoSync;
+      const cfg = getGsConfig();
+      document.getElementById('gs-url').value = cfg.url;
+      document.getElementById('gs-secret').value = cfg.secret;
+      document.getElementById('gs-autosync').checked = cfg.autoSync;
       showModal('sync-modal');
     });
     document.getElementById('close-sync-btn').addEventListener('click', () => hideModal('sync-modal'));
-    document.getElementById('toggle-token-btn').addEventListener('click', () => {
-      const inp = document.getElementById('gh-token');
-      const btn = document.getElementById('toggle-token-btn');
+    document.getElementById('toggle-secret-btn').addEventListener('click', () => {
+      const inp = document.getElementById('gs-secret'), btn = document.getElementById('toggle-secret-btn');
       if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'ဖျောက်'; }
       else { inp.type = 'password'; btn.textContent = 'ပြ'; }
     });
-    document.getElementById('toggle-enc-btn').addEventListener('click', () => {
-      const inp = document.getElementById('gh-enc-pass');
-      const btn = document.getElementById('toggle-enc-btn');
-      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'ဖျောက်'; }
-      else { inp.type = 'password'; btn.textContent = 'ပြ'; }
-    });
-    document.getElementById('save-gh-config-btn').addEventListener('click', () => {
-      const repo = document.getElementById('gh-repo').value.trim() || 'icon778/formee';
-      const branch = document.getElementById('gh-branch').value.trim() || 'main';
-      const token = document.getElementById('gh-token').value.trim();
-      const encPass = document.getElementById('gh-enc-pass').value;
-      const autoSync = document.getElementById('gh-autosync').checked;
-
-      localStorage.setItem(GH_REPO_KEY, repo);
-      localStorage.setItem(GH_BRANCH_KEY, branch);
-      if (token) localStorage.setItem(GH_TOKEN_KEY, token);
-      else localStorage.removeItem(GH_TOKEN_KEY);
-      if (encPass) localStorage.setItem(GH_ENC_KEY, encPass);
-      else localStorage.removeItem(GH_ENC_KEY);
-      localStorage.setItem(GH_AUTOSYNC_KEY, String(autoSync));
-
-      setSyncUI('idle', encPass ? '🔒 Config သိမ်းပြီး (AES-256)' : 'Config သိမ်းပြီး');
+    document.getElementById('save-gs-config-btn').addEventListener('click', () => {
+      const url = document.getElementById('gs-url').value.trim();
+      const secret = document.getElementById('gs-secret').value;
+      const autoSync = document.getElementById('gs-autosync').checked;
+      if (url) localStorage.setItem(GS_URL_KEY, url); else localStorage.removeItem(GS_URL_KEY);
+      if (secret) localStorage.setItem(GS_SECRET_KEY, secret); else localStorage.removeItem(GS_SECRET_KEY);
+      localStorage.setItem(GS_AUTOSYNC_KEY, String(autoSync));
+      setSyncUI('idle', url && secret ? 'Config သိမ်းပြီး — Push / Pull သုံးနိုင်ပါပြီ' : 'URL နဲ့ Secret Key ထည့်ပေးပါ');
       showToast('Config သိမ်းပြီးပါပြီ ✓');
     });
-    document.getElementById('gh-pull-btn').addEventListener('click', () => pullFromGitHub(false));
-    document.getElementById('gh-push-btn').addEventListener('click', () => pushToGitHub(false));
+    document.getElementById('gs-pull-btn').addEventListener('click', () => pullFromSheets(false));
+    document.getElementById('gs-push-btn').addEventListener('click', () => pushToSheets(false));
 
     document.getElementById('export-json-btn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `finance-${getTodayDate()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup Download ပြီးပါပြီ');
+      a.href = url; a.download = `finance-${getTodayDate()}.json`; a.click();
+      URL.revokeObjectURL(url); showToast('Backup Download ပြီးပါပြီ');
     });
     document.getElementById('import-json-input').addEventListener('change', e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = async () => {
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(String(reader.result));
-          const decoded = parsed && parsed.enc === true ? await decryptPayload(parsed, getGhConfig().encPass) : parsed;
-          state = normalizeData(decoded);
-          saveState();
-          renderAll();
-          showToast('Import အောင်မြင်ပါသည် ✓');
-        } catch (err) {
-          showToast('JSON ဖိုင် ဖတ်မရပါ သို့မဟုတ် Passphrase မှားနေသည်', true);
-        }
+          state = normalizeData(JSON.parse(String(reader.result)));
+          saveState(); renderAll(); showToast('Import အောင်မြင်ပါသည် ✓');
+        } catch (err) { showToast('JSON ဖိုင် ဖတ်မရပါ', true); }
       };
-      reader.readAsText(file);
-      e.target.value = '';
+      reader.readAsText(file); e.target.value = '';
     });
 
-    // Backdrop close
     ['month-modal','income-modal','expense-modal','debt-modal','repay-modal','confirm-modal','sync-modal'].forEach(id => {
-      document.getElementById(id).addEventListener('click', e => {
-        if (e.target.id === id) hideModal(id);
-      });
+      document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) hideModal(id); });
     });
 
     // ==================== INIT ====================
     renderAll();
-    if (getGhConfig().token || location.protocol.startsWith('http')) {
-      pullFromGitHub(true);
+    if (getGsConfig().url && getGsConfig().secret) {
+      pullFromSheets(true);
     }
   </script>
 </body>
