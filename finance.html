@@ -140,7 +140,7 @@
           </svg>
         </a>
         <div class="min-w-0">
-          <h1 class="text-[15px] font-bold tracking-tight text-white leading-tight truncate">Finance Ledger</h1>
+          <h1 class="text-[15px] font-bold tracking-tight text-white leading-tight truncate">Finance Ledger (¥)</h1>
           <p id="header-sync-subtitle" class="text-[11px] text-zinc-400 truncate">Offline • Local</p>
         </div>
       </div>
@@ -185,14 +185,14 @@
           <div class="flex items-start justify-between gap-2 mb-1">
             <div>
               <p class="text-xs font-medium text-zinc-400">လက်ကျန်ငွေ (Remaining Balance)</p>
-              <p id="dash-remaining" class="text-3xl font-extrabold tracking-tight text-white num mt-1">0 Ks</p>
+              <p id="dash-remaining" class="text-3xl font-extrabold tracking-tight text-white num mt-1">¥0</p>
             </div>
             <span id="dash-formula-badge" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-300 border border-emerald-400/25 whitespace-nowrap">
               ✓ ကိုက်ညီ
             </span>
           </div>
 
-          <p id="dash-formula-line" class="text-[11px] text-zinc-400 num mb-4">ပေးငွေ 0 + ဘတ်ဂျက် 0 = ဝင်ငွေ 0</p>
+          <p id="dash-formula-line" class="text-[11px] text-zinc-400 num mb-4">ပေးငွေ ¥0 + ဘတ်ဂျက် ¥0 = ဝင်ငွေ ¥0</p>
 
           <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1.5">
             <span>ဘတ်ဂျက် သုံးစွဲမှု</span>
@@ -207,7 +207,7 @@
               + အသုံးထည့်
             </button>
             <button id="qa-edit-income" type="button" class="py-2 px-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-white/[0.08] text-zinc-100 text-[11px] font-semibold active:scale-95 transition">
-              ဝင်ငွေပြင်
+              + ဝင်/ပေး
             </button>
             <button id="qa-settle-month" type="button" class="py-2 px-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-white/[0.08] text-emerald-300 text-[11px] font-semibold active:scale-95 transition">
               စာရင်းရှင်း
@@ -216,33 +216,33 @@
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-          <div class="card rounded-2xl p-3.5">
-            <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 mb-1">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span>ဝင်ငွေ (Income)</span>
+          <button id="dash-card-income" type="button" class="card rounded-2xl p-3.5 text-left hover:border-emerald-400/30 active:scale-[0.98] transition">
+            <div class="flex items-center justify-between gap-1 text-[11px] text-zinc-400 mb-1">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>ဝင်ငွေ (Income)</span>
+              <span id="dash-income-count" class="text-[10px] text-zinc-500 num">0</span>
             </div>
-            <p id="dash-income" class="text-base font-bold text-white num">0 Ks</p>
-          </div>
-          <div class="card rounded-2xl p-3.5">
-            <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 mb-1">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span>ပေးငွေ (Giving)</span>
+            <p id="dash-income" class="text-base font-bold text-white num">¥0</p>
+          </button>
+          <button id="dash-card-giving" type="button" class="card rounded-2xl p-3.5 text-left hover:border-amber-400/30 active:scale-[0.98] transition">
+            <div class="flex items-center justify-between gap-1 text-[11px] text-zinc-400 mb-1">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>ပေးငွေ (Giving)</span>
+              <span id="dash-giving-count" class="text-[10px] text-zinc-500 num">0</span>
             </div>
-            <p id="dash-giving" class="text-base font-bold text-amber-300 num">0 Ks</p>
-          </div>
+            <p id="dash-giving" class="text-base font-bold text-amber-300 num">¥0</p>
+          </button>
           <div class="card rounded-2xl p-3.5">
             <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 mb-1">
               <span class="w-2 h-2 rounded-full bg-sky-400"></span>
               <span>တစ်လဘတ်ဂျက်</span>
             </div>
-            <p id="dash-budget" class="text-base font-bold text-sky-300 num">0 Ks</p>
+            <p id="dash-budget" class="text-base font-bold text-sky-300 num">¥0</p>
           </div>
           <div class="card rounded-2xl p-3.5">
             <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 mb-1">
               <span class="w-2 h-2 rounded-full bg-accent-400"></span>
               <span>သုံးစရိတ် (Spent)</span>
             </div>
-            <p id="dash-spent" class="text-base font-bold text-accent-300 num">0 Ks</p>
+            <p id="dash-spent" class="text-base font-bold text-accent-300 num">¥0</p>
           </div>
         </div>
 
@@ -263,14 +263,14 @@
         <div class="card rounded-2xl p-4">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-semibold text-white">Category ခွဲခြမ်းစိတ်ဖြာမှု</h2>
-            <span id="dash-cat-total" class="text-[11px] text-zinc-400 num">0 Ks</span>
+            <span id="dash-cat-total" class="text-[11px] text-zinc-400 num">¥0</span>
           </div>
           <div id="dash-donut-wrap" class="flex items-center gap-4"></div>
         </div>
 
         <div class="card rounded-2xl p-4">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-semibold text-white">နောက်ဆုံး စာရင်းများ</h2>
+            <h2 class="text-sm font-semibold text-white">နောက်ဆုံး အသုံးစာရင်းများ</h2>
             <button id="dash-view-all-ledger" type="button" class="text-xs font-medium text-accent-400 hover:text-accent-300">
               အားလုံးကြည့် →
             </button>
@@ -285,31 +285,31 @@
           <div class="flex items-center justify-between mb-2.5">
             <span class="text-xs font-semibold text-zinc-300">လစဉ် ငွေစာရင်းအကျဉ်း</span>
             <button id="ledger-edit-income-btn" type="button" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-white/[0.08] text-[11px] font-medium text-accent-300 active:scale-95 transition">
-              ဝင်ငွေ/ပေးငွေ ပြင်
+              + ဝင်ငွေ/ပေးငွေ
             </button>
           </div>
           <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="rounded-xl bg-surface-950/80 border border-white/[0.05] py-2 px-1">
+            <button type="button" data-ldg-jump="incomes" class="rounded-xl bg-surface-950/80 border border-white/[0.05] hover:border-emerald-400/30 py-2 px-1 transition">
               <p class="text-[10px] text-zinc-400">ဝင်ငွေ</p>
-              <p id="ldg-income" class="text-xs font-bold text-white num mt-0.5">0</p>
-            </div>
-            <div class="rounded-xl bg-surface-950/80 border border-white/[0.05] py-2 px-1">
+              <p id="ldg-income" class="text-xs font-bold text-white num mt-0.5">¥0</p>
+            </button>
+            <button type="button" data-ldg-jump="givings" class="rounded-xl bg-surface-950/80 border border-white/[0.05] hover:border-amber-400/30 py-2 px-1 transition">
               <p class="text-[10px] text-zinc-400">ပေးငွေ</p>
-              <p id="ldg-giving" class="text-xs font-bold text-amber-300 num mt-0.5">0</p>
-            </div>
+              <p id="ldg-giving" class="text-xs font-bold text-amber-300 num mt-0.5">¥0</p>
+            </button>
             <div class="rounded-xl bg-surface-950/80 border border-white/[0.05] py-2 px-1">
               <p class="text-[10px] text-zinc-400">ဘတ်ဂျက်</p>
-              <p id="ldg-budget" class="text-xs font-bold text-sky-300 num mt-0.5">0</p>
+              <p id="ldg-budget" class="text-xs font-bold text-sky-300 num mt-0.5">¥0</p>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2 text-center mt-2">
             <div class="rounded-xl bg-surface-950/80 border border-white/[0.05] py-2 px-2 flex items-center justify-between">
               <span class="text-[10px] text-zinc-400">သုံးပြီး</span>
-              <span id="ldg-spent" class="text-xs font-bold text-accent-300 num">0 Ks</span>
+              <span id="ldg-spent" class="text-xs font-bold text-accent-300 num">¥0</span>
             </div>
             <div class="rounded-xl bg-surface-950/80 border border-white/[0.05] py-2 px-2 flex items-center justify-between">
               <span class="text-[10px] text-zinc-400">လက်ကျန်</span>
-              <span id="ldg-remain" class="text-xs font-bold text-emerald-300 num">0 Ks</span>
+              <span id="ldg-remain" class="text-xs font-bold text-emerald-300 num">¥0</span>
             </div>
           </div>
           <div class="mt-2.5 pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-2">
@@ -325,17 +325,49 @@
           </div>
         </div>
 
-        <div class="space-y-2.5">
-          <div class="relative">
-            <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-            </svg>
-            <input id="ledger-search" type="text" placeholder="မှတ်ချက် သို့မဟုတ် Category ရှာရန်..." class="app-input w-full rounded-xl pl-9 pr-3 py-2 text-xs" />
-          </div>
-          <div id="ledger-filter-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <!-- 3-Way Ledger Sub-Tabs -->
+        <div class="bg-surface-900 border border-white/[0.06] p-1 rounded-xl grid grid-cols-3 gap-1">
+          <button type="button" data-ldgtab="expenses" class="seg-btn active py-2 rounded-lg text-xs font-semibold">အသုံး (<span id="ldg-tab-exp-cnt" class="num">0</span>)</button>
+          <button type="button" data-ldgtab="incomes" class="seg-btn py-2 rounded-lg text-xs font-semibold">ဝင်ငွေ (<span id="ldg-tab-inc-cnt" class="num">0</span>)</button>
+          <button type="button" data-ldgtab="givings" class="seg-btn py-2 rounded-lg text-xs font-semibold">ပေးငွေ (<span id="ldg-tab-giv-cnt" class="num">0</span>)</button>
         </div>
 
-        <div id="ledger-groups" class="space-y-3"></div>
+        <!-- Expenses Panel -->
+        <div id="ldg-expenses-panel" class="space-y-3">
+          <div class="space-y-2.5">
+            <div class="relative">
+              <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+              </svg>
+              <input id="ledger-search" type="text" placeholder="မှတ်ချက် သို့မဟုတ် Category ရှာရန်..." class="app-input w-full rounded-xl pl-9 pr-3 py-2 text-xs" />
+            </div>
+            <div id="ledger-filter-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
+
+          <div id="ledger-groups" class="space-y-3"></div>
+        </div>
+
+        <!-- Incomes Panel -->
+        <div id="ldg-incomes-panel" class="hidden space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-semibold text-zinc-300">ဒီလ ဝင်ငွေစာရင်း</span>
+            <button id="ldg-add-income-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold active:scale-95 transition">
+              + ဝင်ငွေ ထည့်မယ်
+            </button>
+          </div>
+          <div id="ledger-income-groups" class="space-y-3"></div>
+        </div>
+
+        <!-- Givings Panel -->
+        <div id="ldg-givings-panel" class="hidden space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-semibold text-zinc-300">ဒီလ ပေးငွေစာရင်း</span>
+            <button id="ldg-add-giving-btn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold active:scale-95 transition">
+              + ပေးငွေ ထည့်မယ်
+            </button>
+          </div>
+          <div id="ledger-giving-groups" class="space-y-3"></div>
+        </div>
       </section>
 
       <!-- ==================== TAB 3: REPORTS (MONTHLY / YEARLY) ==================== -->
@@ -360,19 +392,19 @@
         <div class="grid grid-cols-2 gap-3">
           <div class="card rounded-2xl p-3.5">
             <p class="text-[11px] text-zinc-400">တစ်နှစ် ဝင်ငွေ</p>
-            <p id="rep-year-income" class="text-base font-bold text-white num mt-0.5">0 Ks</p>
+            <p id="rep-year-income" class="text-base font-bold text-white num mt-0.5">¥0</p>
           </div>
           <div class="card rounded-2xl p-3.5">
             <p class="text-[11px] text-zinc-400">တစ်နှစ် ပေးငွေ</p>
-            <p id="rep-year-giving" class="text-base font-bold text-amber-300 num mt-0.5">0 Ks</p>
+            <p id="rep-year-giving" class="text-base font-bold text-amber-300 num mt-0.5">¥0</p>
           </div>
           <div class="card rounded-2xl p-3.5">
             <p class="text-[11px] text-zinc-400">တစ်နှစ် သုံးစရိတ်</p>
-            <p id="rep-year-spent" class="text-base font-bold text-accent-300 num mt-0.5">0 Ks</p>
+            <p id="rep-year-spent" class="text-base font-bold text-accent-300 num mt-0.5">¥0</p>
           </div>
           <div class="card rounded-2xl p-3.5">
             <p class="text-[11px] text-zinc-400">အသားတင် လက်ကျန်</p>
-            <p id="rep-year-remain" class="text-base font-bold text-emerald-300 num mt-0.5">0 Ks</p>
+            <p id="rep-year-remain" class="text-base font-bold text-emerald-300 num mt-0.5">¥0</p>
           </div>
         </div>
 
@@ -392,11 +424,14 @@
           </button>
         </div>
 
-        <div class="bg-surface-900 border border-white/[0.06] p-1 rounded-xl grid grid-cols-2 gap-1">
-          <button type="button" data-repmode="months" class="seg-btn active py-2 rounded-lg text-xs font-semibold">လအလိုက် စာရင်းချုပ်</button>
-          <button type="button" data-repmode="categories" class="seg-btn py-2 rounded-lg text-xs font-semibold">Category အလိုက်ချုပ်</button>
+        <!-- 3-Way Report Mode Toggle -->
+        <div class="bg-surface-900 border border-white/[0.06] p-1 rounded-xl grid grid-cols-3 gap-1">
+          <button type="button" data-repmode="months" class="seg-btn active py-2 rounded-lg text-[11px] font-semibold">လအလိုက်</button>
+          <button type="button" data-repmode="monthcat" class="seg-btn py-2 rounded-lg text-[11px] font-semibold">လချုပ် Cat</button>
+          <button type="button" data-repmode="categories" class="seg-btn py-2 rounded-lg text-[11px] font-semibold">နှစ်ချုပ် Cat</button>
         </div>
 
+        <!-- Panel 1: Yearly Monthly Summary Table -->
         <div id="rep-months-panel" class="card rounded-2xl overflow-hidden">
           <div class="overflow-x-auto no-scrollbar">
             <table class="w-full text-left border-collapse">
@@ -415,10 +450,29 @@
           </div>
         </div>
 
+        <!-- Panel 2: Monthly Category Breakdown -->
+        <div id="rep-monthcat-panel" class="hidden space-y-3">
+          <div class="card rounded-2xl px-2 py-2 flex items-center justify-between gap-2">
+            <button id="rep-mc-prev" type="button" class="w-8 h-8 rounded-lg bg-surface-850 hover:bg-surface-800 border border-white/[0.06] flex items-center justify-center text-zinc-300 active:scale-95 transition">‹</button>
+            <button id="rep-mc-pick" type="button" class="text-xs font-semibold text-white hover:text-accent-300 transition">ဒီဇင်ဘာ 2026</button>
+            <button id="rep-mc-next" type="button" class="w-8 h-8 rounded-lg bg-surface-850 hover:bg-surface-800 border border-white/[0.06] flex items-center justify-center text-zinc-300 active:scale-95 transition">›</button>
+          </div>
+
+          <div class="card rounded-2xl p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white">လချုပ် Category အလိုက်</h2>
+              <span id="rep-mc-grand" class="text-xs font-semibold text-accent-300 num">¥0</span>
+            </div>
+            <div id="rep-mc-donut-wrap" class="flex items-center gap-4"></div>
+            <div id="rep-mc-bars" class="space-y-3 pt-2 border-t border-white/[0.06]"></div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Yearly Category Breakdown -->
         <div id="rep-categories-panel" class="hidden card rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-semibold text-white">တစ်နှစ်တာ Category အလိုက်</h2>
-            <span id="rep-cat-grand" class="text-xs text-zinc-400 num">0 Ks</span>
+            <span id="rep-cat-grand" class="text-xs text-zinc-400 num">¥0</span>
           </div>
           <div id="rep-cat-bars" class="space-y-3"></div>
         </div>
@@ -430,7 +484,7 @@
           <div class="flex items-center justify-between mb-3">
             <div>
               <p class="text-xs text-zinc-400">ကျန်ရှိ အကြွေး စုစုပေါင်း</p>
-              <p id="debt-remain-hero" class="text-2xl font-extrabold text-rose-300 num mt-0.5">0 Ks</p>
+              <p id="debt-remain-hero" class="text-2xl font-extrabold text-rose-300 num mt-0.5">¥0</p>
             </div>
             <button id="open-add-debt-btn" type="button" class="px-3.5 py-2 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-xs font-semibold active:scale-95 transition">
               + အကြွေးထည့်
@@ -439,11 +493,11 @@
           <div class="grid grid-cols-2 gap-2.5 mb-3">
             <div class="rounded-xl bg-surface-950/75 border border-white/[0.06] px-3 py-2">
               <p class="text-[10px] text-zinc-400">စုစုပေါင်း</p>
-              <p id="debt-total-val" class="text-sm font-bold text-white num">0 Ks</p>
+              <p id="debt-total-val" class="text-sm font-bold text-white num">¥0</p>
             </div>
             <div class="rounded-xl bg-surface-950/75 border border-white/[0.06] px-3 py-2">
               <p class="text-[10px] text-emerald-300/80">ပေးပြီးပြီ</p>
-              <p id="debt-paid-val" class="text-sm font-bold text-emerald-300 num">0 Ks</p>
+              <p id="debt-paid-val" class="text-sm font-bold text-emerald-300 num">¥0</p>
             </div>
           </div>
           <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1">
@@ -511,31 +565,39 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: MONTHLY INCOME & GIVING ==================== -->
-  <div id="income-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="card w-full max-w-sm rounded-3xl p-5 space-y-4">
+  <!-- ==================== MODAL: ADD / EDIT INCOME OR GIVING ==================== -->
+  <div id="income-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+    <div class="card w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-white">လစဉ် ဝင်ငွေ &amp; ပေးငွေ</h3>
+          <h3 id="inc-modal-title" class="text-base font-bold text-white">ဝင်ငွေ / ပေးငွေ ထည့်ရန်</h3>
           <p id="inc-modal-month" class="text-[11px] text-zinc-400">-</p>
         </div>
         <button id="close-income-modal" type="button" class="text-zinc-400 hover:text-white px-2">✕</button>
       </div>
+
+      <div class="bg-surface-900 border border-white/[0.06] p-1 rounded-xl grid grid-cols-2 gap-1">
+        <button type="button" data-entrytype="incomes" class="seg-btn active py-2 rounded-lg text-xs font-semibold">💰 ဝင်ငွေ</button>
+        <button type="button" data-entrytype="givings" class="seg-btn py-2 rounded-lg text-xs font-semibold">🤝 ပေးငွေ</button>
+      </div>
+
       <form id="income-form" class="space-y-3">
-        <label class="block">
-          <span class="block text-xs text-zinc-400 mb-1">ဝင်ငွေ (Income - Ks)</span>
-          <input id="inc-input" type="number" inputmode="numeric" min="0" placeholder="0" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold num" />
-        </label>
-        <label class="block">
-          <span class="block text-xs text-zinc-400 mb-1">ပေးငွေ (Giving - Ks)</span>
-          <input id="giv-input" type="number" inputmode="numeric" min="0" placeholder="0" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold num" />
-        </label>
-        <div class="rounded-xl bg-surface-950 border border-white/[0.06] p-3 flex items-center justify-between text-xs">
-          <span class="text-zinc-400">တစ်လအသုံးစရိတ်</span>
-          <span id="inc-preview-budget" class="font-bold text-sky-300 num">0 Ks</span>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="block">
+            <span class="block text-[11px] text-zinc-400 mb-1">ပမာဏ (¥)</span>
+            <input id="entry-amount" type="number" inputmode="numeric" min="1" placeholder="50000" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold num" required />
+          </label>
+          <label class="block">
+            <span class="block text-[11px] text-zinc-400 mb-1">နေ့စွဲ</span>
+            <input id="entry-date" type="date" class="app-input w-full rounded-xl px-3 py-2.5 text-xs" required />
+          </label>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold active:scale-95 transition">
-          သိမ်းမယ်
+        <label class="block">
+          <span class="block text-[11px] text-zinc-400 mb-1">မှတ်ချက်</span>
+          <input id="entry-note" type="text" placeholder="ဥပမာ - လစာ၊ အပိုဝင်ငွေ၊ မိဘပေး..." class="app-input w-full rounded-xl px-3 py-2.5 text-sm" />
+        </label>
+        <button id="entry-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold active:scale-95 transition">
+          ဝင်ငွေ ထည့်မယ်
         </button>
       </form>
     </div>
@@ -551,8 +613,8 @@
       <form id="expense-form" class="space-y-3">
         <div class="grid grid-cols-2 gap-2.5">
           <label class="block">
-            <span class="block text-[11px] text-zinc-400 mb-1">ပမာဏ (Ks)</span>
-            <input id="exp-amount" type="number" inputmode="numeric" min="1" placeholder="5000" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold num" required />
+            <span class="block text-[11px] text-zinc-400 mb-1">ပမာဏ (¥)</span>
+            <input id="exp-amount" type="number" inputmode="numeric" min="1" placeholder="1200" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-bold num" required />
           </label>
           <label class="block">
             <span class="block text-[11px] text-zinc-400 mb-1">နေ့စွဲ</span>
@@ -567,7 +629,7 @@
 
         <label class="block">
           <span class="block text-[11px] text-zinc-400 mb-1">မှတ်ချက်</span>
-          <input id="exp-note" type="text" placeholder="ဥပမာ - မနက်စာ၊ Grab၊ ဘေလ်..." class="app-input w-full rounded-xl px-3 py-2.5 text-sm" />
+          <input id="exp-note" type="text" placeholder="ဥပမာ - မနက်စာ၊ Train၊ ဘေလ်..." class="app-input w-full rounded-xl px-3 py-2.5 text-sm" />
         </label>
 
         <button id="expense-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold active:scale-95 transition">
@@ -590,8 +652,8 @@
           <input id="debt-name" type="text" placeholder="အမည် / အကြောင်းအရာ" class="app-input w-full rounded-xl px-3 py-2.5 text-sm" required />
         </label>
         <label class="block">
-          <span class="block text-[11px] text-zinc-400 mb-1">စုစုပေါင်း (Ks)</span>
-          <input id="debt-total" type="number" inputmode="numeric" min="1" placeholder="စုစုပေါင်း (Ks)" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold num" required />
+          <span class="block text-[11px] text-zinc-400 mb-1">စုစုပေါင်း (¥)</span>
+          <input id="debt-total" type="number" inputmode="numeric" min="1" placeholder="စုစုပေါင်း (¥)" class="app-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold num" required />
         </label>
         <label class="block">
           <span class="block text-[11px] text-zinc-400 mb-1">ပေးပြီး (Optional)</span>
@@ -613,11 +675,11 @@
       </div>
       <div class="rounded-xl bg-surface-950 border border-white/[0.06] p-3">
         <p id="repay-debt-name" class="text-sm font-semibold text-white">-</p>
-        <p id="repay-debt-remain" class="text-xs text-rose-300 num mt-0.5">ကျန်ငွေ: 0 Ks</p>
+        <p id="repay-debt-remain" class="text-xs text-rose-300 num mt-0.5">ကျန်ငွေ: ¥0</p>
       </div>
       <form id="repay-form" class="space-y-3">
         <div class="flex gap-2">
-          <input id="repay-amount" type="number" inputmode="numeric" min="1" placeholder="ပေးမည့်ပမာဏ" class="app-input flex-1 rounded-xl px-3 py-2.5 text-sm font-semibold num" required />
+          <input id="repay-amount" type="number" inputmode="numeric" min="1" placeholder="ပေးမည့်ပမာဏ (¥)" class="app-input flex-1 rounded-xl px-3 py-2.5 text-sm font-semibold num" required />
           <button id="repay-full-btn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 whitespace-nowrap">
             အကုန်ဆပ်
           </button>
@@ -800,12 +862,15 @@
     let selectedMonth = getCurrentMonthKey();
     let selectedYear = Number(selectedMonth.split('-')[0]);
     let mpYear = selectedYear;
-    let reportMode = 'months';
+    let reportMode = 'months'; // 'months' | 'monthcat' | 'categories'
+    let ledgerTab = 'expenses'; // 'expenses' | 'incomes' | 'givings'
+    let entryType = 'incomes';  // 'incomes' | 'givings'
     let selectedCategory = 'food';
     let ledgerFilterCat = 'all';
     let ledgerSearch = '';
 
     let editingExpense = null; // { monthKey, id } | null
+    let editingEntry = null;   // { type: 'incomes'|'givings', monthKey, id } | null
     let editingDebtId = null;  // string | null
     let repayDebtId = null;
     let pendingConfirmFn = null;
@@ -820,15 +885,18 @@
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[s]));
     }
-    function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('en-US') + ' Ks'; }
+    function fmt(n) {
+      const v = Math.round(Number(n) || 0);
+      return (v < 0 ? '-¥' : '¥') + Math.abs(v).toLocaleString('en-US');
+    }
     function fmtShort(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
     function fmtCompact(n) {
       const v = Number(n) || 0;
       const abs = Math.abs(v);
       const sign = v < 0 ? '-' : '';
-      if (abs >= 1000000) return sign + (abs / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
-      if (abs >= 1000) return sign + (abs / 1000).toFixed(abs >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k';
-      return String(Math.round(v));
+      if (abs >= 1000000) return sign + '¥' + (abs / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (abs >= 1000) return sign + '¥' + (abs / 1000).toFixed(abs >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k';
+      return sign + '¥' + String(Math.round(abs));
     }
     function getCurrentMonthKey() {
       const d = new Date();
@@ -900,15 +968,26 @@
       const st = computeMonthStats(monthKey);
       const rows = [
         ['Month Summary', monthKey],
-        ['Income (Ks)', st.income],
-        ['Giving (Ks)', st.giving],
-        ['Monthly Budget (Ks)', st.budget],
-        ['Total Spent (Ks)', st.spent],
-        ['Remaining (Ks)', st.remain],
+        ['Income (JPY)', st.income],
+        ['Giving (JPY)', st.giving],
+        ['Monthly Budget (JPY)', st.budget],
+        ['Total Spent (JPY)', st.spent],
+        ['Remaining (JPY)', st.remain],
         ['Status', st.m.settled ? 'Settled' : 'Open'],
         [],
-        ['Date', 'Category', 'Note', 'Amount (Ks)']
+        ['Income Entries'],
+        ['Date', 'Note', 'Amount (JPY)']
       ];
+      const incSorted = (st.m.incomes || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      for (const it of incSorted) {
+        rows.push([it.date, it.note || 'ဝင်ငွေ', Number(it.amount) || 0]);
+      }
+      rows.push([], ['Giving Entries'], ['Date', 'Note', 'Amount (JPY)']);
+      const givSorted = (st.m.givings || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      for (const it of givSorted) {
+        rows.push([it.date, it.note || 'ပေးငွေ', Number(it.amount) || 0]);
+      }
+      rows.push([], ['Expense Entries'], ['Date', 'Category', 'Note', 'Amount (JPY)']);
       const sorted = (st.m.expenses || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       for (const e of sorted) {
         rows.push([e.date, getCat(e.category).label, e.note || '', Number(e.amount) || 0]);
@@ -919,10 +998,10 @@
     function exportYearCSV(year) {
       const rows = [
         [`Yearly Finance Summary (${year})`],
-        ['Month', 'Income (Ks)', 'Giving (Ks)', 'Budget (Ks)', 'Spent (Ks)', 'Remaining (Ks)', 'Status']
+        ['Month', 'Income (JPY)', 'Giving (JPY)', 'Budget (JPY)', 'Spent (JPY)', 'Remaining (JPY)', 'Status']
       ];
       let yInc = 0, yGiv = 0, ySpent = 0;
-      const detailRows = [['Date', 'Month', 'Category', 'Note', 'Amount (Ks)']];
+      const detailRows = [['Date', 'Month', 'Category', 'Note', 'Amount (JPY)']];
 
       for (let i = 1; i <= 12; i++) {
         const key = `${year}-${String(i).padStart(2, '0')}`;
@@ -983,14 +1062,43 @@
     }
 
     // ==================== DATA ====================
+    function syncMonthTotals(m) {
+      m.income = (m.incomes || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      m.giving = (m.givings || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    }
+
+    function normalizeEntries(arr, monthKey, fallbackTotal, fallbackNote) {
+      if (Array.isArray(arr) && arr.length > 0) {
+        return arr.map(e => ({
+          id: e.id || uid(),
+          amount: Number(e.amount) || 0,
+          note: String(e.note || ''),
+          date: e.date || `${monthKey}-01`
+        }));
+      }
+      if (Number(fallbackTotal) > 0) {
+        return [{
+          id: uid(),
+          amount: Number(fallbackTotal),
+          note: fallbackNote,
+          date: `${monthKey}-01`
+        }];
+      }
+      return [];
+    }
+
     function normalizeData(raw) {
       const data = raw && typeof raw === 'object' ? raw : {};
       const months = {};
       if (data.months && typeof data.months === 'object') {
         for (const [k, v] of Object.entries(data.months)) {
-          months[k] = {
-            income: Number(v?.income) || 0,
-            giving: Number(v?.giving) || 0,
+          const incomes = normalizeEntries(v?.incomes, k, v?.income, 'မူလ ဝင်ငွေ');
+          const givings = normalizeEntries(v?.givings, k, v?.giving, 'မူလ ပေးငွေ');
+          const m = {
+            income: 0,
+            giving: 0,
+            incomes,
+            givings,
             expenses: Array.isArray(v?.expenses)
               ? v.expenses.map(e => ({
                   id: e.id || uid(),
@@ -1003,6 +1111,8 @@
             settled: Boolean(v?.settled),
             settledAt: v?.settledAt || null
           };
+          syncMonthTotals(m);
+          months[k] = m;
         }
       }
       const debts = Array.isArray(data.debts)
@@ -1027,8 +1137,18 @@
 
     function getMonthData(key) {
       if (!state.months[key]) {
-        state.months[key] = { income: 0, giving: 0, expenses: [], settled: false, settledAt: null };
+        state.months[key] = {
+          income: 0,
+          giving: 0,
+          incomes: [],
+          givings: [],
+          expenses: [],
+          settled: false,
+          settledAt: null
+        };
       }
+      if (!Array.isArray(state.months[key].incomes)) state.months[key].incomes = [];
+      if (!Array.isArray(state.months[key].givings)) state.months[key].givings = [];
       return state.months[key];
     }
 
@@ -1255,13 +1375,15 @@
 
     // ==================== RENDERING ====================
     function computeMonthStats(key) {
-      const m = state.months[key] || { income: 0, giving: 0, expenses: [], settled: false, settledAt: null };
-      const income = Number(m.income) || 0;
-      const giving = Number(m.giving) || 0;
+      const m = state.months[key] || { income: 0, giving: 0, incomes: [], givings: [], expenses: [], settled: false, settledAt: null };
+      const incomes = Array.isArray(m.incomes) ? m.incomes : [];
+      const givings = Array.isArray(m.givings) ? m.givings : [];
+      const income = incomes.length > 0 ? incomes.reduce((s, e) => s + (Number(e.amount) || 0), 0) : (Number(m.income) || 0);
+      const giving = givings.length > 0 ? givings.reduce((s, e) => s + (Number(e.amount) || 0), 0) : (Number(m.giving) || 0);
       const budget = income - giving;
       const spent = (m.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const remain = budget - spent;
-      return { m, income, giving, budget, spent, remain };
+      return { m, incomes, givings, income, giving, budget, spent, remain };
     }
 
     function renderMonthHeader() {
@@ -1326,8 +1448,55 @@
       `;
     }
 
+    function renderCategoryBars(expenses, container, totalEl, clickableToLedger = false) {
+      const totals = {};
+      const counts = {};
+      let grand = 0;
+      for (const e of expenses) {
+        const cid = CAT_MAP[e.category] ? e.category : 'other';
+        totals[cid] = (totals[cid] || 0) + (Number(e.amount) || 0);
+        counts[cid] = (counts[cid] || 0) + 1;
+        grand += Number(e.amount) || 0;
+      }
+      totalEl.textContent = fmt(grand);
+      const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+      if (sorted.length === 0 || grand === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">အသုံးစရိတ် စာရင်း မရှိသေးပါ</p>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map(([cid, sum]) => {
+        const cat = getCat(cid);
+        const pct = Math.min(100, Math.round((sum / grand) * 100));
+        const cnt = counts[cid] || 0;
+        const inner = `
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="text-zinc-100 font-medium">${cat.icon} ${cat.label} <span class="text-[10px] text-zinc-500 font-normal">(${cnt})</span></span>
+            <span class="text-zinc-300 num font-semibold">${fmt(sum)} <span class="text-zinc-500 font-normal">(${pct}%)</span></span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-950 overflow-hidden">
+            <div class="h-full rounded-full" style="width:${pct}%; background:${cat.color};"></div>
+          </div>
+        `;
+        if (clickableToLedger) {
+          return `<button type="button" data-jump-cat="${cid}" class="block w-full text-left rounded-xl p-1.5 -mx-1.5 hover:bg-white/[0.04] transition">${inner}</button>`;
+        }
+        return `<div>${inner}</div>`;
+      }).join('');
+
+      if (clickableToLedger) {
+        container.querySelectorAll('button[data-jump-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ledgerTab = 'expenses';
+            ledgerFilterCat = btn.dataset.jumpCat;
+            switchView('ledger');
+          });
+        });
+      }
+    }
+
     function renderDashboard() {
-      const { m, income, giving, budget, spent, remain } = computeMonthStats(selectedMonth);
+      const { m, incomes, givings, income, giving, budget, spent, remain } = computeMonthStats(selectedMonth);
       const remEl = document.getElementById('dash-remaining');
       remEl.textContent = fmt(remain);
       remEl.className = `text-3xl font-extrabold tracking-tight num mt-1 ${remain < 0 ? 'text-rose-400' : 'text-white'}`;
@@ -1340,7 +1509,7 @@
         badge.textContent = '✓ ကိုက်ညီ';
         badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-300 border border-emerald-400/25 whitespace-nowrap';
       }
-      document.getElementById('dash-formula-line').textContent = `ပေးငွေ ${fmtShort(giving)} + ဘတ်ဂျက် ${fmtShort(budget)} = ဝင်ငွေ ${fmtShort(income)}`;
+      document.getElementById('dash-formula-line').textContent = `ပေးငွေ ${fmt(giving)} + ဘတ်ဂျက် ${fmt(budget)} = ဝင်ငွေ ${fmt(income)}`;
 
       const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : (spent > 0 ? 100 : 0);
       document.getElementById('dash-util-pct').textContent = `${pct}%`;
@@ -1349,7 +1518,9 @@
       bar.style.background = remain < 0 ? '#f43f5e' : (pct > 85 ? '#f59e0b' : '#e84a92');
 
       document.getElementById('dash-income').textContent = fmt(income);
+      document.getElementById('dash-income-count').textContent = `${incomes.length} ခု`;
       document.getElementById('dash-giving').textContent = fmt(giving);
+      document.getElementById('dash-giving-count').textContent = `${givings.length} ခု`;
       document.getElementById('dash-budget').textContent = fmt(budget);
       document.getElementById('dash-spent').textContent = fmt(spent);
       document.getElementById('qa-settle-month').textContent = m.settled ? 'ပြန်ဖွင့်' : 'စာရင်းရှင်း';
@@ -1400,7 +1571,7 @@
                   <p class="text-[10px] text-zinc-500">${esc(cat.label)} • ${esc(e.date)}</p>
                 </div>
               </div>
-              <span class="text-xs font-bold text-rose-300 num shrink-0">−${fmtShort(e.amount)}</span>
+              <span class="text-xs font-bold text-rose-300 num shrink-0">−${fmt(e.amount)}</span>
             </button>
           `;
         }).join('');
@@ -1410,15 +1581,101 @@
       }
     }
 
+    function renderEntryGroups(type, entries, container) {
+      const isIncome = type === 'incomes';
+      const icon = isIncome ? '💰' : '🤝';
+      const defaultLabel = isIncome ? 'ဝင်ငွေ' : 'ပေးငွေ';
+      const sign = isIncome ? '+' : '−';
+      const colorClass = isIncome ? 'text-emerald-300' : 'text-amber-300';
+
+      if (!entries || entries.length === 0) {
+        container.innerHTML = `<div class="card rounded-2xl py-10 text-center text-xs text-zinc-500">ဒီလအတွက် ${defaultLabel} စာရင်း မရှိသေးပါ</div>`;
+        return;
+      }
+
+      const byDate = {};
+      for (const it of entries) {
+        const d = it.date || `${selectedMonth}-01`;
+        (byDate[d] = byDate[d] || []).push(it);
+      }
+      const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = dates.map(date => {
+        const items = byDate[date].slice().sort((a, b) => String(b.id).localeCompare(String(a.id)));
+        const dayTotal = items.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        return `
+          <div class="card rounded-2xl overflow-hidden">
+            <div class="px-3.5 py-2 bg-surface-900/90 border-b border-white/[0.06] flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-zinc-300 num">${esc(date)}</span>
+              <span class="font-semibold ${colorClass} num">${sign}${fmt(dayTotal)}</span>
+            </div>
+            <div class="divide-y divide-white/[0.04]">
+              ${items.map(it => `
+                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div class="w-9 h-9 rounded-xl bg-surface-850 border border-white/[0.06] flex items-center justify-center text-sm shrink-0">${icon}</div>
+                    <div class="min-w-0">
+                      <p class="text-xs font-medium text-white truncate">${esc(it.note || defaultLabel)}</p>
+                      <p class="text-[10px] text-zinc-500">${defaultLabel}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-xs font-bold ${colorClass} num mr-1">${sign}${fmt(it.amount)}</span>
+                    <button type="button" data-edit-entry="${esc(it.id)}" data-entry-kind="${type}" class="w-7 h-7 rounded-lg bg-surface-850 hover:bg-sky-500/20 text-zinc-400 hover:text-sky-300 flex items-center justify-center transition" title="ပြင်မယ်">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-.828.5l-3 1 1-3a2 2 0 01.5-.828z" />
+                      </svg>
+                    </button>
+                    <button type="button" data-del-entry="${esc(it.id)}" data-entry-kind="${type}" class="w-7 h-7 rounded-lg bg-surface-850 hover:bg-rose-500/20 text-zinc-500 hover:text-rose-300 flex items-center justify-center text-xs transition" title="ဖျက်မယ်">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-edit-entry]').forEach(btn => {
+        btn.addEventListener('click', () => openEditEntryModal(btn.dataset.entryKind, selectedMonth, btn.dataset.editEntry));
+      });
+      container.querySelectorAll('button[data-del-entry]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const kind = btn.dataset.entryKind;
+          const m = getMonthData(selectedMonth);
+          const item = (m[kind] || []).find(x => x.id === btn.dataset.delEntry);
+          const kindName = kind === 'incomes' ? 'ဝင်ငွေ' : 'ပေးငွေ';
+          const label = item ? `${item.note || kindName} (${fmt(item.amount)})` : `ဒီ${kindName}`;
+          openConfirm(`${kindName} ဖျက်မလား?`, `"${label}" ကို စာရင်းထဲမှ ဖျက်လိုက်ပါမယ်။`, () => {
+            m[kind] = (m[kind] || []).filter(x => x.id !== btn.dataset.delEntry);
+            syncMonthTotals(m);
+            saveState();
+            renderAll();
+            showToast('ဖျက်ပြီးပါပြီ');
+          });
+        });
+      });
+    }
+
     function renderLedger() {
-      const { m, income, giving, budget, spent, remain } = computeMonthStats(selectedMonth);
-      document.getElementById('ldg-income').textContent = fmtShort(income);
-      document.getElementById('ldg-giving').textContent = fmtShort(giving);
-      document.getElementById('ldg-budget').textContent = fmtShort(budget);
+      const { m, incomes, givings, income, giving, budget, spent, remain } = computeMonthStats(selectedMonth);
+      document.getElementById('ldg-income').textContent = fmt(income);
+      document.getElementById('ldg-giving').textContent = fmt(giving);
+      document.getElementById('ldg-budget').textContent = fmt(budget);
       document.getElementById('ldg-spent').textContent = fmt(spent);
       const remEl = document.getElementById('ldg-remain');
       remEl.textContent = fmt(remain);
       remEl.className = `text-xs font-bold num ${remain < 0 ? 'text-rose-400' : 'text-emerald-300'}`;
+
+      document.getElementById('ldg-tab-exp-cnt').textContent = (m.expenses || []).length;
+      document.getElementById('ldg-tab-inc-cnt').textContent = incomes.length;
+      document.getElementById('ldg-tab-giv-cnt').textContent = givings.length;
+
+      document.querySelectorAll('button[data-ldgtab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.ldgtab === ledgerTab);
+      });
+      document.getElementById('ldg-expenses-panel').classList.toggle('hidden', ledgerTab !== 'expenses');
+      document.getElementById('ldg-incomes-panel').classList.toggle('hidden', ledgerTab !== 'incomes');
+      document.getElementById('ldg-givings-panel').classList.toggle('hidden', ledgerTab !== 'givings');
 
       const settleBtn = document.getElementById('ldg-settle-btn');
       const settleMeta = document.getElementById('ldg-settle-meta');
@@ -1432,6 +1689,11 @@
         settleMeta.textContent = 'လက်ရှိ စာရင်းဖွင့်ထားဆဲ';
       }
 
+      // Render Incomes & Givings Lists
+      renderEntryGroups('incomes', incomes, document.getElementById('ledger-income-groups'));
+      renderEntryGroups('givings', givings, document.getElementById('ledger-giving-groups'));
+
+      // Render Expenses List
       const used = new Set((m.expenses || []).map(e => CAT_MAP[e.category] ? e.category : 'other'));
       if (ledgerFilterCat !== 'all' && !used.has(ledgerFilterCat)) ledgerFilterCat = 'all';
       const fItems = [{ id: 'all', label: 'အားလုံး', icon: '' }, ...CATEGORIES.filter(c => used.has(c.id))];
@@ -1488,7 +1750,7 @@
                       </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                      <span class="text-xs font-bold text-rose-300 num mr-1">−${fmtShort(exp.amount)}</span>
+                      <span class="text-xs font-bold text-rose-300 num mr-1">−${fmt(exp.amount)}</span>
                       <button type="button" data-edit-exp="${esc(exp.id)}" class="w-7 h-7 rounded-lg bg-surface-850 hover:bg-sky-500/20 text-zinc-400 hover:text-sky-300 flex items-center justify-center transition" title="ပြင်မယ်">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-.828.5l-3 1 1-3a2 2 0 01.5-.828z" />
@@ -1549,6 +1811,7 @@
         b.classList.toggle('active', b.dataset.repmode === reportMode);
       });
       document.getElementById('rep-months-panel').classList.toggle('hidden', reportMode !== 'months');
+      document.getElementById('rep-monthcat-panel').classList.toggle('hidden', reportMode !== 'monthcat');
       document.getElementById('rep-categories-panel').classList.toggle('hidden', reportMode !== 'categories');
 
       const tbody = document.getElementById('rep-months-tbody');
@@ -1580,35 +1843,14 @@
         });
       }
 
-      const totals = {};
-      let grand = 0;
-      for (const e of yearExpenses) {
-        const cid = CAT_MAP[e.category] ? e.category : 'other';
-        totals[cid] = (totals[cid] || 0) + (Number(e.amount) || 0);
-        grand += Number(e.amount) || 0;
-      }
-      document.getElementById('rep-cat-grand').textContent = fmt(grand);
-      const barsEl = document.getElementById('rep-cat-bars');
-      const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
-      if (sorted.length === 0 || grand === 0) {
-        barsEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">ဒီနှစ်အတွက် အသုံးစရိတ် မရှိသေးပါ</p>`;
-      } else {
-        barsEl.innerHTML = sorted.map(([cid, sum]) => {
-          const cat = getCat(cid);
-          const pct = Math.min(100, Math.round((sum / grand) * 100));
-          return `
-            <div>
-              <div class="flex items-center justify-between text-xs mb-1">
-                <span class="text-zinc-100 font-medium">${cat.icon} ${cat.label}</span>
-                <span class="text-zinc-300 num font-semibold">${fmt(sum)} <span class="text-zinc-500 font-normal">(${pct}%)</span></span>
-              </div>
-              <div class="w-full h-2 rounded-full bg-surface-950 overflow-hidden">
-                <div class="h-full rounded-full" style="width:${pct}%; background:${cat.color};"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
+      // Monthly Category Panel
+      document.getElementById('rep-mc-pick').textContent = formatMonthTitle(selectedMonth);
+      const monthExp = computeMonthStats(selectedMonth).m.expenses || [];
+      renderDonut(monthExp, document.getElementById('rep-mc-donut-wrap'), document.getElementById('rep-mc-grand'));
+      renderCategoryBars(monthExp, document.getElementById('rep-mc-bars'), document.getElementById('rep-mc-grand'), true);
+
+      // Yearly Category Panel
+      renderCategoryBars(yearExpenses, document.getElementById('rep-cat-bars'), document.getElementById('rep-cat-grand'), false);
     }
 
     function renderDebts() {
@@ -1661,8 +1903,8 @@
             </div>
             <div class="flex items-center justify-between text-xs">
               <div class="space-x-3 num">
-                <span class="text-emerald-300">ပေး: ${fmtShort(dp)}</span>
-                <span class="text-rose-300">ကျန်: ${fmtShort(dr)}</span>
+                <span class="text-emerald-300">ပေး: ${fmt(dp)}</span>
+                <span class="text-rose-300">ကျန်: ${fmt(dr)}</span>
               </div>
               ${!done ? `<button type="button" data-repay-debt="${esc(d.id)}" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-accent-500/20 border border-accent-400/40 text-accent-300 active:scale-95 transition">+ ဆပ်မယ်</button>` : ''}
             </div>
@@ -1749,6 +1991,7 @@
       grid.querySelectorAll('button[data-mp]').forEach(btn => {
         btn.addEventListener('click', () => {
           selectedMonth = btn.dataset.mp;
+          selectedYear = Number(selectedMonth.split('-')[0]);
           ledgerFilterCat = 'all';
           hideModal('month-modal');
           renderAll();
@@ -1756,21 +1999,49 @@
       });
     }
 
-    function openIncomeModal() {
-      const m = getMonthData(selectedMonth);
+    function updateEntryModalUI() {
+      const isIncome = entryType === 'incomes';
+      document.querySelectorAll('button[data-entrytype]').forEach(b => {
+        b.classList.toggle('active', b.dataset.entrytype === entryType);
+      });
+      const submitBtn = document.getElementById('entry-submit-btn');
+      const noteInput = document.getElementById('entry-note');
+      if (editingEntry) {
+        document.getElementById('inc-modal-title').textContent = isIncome ? 'ဝင်ငွေ ပြင်ဆင်ရန်' : 'ပေးငွေ ပြင်ဆင်ရန်';
+        submitBtn.textContent = 'ပြင်ဆင်မှု သိမ်းမယ်';
+      } else {
+        document.getElementById('inc-modal-title').textContent = isIncome ? 'ဝင်ငွေ ထည့်ရန်' : 'ပေးငွေ ထည့်ရန်';
+        submitBtn.textContent = isIncome ? 'ဝင်ငွေ ထည့်မယ်' : 'ပေးငွေ ထည့်မယ်';
+      }
+      submitBtn.className = `w-full py-2.5 rounded-xl text-white text-sm font-semibold active:scale-95 transition ${
+        isIncome ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-amber-500 hover:bg-amber-600'
+      }`;
+      noteInput.placeholder = isIncome ? 'ဥပမာ - လစာ၊ အပိုဝင်ငွေ၊ အမြတ်...' : 'ဥပမာ - မိဘပေး၊ အလှူ၊ ကူငွေ...';
+    }
+
+    function openAddEntryModal(type = 'incomes') {
+      editingEntry = null;
+      entryType = type;
       document.getElementById('inc-modal-month').textContent = formatMonthTitle(selectedMonth);
-      document.getElementById('inc-input').value = m.income ? m.income : '';
-      document.getElementById('giv-input').value = m.giving ? m.giving : '';
-      updateIncomePreview();
+      document.getElementById('entry-amount').value = '';
+      document.getElementById('entry-note').value = '';
+      document.getElementById('entry-date').value = getTodayDate().startsWith(selectedMonth) ? getTodayDate() : `${selectedMonth}-01`;
+      updateEntryModalUI();
       showModal('income-modal');
     }
-    function updateIncomePreview() {
-      const inc = Number(document.getElementById('inc-input').value) || 0;
-      const giv = Number(document.getElementById('giv-input').value) || 0;
-      const b = inc - giv;
-      const el = document.getElementById('inc-preview-budget');
-      el.textContent = fmt(b);
-      el.className = `font-bold num ${b < 0 ? 'text-rose-400' : 'text-sky-300'}`;
+
+    function openEditEntryModal(type, monthKey, id) {
+      const m = getMonthData(monthKey);
+      const item = (m[type] || []).find(x => x.id === id);
+      if (!item) return;
+      editingEntry = { type, monthKey, id };
+      entryType = type;
+      document.getElementById('inc-modal-month').textContent = formatMonthTitle(monthKey);
+      document.getElementById('entry-amount').value = item.amount;
+      document.getElementById('entry-date').value = item.date || `${monthKey}-01`;
+      document.getElementById('entry-note').value = item.note || '';
+      updateEntryModalUI();
+      showModal('income-modal');
     }
 
     function openAddExpenseModal() {
@@ -1848,6 +2119,7 @@
       const [y, mo] = selectedMonth.split('-').map(Number);
       const d = new Date(y, mo - 1 + delta, 1);
       selectedMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      selectedYear = d.getFullYear();
       ledgerFilterCat = 'all';
       renderAll();
     }
@@ -1860,18 +2132,41 @@
     document.getElementById('prev-month-btn').addEventListener('click', () => shiftMonth(-1));
     document.getElementById('next-month-btn').addEventListener('click', () => shiftMonth(1));
     document.getElementById('open-month-modal-btn').addEventListener('click', openMonthPicker);
+    document.getElementById('rep-mc-prev').addEventListener('click', () => shiftMonth(-1));
+    document.getElementById('rep-mc-next').addEventListener('click', () => shiftMonth(1));
+    document.getElementById('rep-mc-pick').addEventListener('click', openMonthPicker);
     document.getElementById('close-month-modal').addEventListener('click', () => hideModal('month-modal'));
     document.getElementById('mp-prev-year').addEventListener('click', () => { mpYear--; renderMonthGrid(); });
     document.getElementById('mp-next-year').addEventListener('click', () => { mpYear++; renderMonthGrid(); });
 
     // Quick Actions
     document.getElementById('qa-add-expense').addEventListener('click', openAddExpenseModal);
-    document.getElementById('fab-add-btn').addEventListener('click', openAddExpenseModal);
-    document.getElementById('qa-edit-income').addEventListener('click', openIncomeModal);
-    document.getElementById('ledger-edit-income-btn').addEventListener('click', openIncomeModal);
+    document.getElementById('fab-add-btn').addEventListener('click', () => {
+      if (activeView === 'ledger' && (ledgerTab === 'incomes' || ledgerTab === 'givings')) {
+        openAddEntryModal(ledgerTab);
+      } else {
+        openAddExpenseModal();
+      }
+    });
+    document.getElementById('qa-edit-income').addEventListener('click', () => openAddEntryModal('incomes'));
+    document.getElementById('ledger-edit-income-btn').addEventListener('click', () => {
+      openAddEntryModal(ledgerTab === 'givings' ? 'givings' : 'incomes');
+    });
+    document.getElementById('ldg-add-income-btn').addEventListener('click', () => openAddEntryModal('incomes'));
+    document.getElementById('ldg-add-giving-btn').addEventListener('click', () => openAddEntryModal('givings'));
     document.getElementById('qa-settle-month').addEventListener('click', toggleSettleCurrentMonth);
     document.getElementById('ldg-settle-btn').addEventListener('click', toggleSettleCurrentMonth);
-    document.getElementById('dash-view-all-ledger').addEventListener('click', () => switchView('ledger'));
+    document.getElementById('dash-view-all-ledger').addEventListener('click', () => { ledgerTab = 'expenses'; switchView('ledger'); });
+    document.getElementById('dash-card-income').addEventListener('click', () => { ledgerTab = 'incomes'; switchView('ledger'); });
+    document.getElementById('dash-card-giving').addEventListener('click', () => { ledgerTab = 'givings'; switchView('ledger'); });
+
+    // Ledger Sub-Tabs & Summary Jump Buttons
+    document.querySelectorAll('button[data-ldgtab]').forEach(btn => {
+      btn.addEventListener('click', () => { ledgerTab = btn.dataset.ldgtab; renderLedger(); });
+    });
+    document.querySelectorAll('button[data-ldg-jump]').forEach(btn => {
+      btn.addEventListener('click', () => { ledgerTab = btn.dataset.ldgJump; renderLedger(); });
+    });
 
     // CSV Export Buttons
     document.getElementById('ldg-csv-btn').addEventListener('click', () => exportMonthCSV(selectedMonth));
@@ -1892,19 +2187,57 @@
       if (typeof fn === 'function') fn();
     });
 
-    // Income Modal
+    // Add / Edit Income or Giving Modal
     document.getElementById('close-income-modal').addEventListener('click', () => hideModal('income-modal'));
-    document.getElementById('inc-input').addEventListener('input', updateIncomePreview);
-    document.getElementById('giv-input').addEventListener('input', updateIncomePreview);
+    document.querySelectorAll('button[data-entrytype]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        entryType = btn.dataset.entrytype;
+        updateEntryModalUI();
+      });
+    });
     document.getElementById('income-form').addEventListener('submit', e => {
       e.preventDefault();
-      const m = getMonthData(selectedMonth);
-      m.income = Math.max(0, Number(document.getElementById('inc-input').value) || 0);
-      m.giving = Math.max(0, Number(document.getElementById('giv-input').value) || 0);
-      saveState();
-      hideModal('income-modal');
-      renderAll();
-      showToast('ဝင်ငွေ/ပေးငွေ သိမ်းပြီးပါပြီ ✓');
+      const amount = Number(document.getElementById('entry-amount').value);
+      const date = document.getElementById('entry-date').value || getTodayDate();
+      const note = document.getElementById('entry-note').value.trim();
+      if (!amount || amount <= 0) return;
+
+      const targetMonth = date.slice(0, 7);
+      const isIncome = entryType === 'incomes';
+
+      if (editingEntry) {
+        const oldMonth = getMonthData(editingEntry.monthKey);
+        const oldList = oldMonth[editingEntry.type] || [];
+        const idx = oldList.findIndex(x => x.id === editingEntry.id);
+        const updated = { id: editingEntry.id, amount, note, date };
+
+        if (idx !== -1) {
+          oldList.splice(idx, 1);
+          syncMonthTotals(oldMonth);
+        }
+        const destMonth = getMonthData(targetMonth);
+        destMonth[entryType].push(updated);
+        syncMonthTotals(destMonth);
+
+        editingEntry = null;
+        selectedMonth = targetMonth;
+        selectedYear = Number(selectedMonth.split('-')[0]);
+        ledgerTab = entryType;
+        saveState();
+        hideModal('income-modal');
+        renderAll();
+        showToast(isIncome ? 'ဝင်ငွေ ပြင်ဆင်ပြီးပါပြီ ✓' : 'ပေးငွေ ပြင်ဆင်ပြီးပါပြီ ✓');
+      } else {
+        const destMonth = getMonthData(targetMonth);
+        destMonth[entryType].push({ id: uid(), amount, note, date });
+        syncMonthTotals(destMonth);
+        selectedMonth = targetMonth;
+        selectedYear = Number(selectedMonth.split('-')[0]);
+        saveState();
+        hideModal('income-modal');
+        renderAll();
+        showToast(isIncome ? 'ဝင်ငွေ ထည့်ပြီးပါပြီ ✓' : 'ပေးငွေ ထည့်ပြီးပါပြီ ✓');
+      }
     });
 
     // Add / Edit Expense Modal
@@ -1932,6 +2265,7 @@
         }
         editingExpense = null;
         selectedMonth = targetMonth;
+        selectedYear = Number(selectedMonth.split('-')[0]);
         saveState();
         hideModal('expense-modal');
         renderAll();
@@ -1939,6 +2273,7 @@
       } else {
         getMonthData(targetMonth).expenses.push({ id: uid(), amount, note, category: selectedCategory, date });
         selectedMonth = targetMonth;
+        selectedYear = Number(selectedMonth.split('-')[0]);
         saveState();
         hideModal('expense-modal');
         renderAll();
