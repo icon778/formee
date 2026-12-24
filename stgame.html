@@ -1,0 +1,3457 @@
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>မှော်တောအုပ်၏ စာတိုလေးများ</title>
+  <style>
+    :root {
+      --bg-deep: #10211c;
+      --bg-panel: rgba(20, 38, 33, 0.86);
+      --border-soft: rgba(246, 224, 181, 0.28);
+      --gold: #f6d38b;
+      --gold-strong: #ffca63;
+      --pink: #f8b4c8;
+      --mint: #8ce6c8;
+      --text-main: #f9f5eb;
+      --text-dim: #bfd2c9;
+      --parchment: #fbf4e4;
+      --parchment-ink: #3c2f26;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Myanmar", "Myanmar Text", sans-serif;
+      touch-action: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0d1d18;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .hud-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+    }
+
+    .pill-btn {
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn:hover {
+      border-color: rgba(246, 211, 139, 0.65);
+    }
+
+    .chapter-badge {
+      color: var(--gold);
+      max-width: 52vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Objective Toast / Hint */
+    .objective-bar {
+      position: fixed;
+      top: calc(max(12px, env(safe-area-inset-top)) + 48px);
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: min(92vw, 480px);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 31, 27, 0.78);
+      border: 1px solid rgba(140, 230, 200, 0.25);
+      color: #dcf7ec;
+      font-size: 12.5px;
+      text-align: center;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 12;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Floating toast notification */
+    .toast {
+      position: fixed;
+      bottom: calc(max(18px, env(safe-area-inset-bottom)) + 150px);
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      padding: 10px 18px;
+      border-radius: 16px;
+      background: rgba(26, 46, 40, 0.94);
+      border: 1px solid rgba(246, 211, 139, 0.5);
+      color: var(--gold);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: center;
+      max-width: 86vw;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 25;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Touch Controls (Phone & iPad friendly) */
+    .touch-controls {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: max(18px, env(safe-area-inset-left));
+      right: max(18px, env(safe-area-inset-right));
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    .joystick-zone {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(16, 33, 28, 0.45) 70%);
+      border: 1.5px solid rgba(246, 211, 139, 0.26);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      pointer-events: auto;
+      touch-action: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    }
+
+    .joystick-knob {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffe6b2 0%, #e4b669 55%, #b68443 100%);
+      border: 2px solid rgba(255, 250, 235, 0.72);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+      pointer-events: none;
+    }
+
+    .action-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .action-hint {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 33, 28, 0.85);
+      border: 1px solid rgba(246, 211, 139, 0.35);
+      font-size: 12px;
+      color: var(--gold);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .action-hint.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .action-btn {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 234, 191, 0.38);
+      background: radial-gradient(circle at 35% 30%, rgba(248, 180, 200, 0.45), rgba(34, 62, 54, 0.78));
+      color: #fffaf0;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      transition: transform 0.14s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .action-btn .ico {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .action-btn.ready {
+      border-color: var(--gold-strong);
+      background: radial-gradient(circle at 35% 30%, #ffd2df 0%, #e48da9 58%, #9f4d6d 100%);
+      box-shadow: 0 0 24px rgba(248, 180, 200, 0.55), 0 8px 24px rgba(0,0,0,0.35);
+      animation: pulseBtn 1.5s infinite ease-in-out;
+    }
+
+    .action-btn:active {
+      transform: scale(0.92);
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 15, 13, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 40;
+    }
+
+    .overlay.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Parchment Letter Card */
+    .letter-card {
+      position: relative;
+      width: min(92vw, 440px);
+      max-height: 82dvh;
+      overflow-y: auto;
+      padding: 28px 24px 22px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #fdf8ec 0%, #f5e8cc 100%);
+      color: var(--parchment-ink);
+      border: 2px solid #d9bf8e;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 6px rgba(255, 255, 255, 0.45);
+      text-align: center;
+    }
+
+    .wax-seal {
+      width: 52px;
+      height: 52px;
+      margin: -4px auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f08da9, #bd486a 75%);
+      color: #fff6f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      box-shadow: 0 4px 12px rgba(189, 72, 106, 0.4);
+    }
+
+    .letter-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #9e6b43;
+      background: rgba(217, 191, 142, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .letter-title {
+      margin: 4px 0 12px;
+      font-size: 20px;
+      line-height: 1.35;
+      color: #5a382c;
+    }
+
+    .letter-body {
+      margin: 0 0 18px;
+      font-size: 15.5px;
+      line-height: 1.85;
+      white-space: pre-line;
+      text-align: left;
+      color: #3f3127;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.52);
+      border-radius: 14px;
+      border: 1px dashed rgba(158, 107, 67, 0.35);
+    }
+
+    .letter-sign {
+      text-align: right;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #9b4b65;
+      margin: -6px 4px 16px;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #d86d8f, #b84a6f);
+      color: #fffaf5;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(184, 74, 111, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(246, 211, 139, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Dark Cozy Modal (Notebook / Riddle / Chapters) */
+    .cozy-card {
+      width: min(92vw, 460px);
+      max-height: 82dvh;
+      overflow-y: auto;
+      padding: 22px 20px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #1b332c 0%, #12241f 100%);
+      border: 1.5px solid rgba(246, 211, 139, 0.38);
+      color: var(--text-main);
+      box-shadow: 0 22px 60px rgba(0,0,0,0.55);
+    }
+
+    .cozy-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cozy-head h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--gold);
+    }
+
+    .close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .riddle-question {
+      font-size: 15.5px;
+      line-height: 1.75;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(140, 230, 200, 0.2);
+    }
+
+    .riddle-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(246, 211, 139, 0.3);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      font-size: 14.5px;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.98);
+    }
+
+    .choice-btn:hover {
+      background: rgba(248, 180, 200, 0.16);
+      border-color: var(--pink);
+    }
+
+    .note-list, .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(246, 211, 139, 0.22);
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-main);
+    }
+
+    .list-item.active {
+      border-color: var(--gold);
+      background: rgba(246, 211, 139, 0.14);
+    }
+
+    .list-item.locked {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .list-item-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+
+    .list-item-sub {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    /* Title / Start Screen */
+    .title-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 32%, rgba(58, 108, 92, 0.45), rgba(11, 24, 20, 0.88));
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 50;
+      transition: opacity 0.45s ease;
+    }
+
+    .title-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .title-badge {
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 180, 200, 0.45);
+      background: rgba(248, 180, 200, 0.14);
+      color: #ffdce7;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+
+    .title-screen h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 6vw, 40px);
+      line-height: 1.3;
+      color: #ffeec8;
+      text-shadow: 0 4px 20px rgba(255, 210, 128, 0.3);
+    }
+
+    .title-screen p {
+      margin: 0 0 26px;
+      max-width: 420px;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: #cfe4dc;
+    }
+
+    .start-btn {
+      padding: 14px 36px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 236, 198, 0.72);
+      background: linear-gradient(135deg, #f29ab5, #c95c81);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(201, 92, 129, 0.45);
+      transition: transform 0.15s ease;
+    }
+
+    .start-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Larger tap targets on tablets */
+    @media (min-width: 768px) {
+      .joystick-zone {
+        width: 148px;
+        height: 148px;
+      }
+      .joystick-knob {
+        width: 62px;
+        height: 62px;
+      }
+      .action-btn {
+        width: 94px;
+        height: 94px;
+        font-size: 14px;
+      }
+      .pill {
+        font-size: 14px;
+        padding: 9px 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div class="hud-top">
+      <div class="hud-cluster">
+        <button class="pill pill-btn chapter-badge" id="chapterBtn" type="button">🌲 အခန်း (၁)</button>
+        <div class="pill" id="lanternCounter">🏮 0/3</div>
+        <div class="pill" id="noteCounter">💌 0/3</div>
+      </div>
+      <div class="hud-cluster">
+        <div class="pill" id="hpBadge" style="display:none; color:#ff9eb5;">❤️❤️❤️</div>
+        <button class="pill pill-btn" id="bagBtn" type="button" style="display:none;" aria-label="လွယ်အိတ်">🎒 လွယ်အိတ်</button>
+        <button class="pill pill-btn" id="notebookBtn" type="button" aria-label="စာတိုစာအုပ်">📖 စာအုပ်</button>
+        <button class="pill pill-btn" id="soundBtn" type="button" aria-label="အသံအဖွင့်အပိတ်">🔊</button>
+      </div>
+    </div>
+
+    <div class="objective-bar" id="objectiveBar">မှော်မီးပုံးလေးတွေ ထွန်းပြီး စာတိုလေးတွေ ရှာဖတ်ကြည့်ပါ</div>
+    <div class="toast" id="toast"></div>
+
+    <!-- Phone & iPad Touch Controls -->
+    <div class="touch-controls">
+      <div class="joystick-zone" id="joystickZone" aria-label="လျှောက်ရန်ခလုတ်">
+        <div class="joystick-knob" id="joystickKnob"></div>
+      </div>
+      <div class="action-wrap">
+        <div class="action-hint" id="actionHint">စာဖတ်မယ်</div>
+        <button class="action-btn" id="actionBtn" type="button">
+          <span class="ico" id="actionIcon">✨</span>
+          <span id="actionLabel">ကြည့်မယ်</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Title Overlay -->
+    <div class="title-screen" id="titleScreen">
+      <div class="title-badge">✨ မင်းလေးအတွက် မှော်တောအုပ် ✨</div>
+      <h1>မှော်တောအုပ်၏<br>စာတိုလေးများ</h1>
+      <p>ကြယ်ပွင့်မီးပုံးလေးတွေကို ထွန်းညှိရင်း လျှို့ဝှက်စာတိုလေးတွေ ရှာဖတ်နိုင်တဲ့ တောအုပ်ခရီးစဉ်လေးပါ။ မြေပုံပေါ် တိုက်ရိုက်တို့ပြီးလည်း လျှောက်လို့ရပါတယ်။</p>
+      <button class="start-btn" id="startBtn" type="button">ခရီးစဉ်စမယ် ✨</button>
+    </div>
+
+    <!-- Letter Modal -->
+    <div class="overlay" id="letterOverlay" role="dialog" aria-modal="true">
+      <div class="letter-card">
+        <div class="wax-seal">💌</div>
+        <div class="letter-tag" id="letterTag">အမှတ်တရ စာတို</div>
+        <h2 class="letter-title" id="letterTitle">ခေါင်းစဉ်</h2>
+        <div class="letter-body" id="letterBody"></div>
+        <div class="letter-sign" id="letterSign">— မင်းကို ချစ်တဲ့သူ</div>
+        <button class="primary-btn" id="letterCloseBtn" type="button">ရင်ထဲသိမ်းထားမယ် 💕</button>
+      </div>
+    </div>
+
+    <!-- Riddle / Puzzle Modal -->
+    <div class="overlay" id="riddleOverlay" role="dialog" aria-modal="true">
+      <div class="cozy-card">
+        <div class="cozy-head">
+          <h2 id="riddleTitle">🐰 တောစောင့်မှော်ယုန်လေး</h2>
+          <button class="close-x" id="riddleCloseBtn" type="button">×</button>
+        </div>
+        <div class="riddle-question" id="riddleQuestion"></div>
+        <div class="riddle-choices" id="riddleChoices"></div>
+      </div>
+    </div>
+
+    <!-- Notebook Modal -->
+    <div class="overlay" id="notebookOverlay" role="dialog" aria-modal="true">
+      <div class="cozy-card">
+        <div class="cozy-head">
+          <h2>📖 ရှာတွေ့ခဲ့တဲ့ စာတိုလေးများ</h2>
+          <button class="close-x" id="notebookCloseBtn" type="button">×</button>
+        </div>
+        <div class="note-list" id="notebookList"></div>
+      </div>
+    </div>
+
+    <!-- Chapter Selector Modal -->
+    <div class="overlay" id="chapterOverlay" role="dialog" aria-modal="true">
+      <div class="cozy-card">
+        <div class="cozy-head">
+          <h2>🗺️ အခန်းများ ရွေးချယ်ရန်</h2>
+          <button class="close-x" id="chapterCloseBtn" type="button">×</button>
+        </div>
+        <div class="chapter-list" id="chapterList"></div>
+      </div>
+    </div>
+
+    <!-- Backpack / Inventory Modal -->
+    <div class="overlay" id="bagOverlay" role="dialog" aria-modal="true">
+      <div class="cozy-card">
+        <div class="cozy-head">
+          <h2>🎒 လွယ်အိတ်ထဲမှ ပစ္စည်းများ</h2>
+          <button class="close-x" id="bagCloseBtn" type="button">×</button>
+        </div>
+        <div class="note-list" id="bagList"></div>
+      </div>
+    </div>
+
+    <!-- Password Modal (Chapter 6: formee) -->
+    <div class="overlay" id="pwOverlay" role="dialog" aria-modal="true">
+      <div class="cozy-card" style="text-align:center;">
+        <div class="cozy-head">
+          <h2>🔐 နှလုံးသားသေတ္တာ စကားဝှက်</h2>
+          <button class="close-x" id="pwCloseBtn" type="button">×</button>
+        </div>
+        <div class="riddle-question" style="text-align:center;">
+          ရေတွင်းပျက်က ရှာတွေ့ခဲ့တဲ့ လျှို့ဝှက်စာလုံးကို ထည့်ပေးပါ
+        </div>
+        <input id="pwInput" type="text" placeholder="စကားဝှက်..." autocomplete="off"
+          style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(246,211,139,0.5);background:rgba(0,0,0,0.28);color:#fff;font-size:16px;text-align:center;margin-bottom:14px;outline:none;" />
+        <button class="primary-btn" id="pwSubmitBtn" type="button">ဖွင့်မယ် 💖</button>
+      </div>
+    </div>
+
+    <!-- Ending Hug Celebration Modal -->
+    <div class="overlay" id="endingOverlay" role="dialog" aria-modal="true">
+      <div class="letter-card">
+        <div class="wax-seal" style="font-size:26px;">🫂</div>
+        <div class="letter-tag">ဇာတ်သိမ်းပိုင်း • ချစ်ခြင်းမေတ္တာ၏ အောင်ပွဲ</div>
+        <h2 class="letter-title">ကျောက်ရုပ်ကနေ လူပြန်ဖြစ်သွားပြီ 💕</h2>
+        <div style="font-size:52px;margin:6px 0 10px;line-height:1.1;">👧❤️👦</div>
+        <div class="letter-body">မင်းလေးရဲ့ ရဲရင့်မှုနဲ့ မလျှော့သော ကြိုးစားမှုကြောင့် သူ့ရဲ့ နှလုံးသားလေး ပြန်လည်ရှင်သန်လာပါပြီ။
+
+ကျောက်ရုပ်ဘဝကနေ လူပြန်ဖြစ်လာတဲ့ ကောင်လေးက မင်းလေးကို တင်းတင်းကျပ်ကျပ် ပြန်ဖက်ထားလိုက်ပါတယ်...
+
+“အဝေးကြီးကနေ ငါ့ဆီ ရောက်အောင် လာပေးလို့ ကျေးဇူးအများကြီးတင်ပါတယ်နော်... အခုကစပြီး မင်းဘေးနားကနေ ဘယ်တော့မှ မခွဲတော့ဘူး။”</div>
+        <div class="letter-sign">— အမြဲတမ်း ချစ်လျက် 💕</div>
+        <button class="primary-btn" id="endingCloseBtn" type="button">ပျော်ရွှင်စွာ ပိတ်မယ် ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =====================================================================
+     * 🌟 STORY_CHAPTERS — အခန်းအသစ်ထပ်တိုးချင်ရင် ဒီနေရာမှာပဲ ထပ်ဖြည့်ပါ!
+     * =====================================================================
+     * အခန်းအသစ်တစ်ခန်း ထပ်ထည့်ဖို့ အောက်က object တစ်ခုလုံးကို copy ကူးပြီး
+     * id, title, notes, lanterns, riddle, trees တွေကို စိတ်ကြိုက်ပြင်လိုက်ရုံပါပဲ။
+     */
+    const STORY_CHAPTERS = [
+      {
+        id: "ch1",
+        badge: "🌲 အခန်း (၁) • မှော်တောအုပ်",
+        title: "အခန်း (၁) — မီးပုံးများနိုးထရာ တောအုပ်",
+        subtitle: "ကြယ်ပွင့်မီးပုံး ၃ လုံးထွန်းပြီး လျှို့ဝှက်စာတို ၃ စောင်ကို ရှာဖတ်ပါ",
+        worldWidth: 1500,
+        worldHeight: 1120,
+        theme: {
+          groundA: "#1b3a30",
+          groundB: "#153027",
+          path: "#5e503f",
+          pathEdge: "#3e372b",
+          water: "#2c6d75",
+          waterShine: "#7bd7de",
+          treeDark: "#102820",
+          treeMid: "#1e4b3c",
+          treeLight: "#3b7c5e",
+          firefly: "#ffe596",
+          accent: "#f8b4c8"
+        },
+        spawn: { x: 750, y: 890 },
+        objectiveText: "မီးပုံး ၃ လုံးထွန်းပြီး တံခါးစောင့်မှော်ယုန်လေးဆီ သွားပါ",
+        // ရေအိုင် / စမ်းချောင်း
+        ponds: [
+          { x: 320, y: 690, rx: 145, ry: 88 }
+        ],
+        // လျှောက်လမ်း အလှ
+        paths: [
+          { x1: 750, y1: 940, x2: 750, y2: 200, w: 68 },
+          { x1: 750, y1: 600, x2: 1180, y2: 520, w: 50 },
+          { x1: 750, y1: 580, x2: 390, y2: 520, w: 50 },
+          { x1: 750, y1: 350, x2: 1120, y2: 280, w: 46 }
+        ],
+        // သစ်ပင်များ (အပင်နားကပ်ရင် ဖြတ်မရဘူး)
+        trees: [
+          { x: 140, y: 180, r: 58 }, { x: 290, y: 150, r: 52 }, { x: 470, y: 160, r: 60 },
+          { x: 1020, y: 150, r: 58 }, { x: 1210, y: 170, r: 62 }, { x: 1360, y: 260, r: 56 },
+          { x: 120, y: 390, r: 60 }, { x: 1360, y: 470, r: 58 }, { x: 1380, y: 740, r: 60 },
+          { x: 140, y: 880, r: 60 }, { x: 340, y: 960, r: 56 }, { x: 560, y: 980, r: 52 },
+          { x: 960, y: 980, r: 54 }, { x: 1190, y: 940, r: 60 }, { x: 560, y: 420, r: 44 },
+          { x: 980, y: 410, r: 46 }, { x: 560, y: 740, r: 42 }, { x: 980, y: 730, r: 48 },
+          { x: 1250, y: 690, r: 46 }
+        ],
+        // အလှမှိုလေးတွေနဲ့ ပန်းခင်းလေးတွေ
+        flowers: [
+          { x: 640, y: 840, c: "#f9c6d6" }, { x: 860, y: 830, c: "#ffe596" },
+          { x: 460, y: 600, c: "#a6f0de" }, { x: 1070, y: 580, c: "#f9c6d6" },
+          { x: 420, y: 360, c: "#ffe596" }, { x: 1060, y: 330, c: "#c9c4ff" },
+          { x: 650, y: 290, c: "#f9c6d6" }, { x: 840, y: 280, c: "#a6f0de" }
+        ],
+        // ကြယ်ပွင့်မီးပုံးများ (Puzzle 1)
+        lanterns: [
+          { id: "ch1_l1", x: 360, y: 500, label: "စမ်းချောင်းမီးပုံး" },
+          { id: "ch1_l2", x: 1190, y: 520, label: "ပန်းခင်းမီးပုံး" },
+          { id: "ch1_l3", x: 1130, y: 270, label: "ဆုတောင်းပင်မီးပုံး" }
+        ],
+        // ဖတ်စရာ စာတိုလေးများ (စိတ်ကြိုက် ပြင်ရေးနိုင်ပါတယ်)
+        notes: [
+          {
+            id: "ch1_n1",
+            x: 615,
+            y: 800,
+            kind: "mailbox",
+            tag: "စာတိုလေး (၁) • အဝင်လမ်း",
+            title: "တောအုပ်ထဲမှ ကြိုဆိုပါတယ်",
+            body: "ဟေး... ဒီမှော်တောအုပ်လေးကို မင်းလေးအတွက်ပဲ သီးသန့်ဖန်တီးထားတာ။\n\nလမ်းလျှောက်ရင်း ပျောက်နေတဲ့ မီးပုံးလေး ၃ လုံးကို ထွန်းပေးပါဦးနော်။ တောအုပ်ထဲက ထောင့်လေးတွေမှာ မင်းအတွက် စာတိုလေးတွေလည်း ဖွက်ထားတယ်။",
+            sign: "— မင်းကို ချစ်တဲ့သူ"
+          },
+          {
+            id: "ch1_n2",
+            x: 430,
+            y: 590,
+            kind: "bottle",
+            tag: "စာတိုလေး (၂) • စမ်းချောင်းနား",
+            title: "အေးချမ်းတဲ့ နေ့ရက်လေးတွေ",
+            body: "ဒီစမ်းချောင်းလေးလိုပဲ မင်းဘေးနားမှာရှိရတဲ့ အချိန်တိုင်းက တိတ်တဆိတ်နဲ့ အေးချမ်းနေတတ်တယ်။\n\nမင်းပြုံးလိုက်တဲ့အချိန်တိုင်း ကိုယ့်ကမ္ဘာလေးကလည်း မီးပုံးလေးတွေ ထွန်းလိုက်သလို လင်းသွားတတ်တာ သိလား။",
+            sign: "— အမြဲဘေးမှာ ရှိမယ့်သူ"
+          },
+          {
+            id: "ch1_n3",
+            x: 1195,
+            y: 410,
+            kind: "stump",
+            tag: "စာတိုလေး (၃) • ပန်းခင်းထောင့်",
+            title: "ကျေးဇူးတင်ပါတယ်",
+            body: "ပင်ပန်းတဲ့နေ့တွေမှာလည်း ကိုယ့်ဆီပြန်လာပေးလို့၊ ဘာမဟုတ်တဲ့ အရာလေးတွေအတွက်ပါ အတူတူ ရယ်မောပေးလို့ ကျေးဇူးတင်ပါတယ်။\n\nဒီစာတိုလေးဖတ်ပြီးရင် မြောက်ဘက်က မှော်ယုန်လေးဆီ သွားလိုက်ပါနော်။",
+            sign: "— မင်းရဲ့ တစ်ယောက်တည်းသောသူ"
+          }
+        ],
+        // တံခါးစောင့် မှော်ယုန်လေး + မေးခွန်း (စိတ်ကြိုက် မေးခွန်းပြောင်းနိုင်)
+        guardian: {
+          x: 750,
+          y: 235,
+          name: "တောစောင့်မှော်ယုန်လေး",
+          emoji: "🐰",
+          requiresLanterns: true,
+          riddleTitle: "🐰 တောစောင့်မှော်ယုန်လေး၏ မေးခွန်း",
+          riddleQuestion: "မီးပုံးလေးတွေ အားလုံး လင်းသွားပြီပဲ!\n\nဒီလျှို့ဝှက်တံခါး ဖွင့်ဖို့ မေးခွန်းလေးတစ်ခု ဖြေပေးပါဦး —\n“ကိုယ့်အတွက် ဒီတောအုပ်ထဲမှာ အလင်းဆုံးအရာက ဘာလဲ?”",
+          choices: [
+            { text: "ကြယ်ပွင့်မီးပုံးလေးတွေ", correct: false, hint: "မီးပုံးတွေထက်တောင် ပိုလင်းတဲ့အရာလေး ရှိသေးတယ်နော်..." },
+            { text: "မင်းလေးရဲ့ အပြုံး", correct: true },
+            { text: "ကောင်းကင်ပေါ်က လမင်းကြီး", correct: false, hint: "အနီးဆုံးက အလင်းရောင်လေးကို စဉ်းစားကြည့်ပါဦး 💕" }
+          ]
+        },
+        gate: { x: 750, y: 150, nextChapterId: "ch2" }
+      },
+
+      {
+        id: "ch2",
+        badge: "🌌 အခန်း (၂) • ကြယ်ရောင်ရေကန်",
+        title: "အခန်း (၂) — ကြယ်ရောင်ရေကန်",
+        subtitle: "မှော်ကျောက်တုံးလေး ၃ တုံးကို အစဉ်လိုက် (၁ → ၂ → ၃) ထိပြီး စာတိုလေးတွေ ဖတ်ပါ",
+        worldWidth: 1450,
+        worldHeight: 1080,
+        theme: {
+          groundA: "#1c2d3d",
+          groundB: "#162433",
+          path: "#4f5568",
+          pathEdge: "#313647",
+          water: "#214b70",
+          waterShine: "#9ae3ff",
+          treeDark: "#121f30",
+          treeMid: "#1e3752",
+          treeLight: "#3b6591",
+          firefly: "#b9ebff",
+          accent: "#ffd4a3"
+        },
+        spawn: { x: 725, y: 890 },
+        objectiveText: "နံပါတ် ၁ → ၂ → ၃ ကျောက်တုံးလေးတွေကို အစဉ်လိုက် ထိလိုက်ပါ",
+        ponds: [
+          { x: 725, y: 510, rx: 225, ry: 120 }
+        ],
+        paths: [
+          { x1: 725, y1: 930, x2: 725, y2: 675, w: 62 },
+          { x1: 725, y1: 730, x2: 330, y2: 520, w: 48 },
+          { x1: 725, y1: 730, x2: 1120, y2: 520, w: 48 },
+          { x1: 330, y1: 520, x2: 430, y2: 260, w: 46 },
+          { x1: 1120, y1: 520, x2: 1020, y2: 260, w: 46 },
+          { x1: 430, y1: 260, x2: 1020, y2: 260, w: 50 }
+        ],
+        trees: [
+          { x: 150, y: 180, r: 58 }, { x: 290, y: 150, r: 52 }, { x: 1180, y: 170, r: 58 },
+          { x: 1320, y: 270, r: 56 }, { x: 120, y: 450, r: 58 }, { x: 1340, y: 510, r: 58 },
+          { x: 160, y: 840, r: 62 }, { x: 380, y: 940, r: 54 }, { x: 1080, y: 930, r: 56 },
+          { x: 1300, y: 810, r: 60 }, { x: 520, y: 780, r: 38 }, { x: 940, y: 780, r: 38 }
+        ],
+        flowers: [
+          { x: 460, y: 690, c: "#b9ebff" }, { x: 980, y: 690, c: "#ffd4a3" },
+          { x: 310, y: 390, c: "#f9c6d6" }, { x: 1130, y: 390, c: "#b9ebff" },
+          { x: 560, y: 210, c: "#ffe596" }, { x: 890, y: 210, c: "#f9c6d6" }
+        ],
+        // ကျောက်တုံး အစဉ်လိုက် Puzzle (order: 1, 2, 3)
+        lanterns: [
+          { id: "ch2_l1", x: 330, y: 520, label: "ကျောက်တုံး (၁)", order: 1 },
+          { id: "ch2_l2", x: 1120, y: 520, label: "ကျောက်တုံး (၂)", order: 2 },
+          { id: "ch2_l3", x: 430, y: 260, label: "ကျောက်တုံး (၃)", order: 3 }
+        ],
+        notes: [
+          {
+            id: "ch2_n1",
+            x: 860,
+            y: 770,
+            kind: "mailbox",
+            tag: "စာတိုလေး (၁) • ရေကန်နား",
+            title: "ကြယ်ရောင်တွေ ပြန်လင်းတဲ့နေရာ",
+            body: "အခန်း (၂) ကို ရောက်လာပြီနော်!\n\nဒီရေကန်လေးပတ်လည်မှာ ၁ → ၂ → ၃ လို့ နံပါတ်တပ်ထားတဲ့ မှော်ကျောက်တုံးလေးတွေ ရှိတယ်။ အစဉ်လိုက်လေး ထိပေးလိုက်ရင် ရေကန်မြောက်ဘက်က နောက်ဆုံးစာတိုလေး ပွင့်လာမယ်။",
+            sign: "— မင်းရဲ့ ခရီးဖော်"
+          },
+          {
+            id: "ch2_n2",
+            x: 1090,
+            y: 350,
+            kind: "bottle",
+            tag: "စာတိုလေး (၂) • အရှေ့ဘက်ကမ်း",
+            title: "နောင်လာမယ့် နေ့ရက်တွေ",
+            body: "ဒီဂိမ်းလေးက အခု အခန်း (၂) ပဲ ရှိသေးပေမဲ့၊ မင်းလေး ပျော်မယ်ဆိုရင် အခန်း (၃)၊ (၄)၊ (၅)... အများကြီး ဆက်ရေးပေးသွားမယ်နော်။\n\nကိုယ်တို့ရဲ့ တကယ့်အမှတ်တရတွေလိုပဲ ဘယ်တော့မှ မပြီးသွားစေချင်ဘူး။",
+            sign: "— အမြဲတမ်း ချစ်လျက်"
+          }
+        ],
+        guardian: {
+          x: 725,
+          y: 230,
+          name: "ကြယ်ရောင်စာတိုလေး",
+          emoji: "💖",
+          requiresLanterns: true,
+          isEndingNote: true,
+          unlockNextChapterId: "ch3",
+          finalNote: {
+            id: "ch2_final",
+            tag: "အခန်း (၂) • အမှတ်တရစာတို",
+            title: "ဒီအထိ လျှောက်လာပေးလို့ ကျေးဇူးပါ 💕",
+            body: "မှော်တောအုပ်ထဲက မီးပုံးလေးတွေရော၊ ကြယ်ရောင်ရေကန်က ကျောက်တုံးလေးတွေရော အားလုံး လင်းသွားပြီ။\n\nမြောက်ဘက်က မှော်တံခါးလေး ပွင့်သွားပြီနော်... အခန်း (၃) ပန်းနုရောင် ဆုတောင်းပန်းခြံဆီ ဆက်သွားကြည့်ပါဦး!",
+            sign: "— မင်းကို အရမ်းချစ်တဲ့သူ"
+          }
+        },
+        gate: { x: 725, y: 150, nextChapterId: "ch3" }
+      },
+
+      {
+        id: "ch3",
+        badge: "🌸 အခန်း (၃) • ဆုတောင်းပန်းခြံ",
+        title: "အခန်း (၃) — ပန်းနုရောင် ဆုတောင်းပန်းခြံ",
+        subtitle: "ပန်းခြံထဲက မီးပုံး ၃ လုံးထွန်း၊ စာတို ၃ စောင်ဖတ်ပြီး မှော်ကြောင်ဖြူလေးနဲ့ တွေ့ပါ",
+        worldWidth: 1520,
+        worldHeight: 1120,
+        theme: {
+          groundA: "#2d2438",
+          groundB: "#211a2b",
+          path: "#6e5566",
+          pathEdge: "#473441",
+          water: "#3b4e78",
+          waterShine: "#f8c9de",
+          treeDark: "#382135",
+          treeMid: "#824566",
+          treeLight: "#f4a8c4",
+          firefly: "#ffd8e8",
+          accent: "#ffe0a3"
+        },
+        spawn: { x: 760, y: 920 },
+        objectiveText: "ပန်းခြံထဲက မီးပုံး ၃ လုံးထွန်းပြီး မှော်ကြောင်ဖြူလေးဆီ သွားပါ",
+        ponds: [
+          { x: 350, y: 420, rx: 120, ry: 82 },
+          { x: 1170, y: 430, rx: 120, ry: 82 }
+        ],
+        paths: [
+          { x1: 760, y1: 950, x2: 760, y2: 200, w: 66 },
+          { x1: 760, y1: 680, x2: 330, y2: 650, w: 48 },
+          { x1: 760, y1: 680, x2: 1190, y2: 650, w: 48 },
+          { x1: 330, y1: 650, x2: 520, y2: 280, w: 44 },
+          { x1: 1190, y1: 650, x2: 1000, y2: 280, w: 44 },
+          { x1: 520, y1: 280, x2: 1000, y2: 280, w: 48 }
+        ],
+        trees: [
+          { x: 150, y: 180, r: 62 }, { x: 330, y: 150, r: 54 }, { x: 540, y: 150, r: 48 },
+          { x: 990, y: 150, r: 48 }, { x: 1190, y: 160, r: 58 }, { x: 1370, y: 240, r: 60 },
+          { x: 120, y: 440, r: 58 }, { x: 1400, y: 460, r: 58 }, { x: 140, y: 780, r: 60 },
+          { x: 1380, y: 790, r: 62 }, { x: 360, y: 950, r: 56 }, { x: 560, y: 980, r: 50 },
+          { x: 960, y: 980, r: 52 }, { x: 1170, y: 950, r: 56 }, { x: 580, y: 510, r: 46 },
+          { x: 940, y: 510, r: 46 }, { x: 760, y: 450, r: 40 }
+        ],
+        flowers: [
+          { x: 640, y: 840, c: "#ffc9de" }, { x: 880, y: 840, c: "#ffe5a3" },
+          { x: 430, y: 730, c: "#ffc9de" }, { x: 1090, y: 730, c: "#c9e8ff" },
+          { x: 510, y: 390, c: "#ffe5a3" }, { x: 1010, y: 390, c: "#ffc9de" },
+          { x: 650, y: 230, c: "#ffd8e8" }, { x: 870, y: 230, c: "#ffd8e8" }
+        ],
+        lanterns: [
+          { id: "ch3_l1", x: 330, y: 650, label: "အနောက်ပန်းခြံ မီးပုံး" },
+          { id: "ch3_l2", x: 1190, y: 650, label: "အရှေ့ပန်းခြံ မီးပုံး" },
+          { id: "ch3_l3", x: 760, y: 580, label: "အလယ်ဆုတောင်းမီးပုံး" }
+        ],
+        notes: [
+          {
+            id: "ch3_n1",
+            x: 620,
+            y: 780,
+            kind: "mailbox",
+            tag: "စာတိုလေး (၁) • ပန်းခြံအဝင်",
+            title: "ပန်းနုရောင်ညချမ်းလေး",
+            body: "အခန်း (၃) ပန်းနုရောင် ဆုတောင်းပန်းခြံထဲကို ရောက်လာပြီနော် 🌸\n\nဒီနေရာလေးက မင်းလေးအတွက် အေးချမ်းပြီး ပျော်ရွှင်စရာတွေချည်း စုဆောင်းထားတဲ့ ပန်းခြံလေးပါ။",
+            sign: "— မင်းကို ချစ်တဲ့သူ"
+          },
+          {
+            id: "ch3_n2",
+            x: 420,
+            y: 550,
+            kind: "bottle",
+            tag: "စာတိုလေး (၂) • အနောက်ရေကန်နား",
+            title: "မင်းရဲ့ ကြိုးစားမှုလေးတွေ",
+            body: "တစ်ခါတစ်လေ ပင်ပန်းပြီး အားငယ်သလို ခံစားရတဲ့အခါတိုင်း မင်းဘယ်လောက်တော်လဲ၊ ဘယ်လောက်အထိ ကောင်းကောင်းဖြတ်သန်းခဲ့လဲဆိုတာ ပြန်သတိရပေးပါနော်။\n\nကိုယ်ကတော့ အမြဲ မင်းဘက်ကနေ ဂုဏ်ယူနေတဲ့သူပါ။",
+            sign: "— မင်းရဲ့ အားပေးဖော်"
+          },
+          {
+            id: "ch3_n3",
+            x: 1110,
+            y: 550,
+            kind: "stump",
+            tag: "စာတိုလေး (၃) • အရှေ့ရေကန်နား",
+            title: "အတူတူ သွားချင်တဲ့ နေရာတွေ",
+            body: "ဒီပန်းခြံလေးထဲမှာ အတူတူ လျှောက်လည်သလိုပဲ၊ တကယ့်လက်တွေ့ဘဝထဲမှာလည်း မင်းသွားချင်တဲ့ နေရာတွေ၊ စားချင်တဲ့ မုန့်တွေ အတူတူ လိုက်ပို့ချင်သေးတယ်။\n\nမီးပုံးလေးတွေ အားလုံးလင်းရင် မြောက်ဘက်က မှော်ကြောင်ဖြူလေးဆီ သွားလိုက်ပါနော်။",
+            sign: "— အမြဲတူတူ ရှိချင်သူ"
+          }
+        ],
+        guardian: {
+          x: 760,
+          y: 235,
+          name: "မှော်ကြောင်ဖြူလေး",
+          emoji: "🐱",
+          requiresLanterns: true,
+          riddleTitle: "🐱 မှော်ကြောင်ဖြူလေး၏ ဆုတောင်း",
+          riddleQuestion: "မီးပုံးလေးတွေ အားလုံး ပန်းရောင်လင်းသွားပြီ!\n\nနောက်ဆုံး ဆုတောင်းစာလွှာကို ဖတ်ဖို့ ဒီမေးခွန်းလေး ရွေးပေးပါဦး —\n“ကိုယ်တို့ အနာဂတ်မှာ အမြဲလိုချင်ဆုံးအရာက ဘာဖြစ်မလဲ?”",
+          choices: [
+            { text: "အေးအေးချမ်းချမ်းနဲ့ အမြဲတူတူ ရှိနေရတာ", correct: true },
+            { text: "ကိတ်မုန့်တွေ အများကြီး စားရတာ", correct: false, hint: "အဲဒါလည်း ကောင်းပေမဲ့ ပိုအရေးကြီးတာလေး ရှိသေးတယ်နော် 🤭" },
+            { text: "နေ့တိုင်း အိပ်ရာနောက်ကျမှ ထရတာ", correct: false, hint: "ပန်းခြံလေးထဲက အချစ်ဆုံးအဖြေကို ရွေးကြည့်ပါဦး 💕" }
+          ],
+          rewardNote: {
+            id: "ch3_final",
+            tag: "အခန်း (၃) • ဆုတောင်းစာလွှာ",
+            title: "မင်းလေးအတွက် အမြဲတမ်း 🌸💕",
+            body: "အခန်း (၁) မှော်တောအုပ်ကနေ အခန်း (၃) ပန်းနုရောင် ဆုတောင်းပန်းခြံအထိ အတူတူ လျှောက်လာပေးလို့ ကျေးဇူးအများကြီးတင်ပါတယ်။\n\nမြောက်ဘက်က မှော်တံခါး ပွင့်သွားပြီနော်... ရှေ့ဆက်ပြီး အခန်း (၄) ဆီ သွားလိုက်ပါ!",
+            sign: "— မင်းကို အရမ်းချစ်တဲ့သူ"
+          }
+        },
+        gate: { x: 760, y: 150, nextChapterId: "ch4" }
+      },
+
+      {
+        id: "ch4",
+        badge: "🏞️ အခန်း (၄) • စမ်းချောင်းနဲ့ ရေတံခွန်",
+        title: "အခန်း (၄) — ရေတံခွန်နှင့် စမ်းချောင်း",
+        subtitle: "စမ်းချောင်းကို ဖြတ်ကူးဖို့ ကိုယ်တိုင်စူးစမ်းရှာဖွေပါ",
+        worldWidth: 1520,
+        worldHeight: 1120,
+        noHints: true,
+        theme: {
+          groundA: "#1d3d33",
+          groundB: "#142c25",
+          path: "#5c4d3e",
+          pathEdge: "#3b3227",
+          water: "#256e85",
+          waterShine: "#9ae7f5",
+          treeDark: "#0f271e",
+          treeMid: "#1e4d3a",
+          treeLight: "#3b8061",
+          firefly: "#d8ffe8",
+          accent: "#f8b4c8"
+        },
+        spawn: { x: 760, y: 920 },
+        objectiveText: "",
+        ponds: [],
+        // စမ်းချောင်း (တံတားမခင်းရသေးရင် ကူးမရ)
+        stream: { y: 505, height: 115, bridgeX: 760, bridgeW: 116 },
+        // ရေတံခွန် (နိပ်/ထိလိုက်ရင် ဓားရမယ် - စာလမ်းညွှန်မထား)
+        waterfall: { x: 290, y: 690, r: 58 },
+        // ဓားမရခင် ကမ်းစပ်နားမှာ ကောက်ရမယ့် လွယ်အိတ်နဲ့ လမ်းညွှန်စာအုပ်
+        groundBag: { x: 645, y: 695 },
+        // ထင်းခုတ်ရမယ့် သစ်ပင် (ဓားရမှ ခုတ်လို့ရမယ်)
+        chopTree: { x: 1190, y: 760, r: 56 },
+        paths: [
+          { x1: 760, y1: 960, x2: 760, y2: 180, w: 64 },
+          { x1: 760, y1: 770, x2: 330, y2: 740, w: 46 },
+          { x1: 760, y1: 770, x2: 1180, y2: 760, w: 46 }
+        ],
+        trees: [
+          { x: 130, y: 180, r: 60 }, { x: 320, y: 170, r: 54 }, { x: 520, y: 165, r: 52 },
+          { x: 1000, y: 165, r: 54 }, { x: 1210, y: 175, r: 60 }, { x: 1390, y: 260, r: 58 },
+          { x: 130, y: 390, r: 58 }, { x: 1380, y: 400, r: 58 },
+          { x: 130, y: 830, r: 60 }, { x: 340, y: 960, r: 56 }, { x: 560, y: 990, r: 50 },
+          { x: 960, y: 990, r: 52 }, { x: 1180, y: 960, r: 56 }, { x: 1390, y: 850, r: 60 }
+        ],
+        flowers: [
+          { x: 640, y: 840, c: "#ffe596" }, { x: 880, y: 840, c: "#f9c6d6" },
+          { x: 470, y: 820, c: "#a6f0de" }, { x: 1030, y: 830, c: "#ffe596" },
+          { x: 630, y: 350, c: "#f9c6d6" }, { x: 890, y: 350, c: "#a6f0de" }
+        ],
+        lanterns: [],
+        notes: [],
+        bridgeMessage: {
+          id: "ch4_bridge_msg",
+          tag: "တံတားခင်းပြီးပါပြီ 💕",
+          title: "ချစ်ခြင်းမေတ္တာအတွက် ဆက်ကြိုးစားပါ",
+          body: "ကိုယ့်အားကိုယ်ကိုးပြီး စမ်းချောင်းကြီးကို ဖြတ်ကူးနိုင်တဲ့ တံတားလေးကို မင်းလေး ခင်းလိုက်နိုင်ပြီနော်။\n\nအခက်အခဲတွေ ဘယ်လောက်ပဲ ကြုံရပါစေ၊ ချစ်ခြင်းမေတ္တာတွေအတွက် အားမလျှော့ဘဲ ဆက်ကြိုးစားသွားပါ။ မင်းရဲ့ရှေ့မှာ ကောင်လေးက စောင့်နေပါတယ်... 💕",
+          sign: "— မင်းရဲ့ ရဲရင့်မှုကို ယုံကြည်သူ"
+        },
+        guardian: null,
+        gate: { x: 760, y: 175, nextChapterId: "ch5" }
+      },
+
+      {
+        id: "ch5",
+        badge: "🦁 အခန်း (၅) • ခြင်္သေ့အုပ်နဲ့ ကျောက်ရုပ်",
+        title: "အခန်း (၅) — ခြင်္သေ့အုပ်နှင့် ရင်ဆိုင်ခြင်း",
+        subtitle: "လွယ်အိတ်ထဲက ဓားနဲ့ ခြင်္သေ့အုပ်ကို ရင်ဆိုင်ပြီး ကျောက်ရုပ်ကောင်လေးဆီ သွားပါ",
+        worldWidth: 1520,
+        worldHeight: 1120,
+        theme: {
+          groundA: "#3c3124",
+          groundB: "#292018",
+          path: "#6c563f",
+          pathEdge: "#443627",
+          water: "#335c69",
+          waterShine: "#9ae3ff",
+          treeDark: "#2a2016",
+          treeMid: "#5a4229",
+          treeLight: "#8a683c",
+          firefly: "#ffdca3",
+          accent: "#ff9e80"
+        },
+        spawn: { x: 760, y: 930 },
+        objectiveText: "ဓားနဲ့ ခြင်္သေ့အုပ်ကို ရင်ဆိုင်ပြီး မြောက်ဘက်က ကျောက်ရုပ်ကောင်လေးဆီ သွားပါ",
+        ponds: [],
+        paths: [
+          { x1: 760, y1: 960, x2: 760, y2: 190, w: 72 },
+          { x1: 420, y1: 600, x2: 1100, y2: 600, w: 50 }
+        ],
+        trees: [
+          { x: 140, y: 180, r: 58 }, { x: 330, y: 165, r: 54 }, { x: 520, y: 165, r: 48 },
+          { x: 1000, y: 165, r: 50 }, { x: 1200, y: 175, r: 58 }, { x: 1380, y: 260, r: 58 },
+          { x: 120, y: 450, r: 58 }, { x: 1390, y: 460, r: 58 },
+          { x: 140, y: 800, r: 60 }, { x: 340, y: 960, r: 54 }, { x: 1180, y: 960, r: 56 },
+          { x: 1380, y: 810, r: 60 }
+        ],
+        flowers: [
+          { x: 640, y: 840, c: "#ffdca3" }, { x: 880, y: 840, c: "#ff9e80" },
+          { x: 590, y: 280, c: "#ffd8e8" }, { x: 930, y: 280, c: "#ffd8e8" }
+        ],
+        lanterns: [],
+        notes: [],
+        lions: [
+          { id: "lion1", x: 560, y: 610, homeX: 560, homeY: 610, hp: 3, maxHp: 3, hitFlash: 0, knockX: 0, knockY: 0 },
+          { id: "lion2", x: 960, y: 600, homeX: 960, homeY: 600, hp: 3, maxHp: 3, hitFlash: 0, knockX: 0, knockY: 0 },
+          { id: "lion3", x: 760, y: 460, homeX: 760, homeY: 460, hp: 4, maxHp: 4, hitFlash: 0, knockX: 0, knockY: 0 }
+        ],
+        statue: {
+          x: 760,
+          y: 230,
+          name: "ကျောက်ရုပ်ကောင်လေး",
+          note: {
+            id: "ch5_statue_msg",
+            tag: "အခန်း (၅) • ကျောက်ရုပ်ကောင်လေး",
+            title: "သူ့နှလုံးသားကို ရှာဖွေပေးပါ 🤍",
+            body: "ခြင်္သေ့အုပ်ကြီးကို သတ္တိရှိရှိ ရင်ဆိုင်ပြီး သူ့ဆီ ရောက်လာနိုင်ခဲ့ပြီနော်...\n\nဒါပေမဲ့ သူက အခု ကျောက်ရုပ်ဖြစ်နေပါသေးတယ်။ မြောက်ဘက်က တံခါးပွင့်သွားပြီ—အခန်း (၆) ကို ဆက်သွားပြီး သူ့ရဲ့ နှလုံးသားလေးကို ရှာဖွေပေးပါ 💕",
+            sign: "— အခန်း (၆) နှလုံးသားရှာပုံတော်သို့"
+          }
+        },
+        guardian: null,
+        gate: { x: 760, y: 140, nextChapterId: "ch6" }
+      },
+
+      {
+        id: "ch6",
+        badge: "❤️ အခန်း (၆) • နှလုံးသားရှာပုံတော်",
+        title: "အခန်း (၆) — နှလုံးသားရှာပုံတော် (ဇာတ်သိမ်း)",
+        subtitle: "လမ်းညွှန်စာအုပ်လေးအတိုင်း သဲလွန်စတွေ ဖြေရှင်းပြီး ကောင်လေးကို ကယ်တင်ပါ",
+        worldWidth: 1620,
+        worldHeight: 1200,
+        theme: {
+          groundA: "#223b38",
+          groundB: "#172928",
+          path: "#635344",
+          pathEdge: "#3e342b",
+          water: "#266f87",
+          waterShine: "#a6ebff",
+          treeDark: "#122926",
+          treeMid: "#235249",
+          treeLight: "#458a76",
+          firefly: "#ffe3a8",
+          accent: "#ff99b8"
+        },
+        spawn: { x: 810, y: 1000 },
+        objectiveText: "စမ်းချောင်းမှာ ရေပြန်သောက်ပြီး ရေတံခွန်ရှိရာ တောင်ပေါ်ဂူဆီ သွားပါ",
+        ponds: [
+          { x: 520, y: 920, rx: 118, ry: 68 } // စမ်းချောင်း (ရေသောက်ရမယ့်နေရာ)
+        ],
+        paths: [
+          { x1: 810, y1: 1040, x2: 810, y2: 200, w: 62 },
+          { x1: 810, y1: 920, x2: 560, y2: 920, w: 46 },
+          { x1: 810, y1: 720, x2: 260, y2: 340, w: 50 },
+          { x1: 810, y1: 720, x2: 1270, y2: 720, w: 48 },
+          { x1: 810, y1: 420, x2: 1240, y2: 400, w: 46 }
+        ],
+        trees: [
+          { x: 110, y: 160, r: 54 }, { x: 520, y: 170, r: 50 }, { x: 1110, y: 170, r: 54 },
+          { x: 1470, y: 240, r: 58 }, { x: 1480, y: 540, r: 58 }, { x: 1470, y: 920, r: 60 },
+          { x: 130, y: 690, r: 58 }, { x: 150, y: 980, r: 58 }, { x: 340, y: 1060, r: 52 },
+          { x: 1080, y: 1050, r: 54 }, { x: 1290, y: 1040, r: 56 }
+        ],
+        flowers: [
+          { x: 690, y: 860, c: "#ffd8e8" }, { x: 930, y: 860, c: "#ffe596" },
+          { x: 650, y: 290, c: "#ffd8e8" }, { x: 970, y: 290, c: "#ffd8e8" },
+          { x: 1130, y: 560, c: "#a6ebff" }, { x: 460, y: 540, c: "#ffe596" }
+        ],
+        lanterns: [],
+        notes: [],
+        // အခန်း (၆) ပစ္စည်းများနဲ့ နေရာများ
+        drinkSpot: { x: 520, y: 920 },
+        waterfall6: { x: 260, y: 490 },
+        cave: { x: 260, y: 270 },            // တောင်ပေါ်ဂူ (သော့တွေ့မယ်)
+        statueChest: { x: 810, y: 315 },     // ရုပ်ထုအောက်က သေတ္တာ (သော့နဲ့ဖွင့် -> ကြယ်ရမယ်)
+        brokenWell: { x: 1240, y: 400 },     // ရေတွင်းပျက်ဘေးက ကြယ်နေရာ (ကြယ်ထည့် -> စာပေါ် -> မီးသွေးပွတ် -> formee)
+        chopTree: { x: 1270, y: 740, r: 54 },// ထင်းခုတ်ရမယ့် သစ်ပင်
+        campfire: { x: 1080, y: 730 },       // ထင်းကို မီးသွေးဖြစ်အောင် လုပ်ရမယ့် မီးဖို
+        pwVault: { x: 1240, y: 230 },        // formee ရိုက်ထည့်ရမယ့် နှလုံးသားသေတ္တာ
+        statue: { x: 810, y: 225, name: "ကျောက်ရုပ်ကောင်လေး", isFinalCh6: true },
+        guardian: null,
+        gate: null
+      }
+    ];
+
+    /**
+     * =====================================================================
+     * 🔊 Cozy Web Audio Chimes (No external audio files needed)
+     * =====================================================================
+     */
+    const Sound = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, dur = 0.28, type = "sine", vol = 0.08, delay = 0) {
+        if (muted) return;
+        ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      return {
+        unlock: ensureCtx,
+        isMuted: () => muted,
+        toggleMute: () => { muted = !muted; return muted; },
+        lantern: () => {
+          playTone(523.25, 0.35, "sine", 0.09, 0);
+          playTone(659.25, 0.35, "sine", 0.08, 0.08);
+          playTone(783.99, 0.5, "triangle", 0.07, 0.16);
+        },
+        note: () => {
+          playTone(440, 0.3, "sine", 0.07, 0);
+          playTone(554.37, 0.35, "sine", 0.06, 0.09);
+        },
+        wrong: () => {
+          playTone(260, 0.22, "triangle", 0.06, 0);
+          playTone(220, 0.28, "triangle", 0.05, 0.1);
+        },
+        unlockGate: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            playTone(f, 0.55, "sine", 0.08, i * 0.09);
+          });
+        }
+      };
+    })();
+
+    /**
+     * =====================================================================
+     * 💾 Persistent Save State (Safe localStorage)
+     * =====================================================================
+     */
+    const SAVE_KEY = "magic_forest_story_save_v1";
+    const state = {
+      started: false,
+      chapterIndex: 0,
+      litLanterns: {},
+      readNotes: {},
+      unlockedChapters: { ch1: true },
+      gateOpen: {},
+      savedNoteEntries: [],
+      inventory: {},       // { sword: { name, icon, desc, qty }, wood: { ... } }
+      bridgeBuilt: {},     // { ch4: true }
+      choppedTrees: {},    // { ch4: true }
+      defeatedLions: {},   // { lion1: true, ... }
+      gotBag: false,
+      ch6: {
+        drankWater: false,
+        gotKey: false,
+        openedChest: false,
+        placedStar: false,
+        rubbedCharcoal: false,
+        gotHeart: false,
+        revived: false
+      }
+    };
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          Object.assign(state, {
+            litLanterns: parsed.litLanterns || {},
+            readNotes: parsed.readNotes || {},
+            unlockedChapters: Object.assign({ ch1: true }, parsed.unlockedChapters || {}),
+            gateOpen: parsed.gateOpen || {},
+            savedNoteEntries: Array.isArray(parsed.savedNoteEntries) ? parsed.savedNoteEntries : [],
+            inventory: parsed.inventory || {},
+            bridgeBuilt: parsed.bridgeBuilt || {},
+            choppedTrees: parsed.choppedTrees || {},
+            defeatedLions: parsed.defeatedLions || {},
+            gotBag: !!parsed.gotBag,
+            ch6: Object.assign({
+              drankWater: false, gotKey: false, openedChest: false,
+              placedStar: false, rubbedCharcoal: false, gotHeart: false, revived: false
+            }, parsed.ch6 || {})
+          });
+        }
+      } catch (e) {}
+    }
+
+    function persistSave() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          litLanterns: state.litLanterns,
+          readNotes: state.readNotes,
+          unlockedChapters: state.unlockedChapters,
+          gateOpen: state.gateOpen,
+          savedNoteEntries: state.savedNoteEntries,
+          inventory: state.inventory,
+          bridgeBuilt: state.bridgeBuilt,
+          choppedTrees: state.choppedTrees,
+          defeatedLions: state.defeatedLions,
+          gotBag: state.gotBag,
+          ch6: state.ch6
+        }));
+      } catch (e) {}
+    }
+
+    function addItem(key, name, icon, desc, qty = 1) {
+      if (!state.inventory[key]) {
+        state.inventory[key] = { name, icon, desc, qty };
+      } else {
+        state.inventory[key].qty += qty;
+      }
+      persistSave();
+      updateHUD();
+    }
+
+    function hasItem(key) {
+      return !!(state.inventory[key] && state.inventory[key].qty > 0);
+    }
+
+    function openBag() {
+      ui.bagList.innerHTML = "";
+      const keys = Object.keys(state.inventory).filter(k => state.inventory[k] && state.inventory[k].qty > 0);
+      if (keys.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "list-item-sub";
+        empty.style.padding = "12px 4px";
+        empty.textContent = "လွယ်အိတ်ထဲမှာ ပစ္စည်း မရှိသေးပါဘူး။";
+        ui.bagList.appendChild(empty);
+      } else {
+        keys.forEach(k => {
+          const item = state.inventory[k];
+          const card = document.createElement("div");
+          card.className = "list-item";
+          const t = document.createElement("div");
+          t.className = "list-item-title";
+          t.textContent = `${item.icon} ${item.name} × ${item.qty}`;
+          const s = document.createElement("div");
+          s.className = "list-item-sub";
+          s.textContent = item.desc;
+          card.appendChild(t);
+          card.appendChild(s);
+          if (k === "guidebook") {
+            card.style.cursor = "pointer";
+            card.style.borderColor = "rgba(246,211,139,0.55)";
+            card.addEventListener("click", () => {
+              ui.bagOverlay.classList.remove("open");
+              openLetter({
+                id: "guidebook_read",
+                tag: "📘 လမ်းညွှန်စာအုပ်",
+                title: "ခရီးစဉ်လမ်းညွှန်",
+                body: "၁။ ကမ်းစပ်ကို ဖြတ်ဖို့ အနောက်ဘက် ရေတံခွန်ကို ထိပြီး ဓားရှာပါ။\n\n၂။ ဓားနဲ့ အရှေ့ဘက် သစ်ပင်ကို ထင်းခုတ်ပြီး စမ်းချောင်းမှာ တံတားခင်းပါ။\n\n၃။ ခြင်္သေ့အုပ်ကို ဓားနဲ့ ရင်ဆိုင်ပြီး ကျောက်ရုပ်ကောင်လေးဆီ သွားပါ။\n\n၄။ ကျောက်ရုပ်တွေ့ပြီးရင် စမ်းချောင်းမှာ ရေသောက်၊ ရေတံခွန်တောင်ပေါ်ဂူက သော့ယူ၊ ရုပ်ထုအောက်က သေတ္တာဖွင့်ပြီး ကြယ်လေးယူပါ။\n\n၅။ ရေတွင်းပျက်ဘေးက ကြယ်နေရာမှာ ထည့်၊ ထင်းခုတ်ပြီး မီးဖိုမှာ မီးသွေးလုပ်၊ စာလုံးပေါ် ပွတ်ဖတ်ပြီး စကားဝှက်သေတ္တာမှာ ရိုက်ထည့်ကာ အသည်းကို ရယူပါ!",
+                sign: "— မင်းရဲ့ လွယ်အိတ်ထဲက စာအုပ်လေး"
+              });
+            });
+          }
+          ui.bagList.appendChild(card);
+        });
+      }
+      ui.bagOverlay.classList.add("open");
+    }
+
+    function countAliveLions() {
+      return activeLions.filter(l => l.hp > 0).length;
+    }
+
+    /**
+     * =====================================================================
+     * 🎮 Game Engine & Responsive Canvas Setup
+     * =====================================================================
+     */
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const ui = {
+      chapterBtn: document.getElementById("chapterBtn"),
+      lanternCounter: document.getElementById("lanternCounter"),
+      noteCounter: document.getElementById("noteCounter"),
+      hpBadge: document.getElementById("hpBadge"),
+      bagBtn: document.getElementById("bagBtn"),
+      bagOverlay: document.getElementById("bagOverlay"),
+      bagList: document.getElementById("bagList"),
+      bagCloseBtn: document.getElementById("bagCloseBtn"),
+      pwOverlay: document.getElementById("pwOverlay"),
+      pwCloseBtn: document.getElementById("pwCloseBtn"),
+      pwInput: document.getElementById("pwInput"),
+      pwSubmitBtn: document.getElementById("pwSubmitBtn"),
+      endingOverlay: document.getElementById("endingOverlay"),
+      endingCloseBtn: document.getElementById("endingCloseBtn"),
+      notebookBtn: document.getElementById("notebookBtn"),
+      soundBtn: document.getElementById("soundBtn"),
+      objectiveBar: document.getElementById("objectiveBar"),
+      toast: document.getElementById("toast"),
+      joystickZone: document.getElementById("joystickZone"),
+      joystickKnob: document.getElementById("joystickKnob"),
+      actionBtn: document.getElementById("actionBtn"),
+      actionIcon: document.getElementById("actionIcon"),
+      actionLabel: document.getElementById("actionLabel"),
+      actionHint: document.getElementById("actionHint"),
+      titleScreen: document.getElementById("titleScreen"),
+      startBtn: document.getElementById("startBtn"),
+      letterOverlay: document.getElementById("letterOverlay"),
+      letterTag: document.getElementById("letterTag"),
+      letterTitle: document.getElementById("letterTitle"),
+      letterBody: document.getElementById("letterBody"),
+      letterSign: document.getElementById("letterSign"),
+      letterCloseBtn: document.getElementById("letterCloseBtn"),
+      riddleOverlay: document.getElementById("riddleOverlay"),
+      riddleTitle: document.getElementById("riddleTitle"),
+      riddleQuestion: document.getElementById("riddleQuestion"),
+      riddleChoices: document.getElementById("riddleChoices"),
+      riddleCloseBtn: document.getElementById("riddleCloseBtn"),
+      notebookOverlay: document.getElementById("notebookOverlay"),
+      notebookList: document.getElementById("notebookList"),
+      notebookCloseBtn: document.getElementById("notebookCloseBtn"),
+      chapterOverlay: document.getElementById("chapterOverlay"),
+      chapterList: document.getElementById("chapterList"),
+      chapterCloseBtn: document.getElementById("chapterCloseBtn")
+    };
+
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const player = {
+      x: 750,
+      y: 890,
+      vx: 0,
+      vy: 0,
+      speed: 235,
+      facingX: 0,
+      facingY: -1,
+      walkPhase: 0,
+      radius: 17,
+      target: null
+    };
+
+    const camera = { x: 750, y: 890 };
+    const keys = {};
+    const joyVec = { x: 0, y: 0, active: false, pointerId: null };
+    let fireflies = [];
+    let sparkles = [];
+    let toastTimer = null;
+    let nearestInteract = null;
+    let rafId = null;
+    let lastTime = 0;
+    let slashTimer = 0;
+    let playerHp = 3;
+    let playerInvuln = 0;
+    let activeLions = [];
+
+    function getChapter() {
+      return STORY_CHAPTERS[state.chapterIndex] || STORY_CHAPTERS[0];
+    }
+
+    function resize() {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function showToast(msg, duration = 2600) {
+      ui.toast.textContent = msg;
+      ui.toast.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => ui.toast.classList.remove("show"), duration);
+    }
+
+    function spawnSparkles(x, y, color = "#ffe596", count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 35 + Math.random() * 85;
+        sparkles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 20,
+          life: 0.6 + Math.random() * 0.45,
+          maxLife: 1.0,
+          size: 2.5 + Math.random() * 3.5,
+          color
+        });
+      }
+    }
+
+    function initFireflies(ch) {
+      fireflies = [];
+      for (let i = 0; i < 38; i++) {
+        fireflies.push({
+          x: Math.random() * ch.worldWidth,
+          y: Math.random() * ch.worldHeight,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.5 + Math.random() * 0.8,
+          driftX: (Math.random() - 0.5) * 20,
+          driftY: (Math.random() - 0.5) * 16,
+          r: 1.8 + Math.random() * 2.4
+        });
+      }
+    }
+
+    function enterChapter(index, announce = true) {
+      state.chapterIndex = index;
+      const ch = getChapter();
+      player.x = ch.spawn.x;
+      player.y = ch.spawn.y;
+      player.vx = 0;
+      player.vy = 0;
+      player.target = null;
+      camera.x = player.x;
+      camera.y = player.y;
+      initFireflies(ch);
+      playerHp = 3;
+      playerInvuln = 0;
+      if (ch.id === "ch6") {
+        if (state.ch6.revived) {
+          ui.objectiveBar.textContent = "ကျောက်ရုပ်ကောင်လေး လူပြန်ဖြစ်သွားပါပြီ 💕";
+        } else if (state.ch6.gotHeart) {
+          ui.objectiveBar.textContent = "နှလုံးသားလေးရပြီ! မြောက်ဘက်က ကျောက်ရုပ်ကောင်လေးဆီ သွားထည့်ပါ ❤️";
+        } else if (state.ch6.rubbedCharcoal) {
+          ui.objectiveBar.textContent = "လျှို့ဝှက်စာလုံး ‘formee’ ကို တွေ့ပြီ! စကားဝှက်သေတ္တာမှာ ထည့်ပါ";
+        } else if (state.ch6.placedStar) {
+          ui.objectiveBar.textContent = "ထင်းခုတ် → မီးဖိုမှာ မီးသွေးလုပ် → ရေတွင်းပျက်စာလုံးပေါ် ပွတ်ဖတ်ပါ";
+        } else if (state.ch6.openedChest) {
+          ui.objectiveBar.textContent = "ကြယ်လေးကို ရေတွင်းပျက်ဘေးက ကြယ်နေရာမှာ သွားထည့်ပါ ⭐";
+        } else if (state.ch6.gotKey) {
+          ui.objectiveBar.textContent = "သော့ရပြီ! ရုပ်ထုအောက်က သေတ္တာကို သွားဖွင့်ပါ 🗝️";
+        } else if (state.ch6.drankWater) {
+          ui.objectiveBar.textContent = "ရေတံခွန်ရှိရာ တောင်ပေါ်ဂူထဲမှာ သော့သွားရှာပါ ⛰️";
+        } else {
+          ui.objectiveBar.textContent = "စမ်းချောင်းမှာ ရေပြန်သောက်ပြီး ခရီးဆက်ပါ 💧";
+        }
+        return;
+      }
+      if (ch.lions) {
+        activeLions = ch.lions.map(l => ({
+          ...l,
+          hp: state.defeatedLions[l.id] ? 0 : l.maxHp,
+          x: l.homeX,
+          y: l.homeY,
+          hitFlash: 0,
+          knockX: 0,
+          knockY: 0
+        }));
+      } else {
+        activeLions = [];
+      }
+      updateHUD();
+      if (announce) {
+        showToast(`${ch.title} သို့ ရောက်ပါပြီ ✨`, 2800);
+      }
+    }
+
+    function countLitInChapter(ch) {
+      return ch.lanterns.filter(l => !!state.litLanterns[l.id]).length;
+    }
+
+    function countReadInChapter(ch) {
+      return ch.notes.filter(n => !!state.readNotes[n.id]).length;
+    }
+
+    function updateHUD() {
+      const ch = getChapter();
+      const lit = countLitInChapter(ch);
+      const totalL = ch.lanterns.length;
+      const read = countReadInChapter(ch);
+      const totalN = ch.notes.length;
+
+      ui.chapterBtn.textContent = ch.badge;
+      ui.lanternCounter.style.display = totalL > 0 ? "inline-flex" : "none";
+      ui.noteCounter.style.display = totalN > 0 ? "inline-flex" : "none";
+      ui.lanternCounter.textContent = `🏮 ${lit}/${totalL}`;
+      ui.noteCounter.textContent = `💌 ${read}/${totalN}`;
+
+      // Show backpack once the player has received any item (e.g. sword)
+      const hasAnyItem = Object.keys(state.inventory).some(k => state.inventory[k] && state.inventory[k].qty > 0);
+      ui.bagBtn.style.display = hasAnyItem ? "inline-flex" : "none";
+
+      // HP badge in Chapter 5 while lions remain
+      if (ch.lions && countAliveLions() > 0) {
+        ui.hpBadge.style.display = "inline-flex";
+        ui.hpBadge.textContent = "❤️".repeat(Math.max(0, playerHp)) + "🖤".repeat(Math.max(0, 3 - playerHp));
+      } else {
+        ui.hpBadge.style.display = "none";
+      }
+
+      // Strictly NO hints in Chapter 4 until the bridge is built!
+      if (ch.noHints && !state.bridgeBuilt[ch.id]) {
+        ui.objectiveBar.style.display = "none";
+        return;
+      }
+      ui.objectiveBar.style.display = "block";
+
+      if (ch.lions) {
+        const alive = countAliveLions();
+        if (alive > 0) {
+          ui.objectiveBar.textContent = `ခြင်္သေ့အုပ် ကျန်သေးတယ် (${alive}/${activeLions.length}) • ဓားနဲ့ ရင်ဆိုင်ပါ ⚔️`;
+        } else {
+          ui.objectiveBar.textContent = "ခြင်္သေ့အုပ်ကို အောင်နိုင်ပြီ! မြောက်ဘက်က ကျောက်ရုပ်ကောင်လေးဆီ သွားပါ";
+        }
+      } else if (state.bridgeBuilt[ch.id]) {
+        ui.objectiveBar.textContent = "ချစ်ခြင်းမေတ္တာအတွက် အားမလျှော့ဘဲ ဆက်ကြိုးစားပါ 💕";
+      } else if (state.gateOpen[ch.id] && ch.gate) {
+        ui.objectiveBar.textContent = "မြောက်ဘက်က မှော်တံခါး ပွင့်သွားပြီ! အထဲဝင်ကြည့်ပါ ✨";
+      } else if (lit >= totalL && ch.guardian && !ch.guardian.isEndingNote) {
+        ui.objectiveBar.textContent = `${ch.guardian.name} ဆီ သွားပြီး မေးခွန်းဖြေပါ`;
+      } else if (lit >= totalL && ch.guardian && ch.guardian.isEndingNote) {
+        ui.objectiveBar.textContent = "ရေကန်မြောက်ဘက်က နောက်ဆုံးစာတိုလေးဆီ သွားပါ 💖";
+      } else {
+        ui.objectiveBar.textContent = ch.objectiveText;
+      }
+    }
+
+    function anyModalOpen() {
+      return (
+        !ui.titleScreen.classList.contains("hidden") ||
+        ui.letterOverlay.classList.contains("open") ||
+        ui.riddleOverlay.classList.contains("open") ||
+        ui.notebookOverlay.classList.contains("open") ||
+        ui.chapterOverlay.classList.contains("open") ||
+        ui.bagOverlay.classList.contains("open") ||
+        ui.pwOverlay.classList.contains("open") ||
+        ui.endingOverlay.classList.contains("open")
+      );
+    }
+
+    function openLetter(note) {
+      Sound.note();
+      ui.letterTag.textContent = note.tag || "အမှတ်တရ စာတို";
+      ui.letterTitle.textContent = note.title;
+      ui.letterBody.textContent = note.body;
+      ui.letterSign.textContent = note.sign || "";
+      ui.letterOverlay.classList.add("open");
+
+      if (note.id && !state.readNotes[note.id]) {
+        state.readNotes[note.id] = true;
+        if (!state.savedNoteEntries.some(e => e.id === note.id)) {
+          state.savedNoteEntries.push({
+            id: note.id,
+            tag: note.tag || "",
+            title: note.title,
+            body: note.body,
+            sign: note.sign || ""
+          });
+        }
+        persistSave();
+        updateHUD();
+      }
+    }
+
+    function openRiddle(guardian, ch) {
+      ui.riddleTitle.textContent = guardian.riddleTitle;
+      ui.riddleQuestion.textContent = guardian.riddleQuestion;
+      ui.riddleChoices.innerHTML = "";
+      guardian.choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = choice.text;
+        btn.addEventListener("click", () => {
+          if (choice.correct) {
+            Sound.unlockGate();
+            ui.riddleOverlay.classList.remove("open");
+            state.gateOpen[ch.id] = true;
+            if (ch.gate && ch.gate.nextChapterId) {
+              state.unlockedChapters[ch.gate.nextChapterId] = true;
+            }
+            persistSave();
+            updateHUD();
+            spawnSparkles(ch.gate ? ch.gate.x : guardian.x, ch.gate ? ch.gate.y : guardian.y, "#ffd2df", 28);
+            if (guardian.rewardNote) {
+              openLetter(guardian.rewardNote);
+              showToast("ဆုတောင်းစာလွှာလေး ပွင့်သွားပါပြီ 🌸💕", 3200);
+            } else {
+              showToast("မှန်လိုက်တာ! မြောက်ဘက် မှော်တံခါး ပွင့်သွားပြီ 💕", 3200);
+            }
+          } else {
+            Sound.wrong();
+            showToast(choice.hint || "နောက်တစ်ခု စဉ်းစားကြည့်ပါဦးနော်", 2500);
+          }
+        });
+        ui.riddleChoices.appendChild(btn);
+      });
+      ui.riddleOverlay.classList.add("open");
+    }
+
+    function openNotebook() {
+      ui.notebookList.innerHTML = "";
+      if (state.savedNoteEntries.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "list-item-sub";
+        empty.style.padding = "12px 4px";
+        empty.textContent = "စာတိုလေးတွေ မတွေ့သေးပါဘူး။ တောအုပ်ထဲ လျှောက်ရှာကြည့်ပါနော် 💌";
+        ui.notebookList.appendChild(empty);
+      } else {
+        state.savedNoteEntries.forEach(entry => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "list-item";
+          const t = document.createElement("div");
+          t.className = "list-item-title";
+          t.textContent = entry.title;
+          const s = document.createElement("div");
+          s.className = "list-item-sub";
+          s.textContent = entry.tag;
+          item.appendChild(t);
+          item.appendChild(s);
+          item.addEventListener("click", () => {
+            ui.notebookOverlay.classList.remove("open");
+            openLetter(entry);
+          });
+          ui.notebookList.appendChild(item);
+        });
+      }
+      ui.notebookOverlay.classList.add("open");
+    }
+
+    function openChapterMenu() {
+      ui.chapterList.innerHTML = "";
+      STORY_CHAPTERS.forEach((ch, idx) => {
+        const unlocked = !!state.unlockedChapters[ch.id] || idx === 0;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "list-item" + (idx === state.chapterIndex ? " active" : "") + (!unlocked ? " locked" : "");
+        const t = document.createElement("div");
+        t.className = "list-item-title";
+        t.textContent = (unlocked ? "" : "🔒 ") + ch.title;
+        const s = document.createElement("div");
+        s.className = "list-item-sub";
+        s.textContent = ch.subtitle;
+        btn.appendChild(t);
+        btn.appendChild(s);
+        btn.addEventListener("click", () => {
+          if (!unlocked) {
+            showToast("အရင်အခန်းကို အရင်ဖွင့်ပြီးမှ သွားလို့ရမယ်နော် 💕");
+            return;
+          }
+          ui.chapterOverlay.classList.remove("open");
+          enterChapter(idx, true);
+        });
+        ui.chapterList.appendChild(btn);
+      });
+      ui.chapterOverlay.classList.add("open");
+    }
+
+    /**
+     * =====================================================================
+     * Collision & Movement
+     * =====================================================================
+     */
+    function isBlocked(nx, ny, ch) {
+      if (nx < 75 || nx > ch.worldWidth - 75 || ny < 90 || ny > ch.worldHeight - 75) return true;
+      for (const tree of ch.trees) {
+        const dx = nx - tree.x;
+        const dy = ny - (tree.y + 10);
+        const minR = tree.r * 0.56 + player.radius;
+        if (dx * dx + dy * dy < minR * minR) return true;
+      }
+      for (const p of ch.ponds) {
+        const dx = (nx - p.x) / (p.rx + player.radius * 0.4);
+        const dy = (ny - p.y) / (p.ry + player.radius * 0.4);
+        if (dx * dx + dy * dy < 1) return true;
+      }
+      if (ch.stream) {
+        const top = ch.stream.y;
+        const bot = ch.stream.y + ch.stream.height;
+        if (ny + player.radius > top && ny - player.radius < bot) {
+          const onBridge = state.bridgeBuilt[ch.id] &&
+            nx > ch.stream.bridgeX - ch.stream.bridgeW / 2 + 6 &&
+            nx < ch.stream.bridgeX + ch.stream.bridgeW / 2 - 6;
+          if (!onBridge) return true;
+        }
+      }
+      if (ch.chopTree && !state.choppedTrees[ch.id]) {
+        const dx = nx - ch.chopTree.x;
+        const dy = ny - (ch.chopTree.y + 8);
+        const minR = ch.chopTree.r * 0.52 + player.radius;
+        if (dx * dx + dy * dy < minR * minR) return true;
+      }
+      if (ch.waterfall) {
+        const dx = nx - ch.waterfall.x;
+        const dy = ny - ch.waterfall.y;
+        const minR = ch.waterfall.r * 0.72 + player.radius;
+        if (dx * dx + dy * dy < minR * minR) return true;
+      }
+      return false;
+    }
+
+    function updateNearestInteract(ch) {
+      nearestInteract = null;
+      let bestDist = 78;
+
+      for (const l of ch.lanterns) {
+        if (state.litLanterns[l.id]) continue;
+        const d = Math.hypot(player.x - l.x, player.y - l.y);
+        if (d < bestDist) {
+          bestDist = d;
+          nearestInteract = { type: "lantern", obj: l, icon: "🏮", label: "ထွန်းမယ်", hint: l.label };
+        }
+      }
+
+      for (const n of ch.notes) {
+        const d = Math.hypot(player.x - n.x, player.y - n.y);
+        if (d < bestDist) {
+          bestDist = d;
+          nearestInteract = { type: "note", obj: n, icon: "💌", label: "ဖတ်မယ်", hint: n.title };
+        }
+      }
+
+      if (ch.guardian) {
+        const d = Math.hypot(player.x - ch.guardian.x, player.y - ch.guardian.y);
+        if (d < 86 && d < bestDist + 10) {
+          bestDist = d;
+          nearestInteract = {
+            type: "guardian",
+            obj: ch.guardian,
+            icon: ch.guardian.isEndingNote ? "💖" : ch.guardian.emoji,
+            label: ch.guardian.isEndingNote ? "ဖတ်မယ်" : "စကားပြော",
+            hint: ch.guardian.name
+          };
+        }
+      }
+
+      // Chapter 4: Ground Bag with Guidebook (before sword)
+      if (ch.groundBag && !state.gotBag) {
+        const d = Math.hypot(player.x - ch.groundBag.x, player.y - ch.groundBag.y);
+        if (d < 86) {
+          nearestInteract = {
+            type: "groundBag",
+            obj: ch.groundBag,
+            icon: "🎒",
+            label: "ကောက်မယ်",
+            hint: ""
+          };
+        }
+      }
+      // Chapter 6: Drink, Cave, Statue Chest, Broken Well, Campfire, PW Vault
+      if (ch.drinkSpot && !state.ch6.drankWater) {
+        const d = Math.hypot(player.x - ch.drinkSpot.x, player.y - ch.drinkSpot.y);
+        if (d < 155) {
+          nearestInteract = { type: "drinkWater", obj: ch.drinkSpot, icon: "💧", label: "ရေသောက်", hint: "စမ်းချောင်း" };
+        }
+      }
+      if (ch.cave && !state.ch6.gotKey) {
+        const d = Math.hypot(player.x - ch.cave.x, player.y - ch.cave.y);
+        if (d < 95) {
+          nearestInteract = { type: "cave", obj: ch.cave, icon: "🗝️", label: "ရှာမယ်", hint: "တောင်ပေါ်ဂူ" };
+        }
+      }
+      if (ch.statueChest && !state.ch6.openedChest) {
+        const d = Math.hypot(player.x - ch.statueChest.x, player.y - ch.statueChest.y);
+        if (d < 85) {
+          nearestInteract = { type: "statueChest", obj: ch.statueChest, icon: "🧰", label: "ဖွင့်မယ်", hint: "ရုပ်ထုအောက်က သေတ္တာ" };
+        }
+      }
+      if (ch.brokenWell) {
+        const d = Math.hypot(player.x - ch.brokenWell.x, player.y - ch.brokenWell.y);
+        if (d < 95) {
+          if (!state.ch6.placedStar) {
+            nearestInteract = { type: "brokenWell", obj: ch.brokenWell, icon: "⭐", label: "ကြယ်ထည့်", hint: "ရေတွင်းပျက်" };
+          } else if (!state.ch6.rubbedCharcoal) {
+            nearestInteract = { type: "brokenWell", obj: ch.brokenWell, icon: "🖤", label: "ပွတ်ဖတ်မယ်", hint: "ဖတ်မရသေးတဲ့စာ" };
+          } else {
+            nearestInteract = { type: "brokenWell", obj: ch.brokenWell, icon: "📜", label: "ပြန်ဖတ်", hint: "formee" };
+          }
+        }
+      }
+      if (ch.campfire) {
+        const d = Math.hypot(player.x - ch.campfire.x, player.y - ch.campfire.y);
+        if (d < 88) {
+          nearestInteract = { type: "campfire", obj: ch.campfire, icon: "🔥", label: "မီးသွေးလုပ်", hint: "မီးဖို" };
+        }
+      }
+      if (ch.pwVault && !state.ch6.gotHeart) {
+        const d = Math.hypot(player.x - ch.pwVault.x, player.y - ch.pwVault.y);
+        if (d < 90) {
+          nearestInteract = { type: "pwVault", obj: ch.pwVault, icon: "🔐", label: "ဖွင့်မယ်", hint: "စကားဝှက်သေတ္တာ" };
+        }
+      }
+
+      // Chapter 4: Waterfall, Chop Tree, Bridge Spot (silent discovery - no hint text!)
+      if (ch.waterfall) {
+        const d = Math.hypot(player.x - ch.waterfall.x, player.y - ch.waterfall.y);
+        if (d < 98) {
+          nearestInteract = {
+            type: "waterfall",
+            obj: ch.waterfall,
+            icon: "✨",
+            label: "ထိမယ်",
+            hint: ""
+          };
+        }
+      }
+      if (ch.chopTree && !state.choppedTrees[ch.id]) {
+        const d = Math.hypot(player.x - ch.chopTree.x, player.y - ch.chopTree.y);
+        if (d < 92) {
+          nearestInteract = {
+            type: "chopTree",
+            obj: ch.chopTree,
+            icon: hasItem("sword") ? "⚔️" : "✋",
+            label: hasItem("sword") ? "ခုတ်မယ်" : "ကြည့်မယ်",
+            hint: ""
+          };
+        }
+      }
+      if (ch.stream && !state.bridgeBuilt[ch.id]) {
+        const d = Math.hypot(player.x - ch.stream.bridgeX, player.y - (ch.stream.y + ch.stream.height + 16));
+        if (d < 95) {
+          nearestInteract = {
+            type: "bridgeSpot",
+            obj: ch.stream,
+            icon: hasItem("wood") ? "🪵" : "🌊",
+            label: hasItem("wood") ? "တံတားခင်း" : "ကြည့်မယ်",
+            hint: ""
+          };
+        }
+      }
+
+      // Chapter 5: Lions & Stone Statue Boy
+      if (ch.lions && countAliveLions() > 0) {
+        let closestLion = null;
+        let ld = 115;
+        for (const lion of activeLions) {
+          if (lion.hp <= 0) continue;
+          const d = Math.hypot(player.x - lion.x, player.y - lion.y);
+          if (d < ld) { ld = d; closestLion = lion; }
+        }
+        if (closestLion) {
+          nearestInteract = {
+            type: "lion",
+            obj: closestLion,
+            icon: "⚔️",
+            label: "တိုက်မယ်",
+            hint: "ခြင်္သေ့ကို ရင်ဆိုင်မယ်"
+          };
+        }
+      }
+      if (ch.statue) {
+        const d = Math.hypot(player.x - ch.statue.x, player.y - ch.statue.y);
+        if (d < 92) {
+          nearestInteract = {
+            type: "statue",
+            obj: ch.statue,
+            icon: "🤍",
+            label: "ကြည့်မယ်",
+            hint: ch.statue.name
+          };
+        }
+      }
+
+      if (ch.gate && state.gateOpen[ch.id]) {
+        const d = Math.hypot(player.x - ch.gate.x, player.y - ch.gate.y);
+        if (d < 92) {
+          nearestInteract = {
+            type: "gate",
+            obj: ch.gate,
+            icon: "🚪",
+            label: "ဝင်မယ်",
+            hint: "နောက်တစ်ခန်းသို့"
+          };
+        }
+      }
+
+      if (nearestInteract) {
+        ui.actionBtn.classList.add("ready");
+        ui.actionIcon.textContent = nearestInteract.icon;
+        ui.actionLabel.textContent = nearestInteract.label;
+        if (nearestInteract.hint) {
+          ui.actionHint.textContent = nearestInteract.hint;
+          ui.actionHint.classList.add("show");
+        } else {
+          ui.actionHint.classList.remove("show");
+        }
+      } else {
+        ui.actionBtn.classList.remove("ready");
+        ui.actionIcon.textContent = "✨";
+        ui.actionLabel.textContent = "ကြည့်မယ်";
+        ui.actionHint.classList.remove("show");
+      }
+    }
+
+    function triggerInteract() {
+      if (anyModalOpen()) return;
+      Sound.unlock();
+      const ch = getChapter();
+      if (!nearestInteract) {
+        spawnSparkles(player.x, player.y - 12, "#ffe596", 8);
+        return;
+      }
+
+      if (nearestInteract.type === "lantern") {
+        const l = nearestInteract.obj;
+        // If chapter uses ordered stones/lanterns
+        if (l.order) {
+          const litCount = countLitInChapter(ch);
+          if (l.order !== litCount + 1) {
+            Sound.wrong();
+            showToast(`နံပါတ် (${litCount + 1}) ကို အရင်ထိပေးပါဦးနော် ✨`);
+            return;
+          }
+        }
+        state.litLanterns[l.id] = true;
+        persistSave();
+        Sound.lantern();
+        spawnSparkles(l.x, l.y - 14, ch.theme.firefly, 20);
+        updateHUD();
+        const litNow = countLitInChapter(ch);
+        if (litNow === ch.lanterns.length) {
+          showToast("အားလုံး လင်းသွားပြီ! မြောက်ဘက်ဆီ သွားလိုက်ပါ ✨", 3000);
+        } else {
+          showToast(`${l.label} လင်းသွားပါပြီ (${litNow}/${ch.lanterns.length})`, 2200);
+        }
+      } else if (nearestInteract.type === "note") {
+        openLetter(nearestInteract.obj);
+      } else if (nearestInteract.type === "guardian") {
+        const g = nearestInteract.obj;
+        const litNow = countLitInChapter(ch);
+        if (g.requiresLanterns && litNow < ch.lanterns.length) {
+          Sound.wrong();
+          showToast(`မီးပုံး/ကျောက်တုံး အားလုံး (${litNow}/${ch.lanterns.length}) အရင်ထွန်းပေးပါနော်`, 2700);
+          return;
+        }
+        if (g.isEndingNote && g.finalNote) {
+          if (g.unlockNextChapterId) {
+            state.gateOpen[ch.id] = true;
+            state.unlockedChapters[g.unlockNextChapterId] = true;
+            persistSave();
+            updateHUD();
+            Sound.unlockGate();
+          }
+          openLetter(g.finalNote);
+          spawnSparkles(g.x, g.y - 18, "#ffb3cb", 26);
+        } else if (g.rewardNote && state.gateOpen[ch.id]) {
+          openLetter(g.rewardNote);
+        } else if (state.gateOpen[ch.id]) {
+          showToast("မှော်တံခါး ပွင့်နေပြီ! မြောက်ဘက်တံခါးထဲ ဝင်လိုက်ပါ ✨");
+        } else {
+          openRiddle(g, ch);
+        }
+      } else if (nearestInteract.type === "groundBag") {
+        state.gotBag = true;
+        Sound.unlockGate();
+        addItem("guidebook", "လမ်းညွှန်စာအုပ်", "📘", "နှိပ်ပြီး ဂိမ်းလမ်းညွှန် ဖတ်ရှုနိုင်ပါတယ်။", 1);
+        spawnSparkles(ch.groundBag.x, ch.groundBag.y - 8, "#ffe596", 22);
+        openLetter({
+          id: "guidebook_read",
+          tag: "🎒 လွယ်အိတ်ထဲမှ စာအုပ်လေး",
+          title: "လမ်းညွှန်စာအုပ် တွေ့ပါပြီ",
+          body: "ကမ်းစပ်နားက လွယ်အိတ်လေးကို ကောက်ရလိုက်ပြီ! အပေါ်ဘက်က 🎒 လွယ်အိတ်ထဲမှာ ဒီစာအုပ်လေးကို အချိန်မရွေး ပြန်ဖတ်လို့ရပါတယ်။\n\n၁။ ရေတံခွန်ကို ထိပြီး ဓားယူပါ။\n၂။ ဓားနဲ့ ထင်းခုတ်ပြီး စမ်းချောင်းမှာ တံတားခင်းပါ။\n၃။ ခြင်္သေ့အုပ်ကို ရင်ဆိုင်ပြီး ကျောက်ရုပ်ဆီသွား၊ အခန်း (၆) မှာ နှလုံးသားလေး ဆက်ရှာပေးပါ 💕",
+          sign: "— မင်းရဲ့ လမ်းညွှန်စာအုပ်"
+        });
+      } else if (nearestInteract.type === "drinkWater") {
+        state.ch6.drankWater = true;
+        persistSave();
+        Sound.note();
+        spawnSparkles(player.x, player.y - 10, "#a6ebff", 18);
+        updateHUD();
+        showToast("ရေအေးအေးလေး သောက်ပြီး အားပြည့်သွားပြီ 💧", 2600);
+      } else if (nearestInteract.type === "cave") {
+        if (!state.ch6.drankWater) {
+          Sound.wrong();
+          showToast("စမ်းချောင်းမှာ ရေအရင်သောက်ပြီးမှ တောင်ပေါ်တက်ကြမယ်နော်");
+          return;
+        }
+        state.ch6.gotKey = true;
+        Sound.unlockGate();
+        addItem("key", "ဂူထဲက သော့", "🗝️", "ရုပ်ထုအောက်က သေတ္တာကို ဖွင့်နိုင်မယ့် သော့လေး။", 1);
+        spawnSparkles(ch.cave.x, ch.cave.y, "#ffe596", 24);
+        showToast("🗝️ တောင်ပေါ်ဂူထဲမှာ သော့တစ်ချောင်း တွေ့လိုက်ပြီ!", 2800);
+      } else if (nearestInteract.type === "statueChest") {
+        if (!state.ch6.gotKey) {
+          Sound.wrong();
+          showToast("ဒီသေတ္တာကို ဖွင့်ဖို့ သော့လိုနေတယ်နော် 🗝️");
+          return;
+        }
+        state.ch6.openedChest = true;
+        addItem("star", "ကြယ်ပွင့်လေး", "⭐", "ရေတွင်းပျက်ဘေးက ကြယ်နေရာမှာ ထည့်ရမယ့် ကြယ်လေး။", 1);
+        Sound.unlockGate();
+        spawnSparkles(ch.statueChest.x, ch.statueChest.y - 10, "#ffe5a3", 26);
+        showToast("⭐ သေတ္တာထဲက ကြယ်ပွင့်လေး ရလိုက်ပြီ!", 2800);
+      } else if (nearestInteract.type === "brokenWell") {
+        if (!state.ch6.placedStar) {
+          if (!hasItem("star")) {
+            Sound.wrong();
+            showToast("ရေတွင်းပျက်ဘေးက ကြယ်နေရာမှာ ထည့်ဖို့ ကြယ်လေးရှာပါဦး ⭐");
+            return;
+          }
+          state.ch6.placedStar = true;
+          state.inventory.star.qty = Math.max(0, state.inventory.star.qty - 1);
+          persistSave();
+          Sound.lantern();
+          updateHUD();
+          spawnSparkles(ch.brokenWell.x, ch.brokenWell.y - 16, "#ffe596", 24);
+          showToast("စာတန်းလေး ပေါ်လာပြီ... ဒါပေမဲ့ မထင်ရှားလို့ ဖတ်မရသေးဘူး!", 3200);
+        } else if (!state.ch6.rubbedCharcoal) {
+          if (!hasItem("charcoal")) {
+            Sound.wrong();
+            showToast("စာလုံးဖတ်ရအောင် ထင်းခုတ်ပြီး မီးဖိုမှာ မီးသွေးအရင်လုပ်ပါ 🖤");
+            return;
+          }
+          state.ch6.rubbedCharcoal = true;
+          state.inventory.charcoal.qty = Math.max(0, state.inventory.charcoal.qty - 1);
+          persistSave();
+          Sound.unlockGate();
+          updateHUD();
+          spawnSparkles(ch.brokenWell.x, ch.brokenWell.y - 16, "#ffd8e8", 24);
+          openLetter({
+            id: "ch6_well_code",
+            tag: "📜 ရေတွင်းပျက် လျှို့ဝှက်စာ",
+            title: "မီးသွေးနဲ့ ပွတ်ဖတ်လိုက်တဲ့အခါ...",
+            body: "မထင်ရှားတဲ့ စာလုံးလေးတွေ အခု ရှင်းရှင်းလင်းလင်း ပေါ်လာပြီ!\n\n“formee”\n\nဒီစကားဝှက်ကို မြောက်ဘက်က နှလုံးသားသေတ္တာမှာ ရိုက်ထည့်လိုက်ပါ 💕",
+            sign: "— ရေတွင်းပျက်မှ လျှို့ဝှက်ချက်"
+          });
+        } else {
+          showToast("ရေတွင်းပျက် စကားဝှက်က ‘formee’ ပါ ✨", 2600);
+        }
+      } else if (nearestInteract.type === "campfire") {
+        if (!hasItem("wood")) {
+          Sound.wrong();
+          showToast("မီးသွေးလုပ်ဖို့ ထင်းချောင်းလေးတွေ အရင်ခုတ်လာပါဦး 🪵");
+          return;
+        }
+        state.inventory.wood.qty = Math.max(0, state.inventory.wood.qty - 1);
+        addItem("charcoal", "မီးသွေး", "🖤", "ရေတွင်းပျက်က ဖတ်မရတဲ့ စာလုံးတွေပေါ် ပွတ်ဖတ်ဖို့။", 1);
+        Sound.lantern();
+        spawnSparkles(ch.campfire.x, ch.campfire.y - 12, "#ffbe76", 20);
+        showToast("🖤 ထင်းကို မီးသွေးဖြစ်အောင် လုပ်လိုက်ပြီ!", 2600);
+      } else if (nearestInteract.type === "pwVault") {
+        ui.pwInput.value = "";
+        ui.pwOverlay.classList.add("open");
+        setTimeout(() => ui.pwInput.focus(), 120);
+      } else if (nearestInteract.type === "waterfall") {
+        if (!hasItem("sword")) {
+          Sound.unlockGate();
+          addItem("sword", "မှော်ဓား", "⚔️", "ရေတံခွန်နောက်ကွယ်က ရှာတွေ့ခဲ့တဲ့ ဓားလေး။", 1);
+          spawnSparkles(ch.waterfall.x, ch.waterfall.y - 12, "#9ae7f5", 24);
+          showToast("⚔️ ဓားတစ်လက် ရလိုက်ပြီ! လွယ်အိတ်ထဲ သိမ်းထားပါတယ်", 2600);
+        } else {
+          spawnSparkles(ch.waterfall.x, ch.waterfall.y - 12, "#9ae7f5", 10);
+        }
+      } else if (nearestInteract.type === "chopTree") {
+        if (hasItem("sword")) {
+          Sound.lantern();
+          slashTimer = 0.25;
+          state.choppedTrees[ch.id] = true;
+          addItem("wood", "ထင်းချောင်းများ", "🪵", "ဓားနဲ့ ခုတ်ထားတဲ့ ခိုင်ခံ့တဲ့ ထင်းချောင်းလေးတွေ။", 1);
+          spawnSparkles(ch.chopTree.x, ch.chopTree.y, "#ffe0a3", 22);
+          showToast("🪵 ထင်းချောင်းများ ရလိုက်ပြီ! လွယ်အိတ်ထဲ သိမ်းထားပါတယ်", 2600);
+        } else {
+          spawnSparkles(ch.chopTree.x, ch.chopTree.y, "rgba(255,255,255,0.5)", 6);
+        }
+      } else if (nearestInteract.type === "bridgeSpot") {
+        if (hasItem("wood")) {
+          Sound.unlockGate();
+          state.bridgeBuilt[ch.id] = true;
+          state.gateOpen[ch.id] = true;
+          state.unlockedChapters["ch5"] = true;
+          state.inventory.wood.qty = Math.max(0, state.inventory.wood.qty - 1);
+          persistSave();
+          updateHUD();
+          spawnSparkles(ch.stream.bridgeX, ch.stream.y + ch.stream.height / 2, "#ffe5a3", 28);
+          if (ch.bridgeMessage) openLetter(ch.bridgeMessage);
+        } else {
+          spawnSparkles(ch.stream.bridgeX, ch.stream.y + ch.stream.height, "#9ae7f5", 8);
+        }
+      } else if (nearestInteract.type === "lion") {
+        // Swing sword!
+        slashTimer = 0.28;
+        Sound.lantern();
+        const lion = nearestInteract.obj;
+        lion.hp -= 1;
+        lion.hitFlash = 0.25;
+        const dx = lion.x - player.x;
+        const dy = lion.y - player.y;
+        const d = Math.max(1, Math.hypot(dx, dy));
+        lion.knockX = (dx / d) * 260;
+        lion.knockY = (dy / d) * 260;
+        spawnSparkles(lion.x, lion.y - 10, "#ffbe76", 16);
+        if (lion.hp <= 0) {
+          state.defeatedLions[lion.id] = true;
+          persistSave();
+          Sound.unlockGate();
+          spawnSparkles(lion.x, lion.y - 10, "#ffd8e8", 28);
+          if (countAliveLions() === 0) {
+            showToast("ခြင်္သေ့အုပ်ကို အောင်နိုင်ပြီ! မြောက်ဘက်က ကျောက်ရုပ်ဆီ သွားပါ 💕", 3200);
+          } else {
+            showToast("ခြင်္သေ့တစ်ကောင် ဆုတ်ခွာသွားပြီ!", 2000);
+          }
+          updateHUD();
+        }
+      } else if (nearestInteract.type === "statue") {
+        if (ch.lions && countAliveLions() > 0) {
+          Sound.wrong();
+          showToast("ခြင်္သေ့အုပ်ကို အရင်ရင်ဆိုင်ပေးပါဦးနော်!");
+        } else if (nearestInteract.obj.isFinalCh6) {
+          if (state.ch6.revived) {
+            ui.endingOverlay.classList.add("open");
+          } else if (hasItem("heart")) {
+            state.ch6.revived = true;
+            state.inventory.heart.qty = Math.max(0, state.inventory.heart.qty - 1);
+            persistSave();
+            updateHUD();
+            Sound.unlockGate();
+            spawnSparkles(nearestInteract.obj.x, nearestInteract.obj.y - 16, "#ff99b8", 40);
+            ui.endingOverlay.classList.add("open");
+          } else {
+            Sound.wrong();
+            showToast("သူ့ကို လူပြန်ဖြစ်စေဖို့ နှလုံးသားလေး အရင်ရှာလာပါဦး ❤️", 2800);
+          }
+        } else {
+          state.gateOpen[ch.id] = true;
+          if (ch.gate && ch.gate.nextChapterId) {
+            state.unlockedChapters[ch.gate.nextChapterId] = true;
+          }
+          persistSave();
+          updateHUD();
+          openLetter(nearestInteract.obj.note);
+        }
+      } else if (nearestInteract.type === "gate") {
+        const nextIdx = STORY_CHAPTERS.findIndex(c => c.id === nearestInteract.obj.nextChapterId);
+        if (nextIdx >= 0) {
+          Sound.unlockGate();
+          enterChapter(nextIdx, true);
+        }
+      }
+    }
+
+    function update(dt) {
+      const ch = getChapter();
+
+      // Update floating sparkles
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const s = sparkles[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vx *= 0.94;
+        s.vy *= 0.94;
+        s.life -= dt;
+        if (s.life <= 0) sparkles.splice(i, 1);
+      }
+
+      if (slashTimer > 0) slashTimer = Math.max(0, slashTimer - dt);
+      if (playerInvuln > 0) playerInvuln = Math.max(0, playerInvuln - dt);
+
+      // Update Lions AI in Chapter 5
+      if (ch.lions && !anyModalOpen()) {
+        for (const lion of activeLions) {
+          if (lion.hp <= 0) continue;
+          if (lion.hitFlash > 0) lion.hitFlash = Math.max(0, lion.hitFlash - dt);
+          if (Math.hypot(lion.knockX, lion.knockY) > 10) {
+            lion.x += lion.knockX * dt;
+            lion.y += lion.knockY * dt;
+            lion.knockX *= 0.84;
+            lion.knockY *= 0.84;
+          } else {
+            const dx = player.x - lion.x;
+            const dy = player.y - lion.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 290 && d > 36) {
+              const spd = 88;
+              lion.x += (dx / d) * spd * dt;
+              lion.y += (dy / d) * spd * dt;
+            } else if (d >= 290) {
+              // Gentle return toward home spot
+              const hx = lion.homeX - lion.x;
+              const hy = lion.homeY - lion.y;
+              const hd = Math.hypot(hx, hy);
+              if (hd > 10) {
+                lion.x += (hx / hd) * 52 * dt;
+                lion.y += (hy / hd) * 52 * dt;
+              }
+            }
+            if (d < 42 && playerInvuln <= 0) {
+              playerHp -= 1;
+              playerInvuln = 1.1;
+              Sound.wrong();
+              spawnSparkles(player.x, player.y - 12, "#ff8da1", 12);
+              updateHUD();
+              if (playerHp <= 0) {
+                showToast("အားတင်းထားနော်! ပြန်လည်စတင်ကြမယ် 💕", 2600);
+                playerHp = 3;
+                player.x = ch.spawn.x;
+                player.y = ch.spawn.y;
+                player.target = null;
+                activeLions.forEach(l => {
+                  if (!state.defeatedLions[l.id]) {
+                    l.x = l.homeX; l.y = l.homeY; l.hp = l.maxHp;
+                  }
+                });
+                updateHUD();
+              }
+            }
+          }
+          lion.x = Math.max(120, Math.min(ch.worldWidth - 120, lion.x));
+          lion.y = Math.max(200, Math.min(ch.worldHeight - 140, lion.y));
+        }
+      }
+
+      // Drift fireflies
+      for (const f of fireflies) {
+        f.phase += dt * f.speed * 2.2;
+        f.x += f.driftX * dt * 0.4;
+        f.y += f.driftY * dt * 0.4;
+        if (f.x < 40) f.x = ch.worldWidth - 40;
+        if (f.x > ch.worldWidth - 40) f.x = 40;
+        if (f.y < 40) f.y = ch.worldHeight - 40;
+        if (f.y > ch.worldHeight - 40) f.y = 40;
+      }
+
+      if (anyModalOpen()) {
+        player.vx = 0;
+        player.vy = 0;
+        return;
+      }
+
+      let mx = 0;
+      let my = 0;
+      if (keys["ArrowLeft"] || keys["KeyA"]) mx -= 1;
+      if (keys["ArrowRight"] || keys["KeyD"]) mx += 1;
+      if (keys["ArrowUp"] || keys["KeyW"]) my -= 1;
+      if (keys["ArrowDown"] || keys["KeyS"]) my += 1;
+
+      if (joyVec.active) {
+        mx = joyVec.x;
+        my = joyVec.y;
+        player.target = null;
+      } else if (mx !== 0 || my !== 0) {
+        player.target = null;
+      } else if (player.target) {
+        const dx = player.target.x - player.x;
+        const dy = player.target.y - player.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 10) {
+          mx = dx / d;
+          my = dy / d;
+        } else {
+          player.target = null;
+        }
+      }
+
+      const len = Math.hypot(mx, my);
+      if (len > 1) {
+        mx /= len;
+        my /= len;
+      }
+
+      player.vx = mx * player.speed;
+      player.vy = my * player.speed;
+
+      if (len > 0.08) {
+        player.facingX = mx;
+        player.facingY = my;
+        player.walkPhase += dt * 11;
+      } else {
+        player.walkPhase = 0;
+      }
+
+      const nextX = player.x + player.vx * dt;
+      if (!isBlocked(nextX, player.y, ch)) {
+        player.x = nextX;
+      }
+      const nextY = player.y + player.vy * dt;
+      if (!isBlocked(player.x, nextY, ch)) {
+        player.y = nextY;
+      }
+
+      // Smooth camera clamped inside world bounds
+      const targetCamX = player.x;
+      const targetCamY = player.y;
+      camera.x += (targetCamX - camera.x) * Math.min(1, dt * 6.5);
+      camera.y += (targetCamY - camera.y) * Math.min(1, dt * 6.5);
+
+      const halfW = viewW / 2;
+      const halfH = viewH / 2;
+      if (ch.worldWidth > viewW) {
+        camera.x = Math.max(halfW, Math.min(ch.worldWidth - halfW, camera.x));
+      } else {
+        camera.x = ch.worldWidth / 2;
+      }
+      if (ch.worldHeight > viewH) {
+        camera.y = Math.max(halfH, Math.min(ch.worldHeight - halfH, camera.y));
+      } else {
+        camera.y = ch.worldHeight / 2;
+      }
+
+      updateNearestInteract(ch);
+    }
+
+    /**
+     * =====================================================================
+     * 🎨 Cozy Procedural Rendering (Enchanted Forest + Girl Character)
+     * =====================================================================
+     */
+    function drawEllipse(x, y, rx, ry, fill) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+
+    function drawTree(tree, ch, time) {
+      const sway = Math.sin(time * 1.1 + tree.x * 0.01) * 2.5;
+      // Soft ground shadow
+      drawEllipse(tree.x, tree.y + 18, tree.r * 0.95, tree.r * 0.42, "rgba(0,0,0,0.28)");
+      // Trunk
+      ctx.fillStyle = "#4d382c";
+      ctx.beginPath();
+      ctx.roundRect(tree.x - tree.r * 0.19, tree.y - 10, tree.r * 0.38, 34, 6);
+      ctx.fill();
+      // Layered foliage
+      ctx.fillStyle = ch.theme.treeDark;
+      ctx.beginPath();
+      ctx.arc(tree.x + sway * 0.5, tree.y - 16, tree.r * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = ch.theme.treeMid;
+      ctx.beginPath();
+      ctx.arc(tree.x - tree.r * 0.22 + sway, tree.y - 26, tree.r * 0.62, 0, Math.PI * 2);
+      ctx.arc(tree.x + tree.r * 0.25 + sway, tree.y - 24, tree.r * 0.56, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = ch.theme.treeLight;
+      ctx.beginPath();
+      ctx.arc(tree.x + sway * 1.1, tree.y - 36, tree.r * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawLantern(l, ch, time) {
+      const lit = !!state.litLanterns[l.id];
+      const bob = Math.sin(time * 2.4 + l.x) * 2.2;
+
+      // Ground shadow
+      drawEllipse(l.x, l.y + 10, 22, 9, "rgba(0,0,0,0.28)");
+
+      if (l.order) {
+        // Stepping stone pillar for Chapter 2
+        ctx.fillStyle = lit ? "#7fd8ff" : "#56637a";
+        ctx.beginPath();
+        ctx.roundRect(l.x - 16, l.y - 28, 32, 38, 10);
+        ctx.fill();
+        ctx.strokeStyle = lit ? "#e6f8ff" : "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = lit ? "#0f2e47" : "#eef6ff";
+        ctx.font = "bold 15px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(l.order), l.x, l.y - 9);
+      } else {
+        // Wooden lantern post for Chapter 1
+        ctx.fillStyle = "#5c4333";
+        ctx.fillRect(l.x - 4, l.y - 36, 8, 46);
+        ctx.fillRect(l.x - 14, l.y - 36, 28, 6);
+        ctx.fillStyle = lit ? "#ffe89e" : "#44544e";
+        ctx.beginPath();
+        ctx.roundRect(l.x - 10, l.y - 28 + bob, 20, 22, 6);
+        ctx.fill();
+        ctx.strokeStyle = lit ? "#fff6d6" : "#6c7f77";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      if (lit) {
+        const glow = ctx.createRadialGradient(l.x, l.y - 16, 4, l.x, l.y - 16, 85);
+        glow.addColorStop(0, l.order ? "rgba(154, 227, 255, 0.55)" : "rgba(255, 220, 128, 0.55)");
+        glow.addColorStop(1, "rgba(255, 220, 128, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(l.x, l.y - 16, 85, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const pulse = 0.55 + 0.45 * Math.sin(time * 4 + l.x);
+        ctx.strokeStyle = `rgba(255, 232, 165, ${pulse * 0.7})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(l.x, l.y - 16, 22 + pulse * 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    function drawNote(n, time) {
+      const read = !!state.readNotes[n.id];
+      const bob = Math.sin(time * 3 + n.x * 0.03) * 3;
+      drawEllipse(n.x, n.y + 8, 18, 7, "rgba(0,0,0,0.26)");
+
+      // Base prop
+      if (n.kind === "mailbox") {
+        ctx.fillStyle = "#5c4234";
+        ctx.fillRect(n.x - 3, n.y - 18, 6, 26);
+        ctx.fillStyle = "#d96c8c";
+        ctx.beginPath();
+        ctx.roundRect(n.x - 13, n.y - 30, 26, 18, 6);
+        ctx.fill();
+      } else if (n.kind === "stump") {
+        ctx.fillStyle = "#6c4e3d";
+        ctx.beginPath();
+        ctx.roundRect(n.x - 16, n.y - 12, 32, 20, 7);
+        ctx.fill();
+        drawEllipse(n.x, n.y - 12, 16, 7, "#a68062");
+      } else {
+        ctx.fillStyle = "rgba(180, 240, 230, 0.7)";
+        ctx.beginPath();
+        ctx.roundRect(n.x - 9, n.y - 16, 18, 22, 6);
+        ctx.fill();
+      }
+
+      // Floating envelope badge
+      if (!read) {
+        const g = ctx.createRadialGradient(n.x, n.y - 34 + bob, 2, n.x, n.y - 34 + bob, 28);
+        g.addColorStop(0, "rgba(255, 198, 218, 0.55)");
+        g.addColorStop(1, "rgba(255, 198, 218, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y - 34 + bob, 28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.font = "22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.globalAlpha = read ? 0.6 : 1;
+      ctx.fillText("💌", n.x, n.y - 36 + bob);
+      ctx.globalAlpha = 1;
+    }
+
+    function drawGuardian(g, ch, time) {
+      const bob = Math.sin(time * 2.6) * 4;
+      drawEllipse(g.x, g.y + 12, 22, 9, "rgba(0,0,0,0.28)");
+
+      const glow = ctx.createRadialGradient(g.x, g.y - 16 + bob, 6, g.x, g.y - 16 + bob, 62);
+      glow.addColorStop(0, "rgba(255, 200, 222, 0.42)");
+      glow.addColorStop(1, "rgba(255, 200, 222, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(g.x, g.y - 16 + bob, 62, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = "38px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(g.emoji, g.x, g.y - 14 + bob);
+
+      // Cute nameplate pill
+      ctx.fillStyle = "rgba(18, 35, 30, 0.78)";
+      ctx.beginPath();
+      ctx.roundRect(g.x - 74, g.y - 58 + bob, 148, 22, 11);
+      ctx.fill();
+      ctx.fillStyle = "#ffe6b8";
+      ctx.font = "11px sans-serif";
+      ctx.fillText(g.name, g.x, g.y - 48 + bob);
+    }
+
+    function drawGate(gate, ch, time) {
+      const open = !!state.gateOpen[ch.id];
+      drawEllipse(gate.x, gate.y + 8, 52, 16, "rgba(0,0,0,0.32)");
+
+      // Stone Arch
+      ctx.strokeStyle = open ? "#ffe3a8" : "#6c7f7a";
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.arc(gate.x, gate.y, 44, Math.PI, 0, false);
+      ctx.stroke();
+
+      if (open) {
+        const pulse = 0.7 + 0.3 * Math.sin(time * 3.8);
+        const pg = ctx.createRadialGradient(gate.x, gate.y - 6, 4, gate.x, gate.y - 6, 42);
+        pg.addColorStop(0, `rgba(255, 224, 240, ${0.95 * pulse})`);
+        pg.addColorStop(0.55, `rgba(140, 230, 200, ${0.75 * pulse})`);
+        pg.addColorStop(1, "rgba(140, 230, 200, 0)");
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(gate.x, gate.y - 6, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fff9ec";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("ဝင်မယ် ✨", gate.x, gate.y - 6);
+      } else {
+        ctx.fillStyle = "rgba(25, 40, 38, 0.75)";
+        ctx.beginPath();
+        ctx.arc(gate.x, gate.y, 36, Math.PI, 0, false);
+        ctx.fill();
+      }
+    }
+
+    /**
+     * Draw Cute Girl Character (flowing dark hair, pastel pink cloak, tiny flower ribbon, glowing orb)
+     */
+    function drawPlayer(time) {
+      const moving = Math.hypot(player.vx, player.vy) > 5;
+      const bounce = moving ? Math.abs(Math.sin(player.walkPhase)) * 5 : Math.sin(time * 2.5) * 1.4;
+      const legSwing = moving ? Math.sin(player.walkPhase) * 5 : 0;
+      const x = player.x;
+      const y = player.y;
+
+      // Soft shadow
+      drawEllipse(x, y + 12, 17, 7, "rgba(0,0,0,0.3)");
+
+      // Trailing fairy light orb
+      const orbX = x + (player.facingX >= 0 ? 22 : -22);
+      const orbY = y - 18 + Math.sin(time * 4) * 4;
+      const orbGlow = ctx.createRadialGradient(orbX, orbY, 2, orbX, orbY, 34);
+      orbGlow.addColorStop(0, "rgba(255, 232, 170, 0.85)");
+      orbGlow.addColorStop(1, "rgba(255, 232, 170, 0)");
+      ctx.fillStyle = orbGlow;
+      ctx.beginPath();
+      ctx.arc(orbX, orbY, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fff6d1";
+      ctx.beginPath();
+      ctx.arc(orbX, orbY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Little Boots
+      ctx.fillStyle = "#5c3d38";
+      ctx.beginPath();
+      ctx.roundRect(x - 9, y + 4 + legSwing * 0.4, 7, 8, 3);
+      ctx.roundRect(x + 2, y + 4 - legSwing * 0.4, 7, 8, 3);
+      ctx.fill();
+
+      // Pastel Pink Dress / Cloak
+      ctx.fillStyle = "#f29bb6";
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y - 14 - bounce);
+      ctx.lineTo(x + 10, y - 14 - bounce);
+      ctx.lineTo(x + 16, y + 7 - bounce);
+      ctx.lineTo(x - 16, y + 7 - bounce);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cream scarf/collar
+      ctx.fillStyle = "#fff3e2";
+      ctx.beginPath();
+      ctx.ellipse(x, y - 13 - bounce, 11, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Back flowing hair
+      ctx.fillStyle = "#2d2128";
+      ctx.beginPath();
+      ctx.arc(x, y - 27 - bounce, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(x - 16, y - 26 - bounce, 32, 20, 12);
+      ctx.fill();
+
+      // Face
+      ctx.fillStyle = "#ffe1cf";
+      ctx.beginPath();
+      ctx.arc(x, y - 26 - bounce, 12.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair bangs
+      ctx.fillStyle = "#2d2128";
+      ctx.beginPath();
+      ctx.arc(x, y - 30 - bounce, 13.5, Math.PI, 0, false);
+      ctx.fill();
+
+      // Eyes & rosy cheeks (turn slightly toward facing direction)
+      const ex = player.facingX * 2.2;
+      if (player.facingY < -0.75) {
+        // Looking north (show cute ribbon on back of hair)
+        ctx.fillStyle = "#ffd1e0";
+        ctx.beginPath();
+        ctx.arc(x - 5, y - 28 - bounce, 4.2, 0, Math.PI * 2);
+        ctx.arc(x + 5, y - 28 - bounce, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = "#2d2128";
+        ctx.beginPath();
+        ctx.arc(x - 4.5 + ex, y - 24.5 - bounce, 2.1, 0, Math.PI * 2);
+        ctx.arc(x + 4.5 + ex, y - 24.5 - bounce, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eye highlights
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(x - 3.8 + ex, y - 25.3 - bounce, 0.8, 0, Math.PI * 2);
+        ctx.arc(x + 5.2 + ex, y - 25.3 - bounce, 0.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rosy cheeks
+        ctx.fillStyle = "rgba(245, 138, 168, 0.55)";
+        ctx.beginPath();
+        ctx.ellipse(x - 7.5 + ex, y - 21.5 - bounce, 2.8, 1.7, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + 7.5 + ex, y - 21.5 - bounce, 2.8, 1.7, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Cute flower hair pin
+      ctx.fillStyle = "#ffe296";
+      ctx.beginPath();
+      ctx.arc(x + 9, y - 35 - bounce, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ff9bb8";
+      ctx.beginPath();
+      ctx.arc(x + 9, y - 35 - bounce, 1.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /**
+     * Draw Cute Chibi Boy Character (matching the girl's style, smiling & happy bounce when revived!)
+     */
+    function drawBoy(x, y, time) {
+      const bounce = Math.abs(Math.sin(time * 4.6)) * 5.2;
+      const armWave = Math.sin(time * 6) * 4;
+
+      // Soft shadow
+      drawEllipse(x, y + 12, 17, 7, "rgba(0,0,0,0.28)");
+
+      // Warm happy glow halo
+      const glow = ctx.createRadialGradient(x, y - 20, 6, x, y - 20, 56);
+      glow.addColorStop(0, "rgba(255, 210, 228, 0.5)");
+      glow.addColorStop(1, "rgba(255, 210, 228, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, y - 20, 56, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Little boots
+      ctx.fillStyle = "#4c362e";
+      ctx.beginPath();
+      ctx.roundRect(x - 9, y + 4, 7, 8, 3);
+      ctx.roundRect(x + 2, y + 4, 7, 8, 3);
+      ctx.fill();
+
+      // Happy waving arms
+      ctx.strokeStyle = "#8bc6f2";
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y - 10 - bounce);
+      ctx.lineTo(x - 20, y - 18 - bounce - armWave);
+      ctx.moveTo(x + 10, y - 10 - bounce);
+      ctx.lineTo(x + 20, y - 18 - bounce + armWave);
+      ctx.stroke();
+
+      // Pastel sky-blue tunic / cloak (pairs with girl's pink dress!)
+      ctx.fillStyle = "#7cb8eb";
+      ctx.beginPath();
+      ctx.moveTo(x - 11, y - 14 - bounce);
+      ctx.lineTo(x + 11, y - 14 - bounce);
+      ctx.lineTo(x + 14, y + 7 - bounce);
+      ctx.lineTo(x - 14, y + 7 - bounce);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cream collar / scarf
+      ctx.fillStyle = "#fff5e6";
+      ctx.beginPath();
+      ctx.ellipse(x, y - 13 - bounce, 11, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Little glowing red heart on chest
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("❤️", x, y - 2 - bounce);
+
+      // Cute head & fluffy dark hair
+      ctx.fillStyle = "#2d2128";
+      ctx.beginPath();
+      ctx.arc(x, y - 28 - bounce, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Face
+      ctx.fillStyle = "#ffe1cf";
+      ctx.beginPath();
+      ctx.arc(x, y - 26 - bounce, 12.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Fluffy hair bangs
+      ctx.fillStyle = "#2d2128";
+      ctx.beginPath();
+      ctx.arc(x, y - 30 - bounce, 13.4, Math.PI, 0, false);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x - 5, y - 37 - bounce, 5.5, 0, Math.PI * 2);
+      ctx.arc(x + 4, y - 39 - bounce, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Happy smiling eyes (curved arcs)
+      ctx.strokeStyle = "#2d2128";
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.arc(x - 4.8, y - 24.5 - bounce, 2.8, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x + 4.8, y - 24.5 - bounce, 2.8, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+
+      // Rosy cheeks
+      ctx.fillStyle = "rgba(245, 138, 168, 0.58)";
+      ctx.beginPath();
+      ctx.ellipse(x - 7.8, y - 21.5 - bounce, 2.8, 1.7, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + 7.8, y - 21.5 - bounce, 2.8, 1.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sweet wide smile
+      ctx.strokeStyle = "#9e4d5e";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(x, y - 21 - bounce, 3.6, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // Floating happy hearts above him
+      for (let i = 0; i < 3; i++) {
+        const phase = (time * 1.4 + i * 0.7) % 2;
+        const hy = y - 46 - phase * 18;
+        const hx = x + Math.sin(time * 2.5 + i * 2) * 14;
+        ctx.globalAlpha = Math.max(0, 1 - phase / 2);
+        ctx.font = "12px sans-serif";
+        ctx.fillText("💕", hx, hy);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function render(time) {
+      const ch = getChapter();
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      // Background outer fill
+      ctx.fillStyle = ch.theme.groundB;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      ctx.save();
+      ctx.translate(viewW / 2 - camera.x, viewH / 2 - camera.y);
+
+      // World base gradient
+      const bgGrad = ctx.createRadialGradient(
+        ch.worldWidth / 2, ch.worldHeight / 2, 120,
+        ch.worldWidth / 2, ch.worldHeight / 2, ch.worldWidth * 0.65
+      );
+      bgGrad.addColorStop(0, ch.theme.groundA);
+      bgGrad.addColorStop(1, ch.theme.groundB);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, ch.worldWidth, ch.worldHeight);
+
+      // Soft moss patches
+      for (let i = 0; i < ch.flowers.length; i++) {
+        const fl = ch.flowers[i];
+        drawEllipse(fl.x, fl.y, 44, 24, "rgba(255,255,255,0.04)");
+      }
+
+      // Paths
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (const p of ch.paths) {
+        ctx.strokeStyle = ch.theme.pathEdge;
+        ctx.lineWidth = p.w + 10;
+        ctx.beginPath();
+        ctx.moveTo(p.x1, p.y1);
+        ctx.lineTo(p.x2, p.y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = ch.theme.path;
+        ctx.lineWidth = p.w;
+        ctx.beginPath();
+        ctx.moveTo(p.x1, p.y1);
+        ctx.lineTo(p.x2, p.y2);
+        ctx.stroke();
+      }
+
+      // Stream & Bridge (Chapter 4)
+      if (ch.stream) {
+        const s = ch.stream;
+        ctx.fillStyle = ch.theme.water;
+        ctx.fillRect(0, s.y, ch.worldWidth, s.height);
+        // Gentle flowing lines
+        ctx.strokeStyle = "rgba(185, 240, 255, 0.35)";
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 14; i++) {
+          const rx = ((i * 140 + time * 55) % (ch.worldWidth + 160)) - 80;
+          const ry = s.y + 20 + (i % 3) * 32;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx + 60, ry);
+          ctx.stroke();
+        }
+        // Wooden banks
+        ctx.fillStyle = "rgba(0,0,0,0.22)";
+        ctx.fillRect(0, s.y, ch.worldWidth, 8);
+        ctx.fillRect(0, s.y + s.height - 6, ch.worldWidth, 6);
+
+        if (state.bridgeBuilt[ch.id]) {
+          const bx = s.bridgeX - s.bridgeW / 2;
+          ctx.fillStyle = "#8a5a3c";
+          ctx.fillRect(bx, s.y - 10, s.bridgeW, s.height + 20);
+          ctx.strokeStyle = "#523220";
+          ctx.lineWidth = 3;
+          for (let py = s.y - 2; py < s.y + s.height + 10; py += 16) {
+            ctx.beginPath();
+            ctx.moveTo(bx + 2, py);
+            ctx.lineTo(bx + s.bridgeW - 2, py);
+            ctx.stroke();
+          }
+          // Bridge rails
+          ctx.fillStyle = "#6e4228";
+          ctx.fillRect(bx - 5, s.y - 10, 10, s.height + 20);
+          ctx.fillRect(bx + s.bridgeW - 5, s.y - 10, 10, s.height + 20);
+        }
+      }
+
+      // Waterfall (Chapter 4 - subtle glint, no hint text)
+      if (ch.waterfall) {
+        const wf = ch.waterfall;
+        drawEllipse(wf.x, wf.y + 18, wf.r + 12, wf.r * 0.52, "#1f5a70");
+        ctx.fillStyle = "#484f59";
+        ctx.beginPath();
+        ctx.roundRect(wf.x - 48, wf.y - 68, 96, 72, 22);
+        ctx.fill();
+        // Flowing water sheet
+        const wg = ctx.createLinearGradient(wf.x, wf.y - 62, wf.x, wf.y + 12);
+        wg.addColorStop(0, "#b8f4ff");
+        wg.addColorStop(0.55, "#59c4dc");
+        wg.addColorStop(1, "#e8fbff");
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.roundRect(wf.x - 28, wf.y - 58, 56, 72, 14);
+        ctx.fill();
+        // Subtle foam pulse
+        const fp = Math.sin(time * 5) * 4;
+        drawEllipse(wf.x, wf.y + 12, 34 + fp, 10, "rgba(255,255,255,0.65)");
+        if (!hasItem("sword")) {
+          const sp = 0.4 + 0.6 * Math.sin(time * 3.5);
+          ctx.fillStyle = `rgba(255,255,255,${sp * 0.85})`;
+          ctx.beginPath();
+          ctx.arc(wf.x + 6, wf.y - 26, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Ponds / Lakes
+      for (const p of ch.ponds) {
+        drawEllipse(p.x, p.y, p.rx + 10, p.ry + 10, "rgba(255,255,255,0.08)");
+        drawEllipse(p.x, p.y, p.rx, p.ry, ch.theme.water);
+        // Gentle water ripples
+        const rip = Math.sin(time * 2) * 8;
+        ctx.strokeStyle = "rgba(185, 240, 255, 0.25)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(p.x - 18, p.y - 8, p.rx * 0.45 + rip, p.ry * 0.22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Flower accents
+      for (const fl of ch.flowers) {
+        ctx.fillStyle = fl.c;
+        for (let k = -1; k <= 1; k++) {
+          ctx.beginPath();
+          ctx.arc(fl.x + k * 14, fl.y + (k % 2) * 8, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Tap-to-move soft marker
+      if (player.target) {
+        const pulse = 0.5 + 0.5 * Math.sin(time * 8);
+        ctx.strokeStyle = `rgba(255, 224, 170, ${0.4 + pulse * 0.4})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(player.target.x, player.target.y, 10 + pulse * 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Gate (behind characters)
+      if (ch.gate) drawGate(ch.gate, ch, time);
+
+      // Depth-sorted entities (trees, lanterns, notes, guardian, player)
+      const renderables = [];
+      ch.trees.forEach(t => renderables.push({ y: t.y + 12, draw: () => drawTree(t, ch, time) }));
+      ch.lanterns.forEach(l => renderables.push({ y: l.y, draw: () => drawLantern(l, ch, time) }));
+      ch.notes.forEach(n => renderables.push({ y: n.y, draw: () => drawNote(n, time) }));
+      if (ch.guardian) renderables.push({ y: ch.guardian.y, draw: () => drawGuardian(ch.guardian, ch, time) });
+      if (ch.groundBag && !state.gotBag) {
+        renderables.push({
+          y: ch.groundBag.y,
+          draw: () => {
+            const b = ch.groundBag;
+            const bob = Math.sin(time * 3.5) * 2.5;
+            drawEllipse(b.x, b.y + 8, 18, 7, "rgba(0,0,0,0.28)");
+            ctx.font = "28px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("🎒", b.x, b.y - 8 + bob);
+          }
+        });
+      }
+      if (ch.waterfall6) {
+        renderables.push({
+          y: ch.waterfall6.y,
+          draw: () => {
+            const wf = ch.waterfall6;
+            drawEllipse(wf.x, wf.y + 12, 62, 24, "#1f5a70");
+            ctx.fillStyle = "#4c545e";
+            ctx.beginPath();
+            ctx.roundRect(wf.x - 42, wf.y - 62, 84, 68, 18);
+            ctx.fill();
+            ctx.fillStyle = "#6fd0e8";
+            ctx.beginPath();
+            ctx.roundRect(wf.x - 24, wf.y - 54, 48, 66, 12);
+            ctx.fill();
+          }
+        });
+      }
+      if (ch.cave) {
+        renderables.push({
+          y: ch.cave.y,
+          draw: () => {
+            const c = ch.cave;
+            drawEllipse(c.x, c.y + 18, 74, 24, "rgba(0,0,0,0.34)");
+            ctx.fillStyle = "#484c54";
+            ctx.beginPath();
+            ctx.arc(c.x, c.y + 10, 62, Math.PI, 0, false);
+            ctx.fill();
+            ctx.fillStyle = "#181a1f";
+            ctx.beginPath();
+            ctx.arc(c.x, c.y + 12, 34, Math.PI, 0, false);
+            ctx.fill();
+            if (!state.ch6.gotKey) {
+              ctx.font = "20px sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText("🗝️", c.x, c.y - 4 + Math.sin(time * 4) * 3);
+            }
+          }
+        });
+      }
+      if (ch.statueChest) {
+        renderables.push({
+          y: ch.statueChest.y,
+          draw: () => {
+            const sc = ch.statueChest;
+            drawEllipse(sc.x, sc.y + 8, 20, 8, "rgba(0,0,0,0.28)");
+            ctx.font = "26px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(state.ch6.openedChest ? "📭" : "🧰", sc.x, sc.y - 6);
+          }
+        });
+      }
+      if (ch.brokenWell) {
+        renderables.push({
+          y: ch.brokenWell.y,
+          draw: () => {
+            const w = ch.brokenWell;
+            drawEllipse(w.x, w.y + 12, 42, 16, "rgba(0,0,0,0.32)");
+            ctx.fillStyle = "#6c737c";
+            ctx.beginPath();
+            ctx.ellipse(w.x, w.y - 4, 34, 18, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#1d2730";
+            ctx.beginPath();
+            ctx.ellipse(w.x, w.y - 4, 24, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = "20px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(state.ch6.placedStar ? "⭐" : "☆", w.x + 42, w.y - 4);
+            if (state.ch6.rubbedCharcoal) {
+              ctx.fillStyle = "#ffe596";
+              ctx.font = "bold 13px sans-serif";
+              ctx.fillText("formee", w.x, w.y - 34);
+            }
+          }
+        });
+      }
+      if (ch.campfire) {
+        renderables.push({
+          y: ch.campfire.y,
+          draw: () => {
+            const cf = ch.campfire;
+            const flk = 0.8 + 0.2 * Math.sin(time * 9);
+            const g = ctx.createRadialGradient(cf.x, cf.y - 8, 4, cf.x, cf.y - 8, 52 * flk);
+            g.addColorStop(0, "rgba(255,180,90,0.5)");
+            g.addColorStop(1, "rgba(255,180,90,0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(cf.x, cf.y - 8, 52 * flk, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = "30px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("🔥", cf.x, cf.y - 8);
+          }
+        });
+      }
+      if (ch.pwVault) {
+        renderables.push({
+          y: ch.pwVault.y,
+          draw: () => {
+            const pv = ch.pwVault;
+            drawEllipse(pv.x, pv.y + 10, 26, 9, "rgba(0,0,0,0.32)");
+            ctx.font = "32px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(state.ch6.gotHeart ? "💖" : "🔐", pv.x, pv.y - 10);
+          }
+        });
+      }
+      if (ch.chopTree) {
+        renderables.push({
+          y: ch.chopTree.y + 10,
+          draw: () => {
+            const ct = ch.chopTree;
+            if (state.choppedTrees[ch.id]) {
+              drawEllipse(ct.x, ct.y + 10, 22, 9, "rgba(0,0,0,0.25)");
+              ctx.fillStyle = "#6c4e3d";
+              ctx.beginPath();
+              ctx.roundRect(ct.x - 16, ct.y - 6, 32, 16, 6);
+              ctx.fill();
+              drawEllipse(ct.x, ct.y - 6, 16, 7, "#b68e6c");
+            } else {
+              drawTree(ct, ch, time);
+            }
+          }
+        });
+      }
+      if (ch.lions) {
+        activeLions.forEach(lion => {
+          if (lion.hp <= 0) return;
+          renderables.push({
+            y: lion.y + 4,
+            draw: () => {
+              const bob = Math.sin(time * 5 + lion.homeX) * 2.5;
+              drawEllipse(lion.x, lion.y + 14, 24, 9, "rgba(0,0,0,0.32)");
+              ctx.font = "38px sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.globalAlpha = lion.hitFlash > 0 ? 0.55 : 1;
+              ctx.fillText("🦁", lion.x, lion.y - 8 + bob);
+              ctx.globalAlpha = 1;
+              // HP pips
+              const bw = 42;
+              ctx.fillStyle = "rgba(0,0,0,0.55)";
+              ctx.fillRect(lion.x - bw / 2, lion.y - 40, bw, 6);
+              ctx.fillStyle = "#ff7f7f";
+              ctx.fillRect(lion.x - bw / 2, lion.y - 40, bw * (lion.hp / lion.maxHp), 6);
+            }
+          });
+        });
+      }
+      if (ch.statue) {
+        renderables.push({
+          y: ch.statue.y + 4,
+          draw: () => {
+            const st = ch.statue;
+            drawEllipse(st.x, st.y + 16, 30, 11, "rgba(0,0,0,0.35)");
+            const glow = ctx.createRadialGradient(st.x, st.y - 20, 8, st.x, st.y - 20, 72);
+            glow.addColorStop(0, "rgba(255, 224, 236, 0.45)");
+            glow.addColorStop(1, "rgba(255, 224, 236, 0)");
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(st.x, st.y - 20, 72, 0, Math.PI * 2);
+            ctx.fill();
+            // Stone pedestal
+            ctx.fillStyle = "#6e757d";
+            ctx.beginPath();
+            ctx.roundRect(st.x - 28, st.y - 6, 56, 22, 6);
+            ctx.fill();
+            // Stone boy statue OR revived human boy!
+            if (st.isFinalCh6 && state.ch6.revived) {
+              drawBoy(st.x, st.y - 12, time);
+              ctx.fillStyle = "rgba(20, 28, 32, 0.82)";
+              ctx.beginPath();
+              ctx.roundRect(st.x - 66, st.y - 96, 132, 22, 11);
+              ctx.fill();
+              ctx.fillStyle = "#ffd8e8";
+              ctx.font = "11px sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText("ပျော်နေတဲ့ ကောင်လေး 💕", st.x, st.y - 85);
+              return;
+            }
+            ctx.fillStyle = "#b0b8c2";
+            ctx.beginPath();
+            ctx.roundRect(st.x - 13, st.y - 36, 26, 32, 8);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(st.x, st.y - 48, 13, 0, Math.PI * 2);
+            ctx.fill();
+            // Faint hollow heart outline
+            ctx.fillStyle = "rgba(255, 160, 190, 0.65)";
+            ctx.font = "13px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🤍", st.x, st.y - 22);
+            // Nameplate
+            ctx.fillStyle = "rgba(20, 28, 32, 0.82)";
+            ctx.beginPath();
+            ctx.roundRect(st.x - 66, st.y - 82, 132, 22, 11);
+            ctx.fill();
+            ctx.fillStyle = "#ffe6b8";
+            ctx.font = "11px sans-serif";
+            ctx.fillText(st.name, st.x, st.y - 71);
+          }
+        });
+      }
+      renderables.push({
+        y: player.y + 4,
+        draw: () => {
+          drawPlayer(time);
+          if (slashTimer > 0) {
+            const ang = Math.atan2(player.facingY, player.facingX);
+            ctx.save();
+            ctx.translate(player.x, player.y - 12);
+            ctx.rotate(ang);
+            ctx.strokeStyle = `rgba(255, 244, 196, ${Math.min(1, slashTimer * 4)})`;
+            ctx.lineWidth = 7;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.arc(0, 0, 42, -0.9, 0.9);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      });
+
+      renderables.sort((a, b) => a.y - b.y);
+      renderables.forEach(item => item.draw());
+
+      // Ambient fireflies
+      for (const f of fireflies) {
+        const alpha = 0.25 + 0.7 * (0.5 + 0.5 * Math.sin(f.phase));
+        ctx.fillStyle = ch.theme.firefly;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Sparkles
+      for (const s of sparkles) {
+        ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    function gameLoop(ts) {
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min(0.05, (ts - lastTime) / 1000);
+      lastTime = ts;
+
+      update(dt);
+      render(ts / 1000);
+      rafId = requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * =====================================================================
+     * 🕹️ Input Events (Virtual Joystick, Tap-to-Move, Keyboard, Buttons)
+     * =====================================================================
+     */
+    function resetJoystick() {
+      joyVec.active = false;
+      joyVec.x = 0;
+      joyVec.y = 0;
+      joyVec.pointerId = null;
+      ui.joystickKnob.style.transform = "translate(-50%, -50%)";
+    }
+
+    function updateJoystickFromEvent(e) {
+      const rect = ui.joystickZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.36;
+      let dx = e.clientX - cx;
+      let dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joyVec.x = dx / maxR;
+      joyVec.y = dy / maxR;
+      ui.joystickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    }
+
+    ui.joystickZone.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      Sound.unlock();
+      joyVec.active = true;
+      joyVec.pointerId = e.pointerId;
+      ui.joystickZone.setPointerCapture(e.pointerId);
+      updateJoystickFromEvent(e);
+    });
+
+    ui.joystickZone.addEventListener("pointermove", e => {
+      if (!joyVec.active || e.pointerId !== joyVec.pointerId) return;
+      updateJoystickFromEvent(e);
+    });
+
+    ui.joystickZone.addEventListener("pointerup", e => {
+      if (e.pointerId === joyVec.pointerId) resetJoystick();
+    });
+    ui.joystickZone.addEventListener("pointercancel", resetJoystick);
+
+    // Tap directly on canvas to walk (amazing on iPad & Phone!)
+    canvas.addEventListener("pointerdown", e => {
+      if (anyModalOpen()) return;
+      Sound.unlock();
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const wx = sx - viewW / 2 + camera.x;
+      const wy = sy - viewH / 2 + camera.y;
+      player.target = { x: wx, y: wy };
+    });
+
+    window.addEventListener("keydown", e => {
+      keys[e.code] = true;
+      if (["Space", "Enter", "KeyE"].includes(e.code) && !anyModalOpen()) {
+        e.preventDefault();
+        triggerInteract();
+      }
+    });
+    window.addEventListener("keyup", e => {
+      keys[e.code] = false;
+    });
+
+    ui.actionBtn.addEventListener("click", triggerInteract);
+
+    ui.startBtn.addEventListener("click", () => {
+      Sound.unlock();
+      Sound.lantern();
+      state.started = true;
+      ui.titleScreen.classList.add("hidden");
+      showToast("မြေပုံပေါ် တို့ပြီးလည်း လျှောက်လို့ရပါတယ် ✨", 2800);
+    });
+
+    ui.letterCloseBtn.addEventListener("click", () => ui.letterOverlay.classList.remove("open"));
+    ui.riddleCloseBtn.addEventListener("click", () => ui.riddleOverlay.classList.remove("open"));
+    ui.bagBtn.addEventListener("click", openBag);
+    ui.bagCloseBtn.addEventListener("click", () => ui.bagOverlay.classList.remove("open"));
+    ui.pwCloseBtn.addEventListener("click", () => ui.pwOverlay.classList.remove("open"));
+    ui.endingCloseBtn.addEventListener("click", () => ui.endingOverlay.classList.remove("open"));
+    ui.pwSubmitBtn.addEventListener("click", () => {
+      const val = ui.pwInput.value.trim().toLowerCase();
+      if (val === "formee") {
+        ui.pwOverlay.classList.remove("open");
+        state.ch6.gotHeart = true;
+        addItem("heart", "ကောင်လေးရဲ့ နှလုံးသား", "❤️", "ကျောက်ရုပ်ကောင်လေးကို လူပြန်ဖြစ်စေမယ့် နှလုံးသားလေး။", 1);
+        Sound.unlockGate();
+        updateHUD();
+        showToast("❤️ နှလုံးသားလေး ရလိုက်ပြီ! ကျောက်ရုပ်ကောင်လေးဆီ သွားထည့်ပေးပါ!", 3200);
+      } else {
+        Sound.wrong();
+        showToast("စကားဝှက် မမှန်သေးပါဘူး... ရေတွင်းပျက်က စာလုံးလေးကို ပြန်ကြည့်ပါနော်", 2800);
+      }
+    });
+    ui.pwInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") ui.pwSubmitBtn.click();
+    });
+    ui.notebookBtn.addEventListener("click", openNotebook);
+    ui.notebookCloseBtn.addEventListener("click", () => ui.notebookOverlay.classList.remove("open"));
+    ui.chapterBtn.addEventListener("click", openChapterMenu);
+    ui.chapterCloseBtn.addEventListener("click", () => ui.chapterOverlay.classList.remove("open"));
+
+    ui.soundBtn.addEventListener("click", () => {
+      const m = Sound.toggleMute();
+      ui.soundBtn.textContent = m ? "🔇" : "🔊";
+      showToast(m ? "အသံပိတ်ထားပါတယ်" : "အသံဖွင့်လိုက်ပါပြီ");
+    });
+
+    // Close modals when tapping backdrop
+    [ui.letterOverlay, ui.riddleOverlay, ui.notebookOverlay, ui.chapterOverlay, ui.bagOverlay, ui.pwOverlay, ui.endingOverlay].forEach(ov => {
+      ov.addEventListener("click", e => {
+        if (e.target === ov) ov.classList.remove("open");
+      });
+    });
+
+    window.addEventListener("resize", resize);
+
+    window.onload = () => {
+      loadSave();
+      resize();
+      enterChapter(0, false);
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
