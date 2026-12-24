@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Catch the Heart — 500 Edition</title>
+  <style>
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #1e1b4b;
+      --bg-3: #3b0764;
+      --glass: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.24);
+      --text: #f8fafc;
+      --muted: rgba(248, 250, 252, 0.75);
+      --pink: #fb7185;
+      --gold: #fbbf24;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Myanmar", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 20% 20%, #4c1d95 0%, transparent 45%),
+                  radial-gradient(circle at 80% 75%, #be123c 0%, transparent 45%),
+                  linear-gradient(160deg, var(--bg-1), var(--bg-2), var(--bg-3));
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(48px);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 { width: 190px; height: 190px; background: #f43f5e; top: -45px; left: -45px; }
+    .orb-2 { width: 220px; height: 220px; background: #818cf8; bottom: 80px; right: -60px; }
+
+    /* Top HUD */
+    .hud {
+      position: relative;
+      z-index: 10;
+      margin: 12px 12px 0;
+      padding: 10px 14px;
+      border-radius: 20px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hud-left { min-width: 86px; }
+    .score-val { font-size: 1.25rem; font-weight: 800; line-height: 1.1; }
+    .score-val span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .combo-badge { font-size: 0.72rem; color: var(--gold); font-weight: 700; margin-top: 2px; }
+
+    .hud-center { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .timer-text { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .timer-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fb7185, #fbbf24);
+      transition: width 0.1s linear;
+    }
+
+    .hud-right { display: flex; flex-direction: column; align-items: flex-end; min-width: 74px; gap: 2px; }
+    .lives { font-size: 0.92rem; letter-spacing: 1px; }
+    .best-mini { font-size: 0.68rem; color: var(--muted); }
+
+    /* Heart 500 Meter */
+    .heart-meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .heart-icon { font-size: 0.95rem; }
+    .heart-track {
+      position: relative;
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      overflow: hidden;
+    }
+    .heart-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f43f5e, #fb7185, #fbbf24);
+      transition: width 0.18s ease-out;
+    }
+    .heart-pct { font-size: 0.72rem; font-weight: 700; color: #fda4af; min-width: 38px; text-align: right; }
+
+    /* Playfield */
+    .playfield {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      width: 100%;
+      touch-action: none;
+      overflow: hidden;
+    }
+    .playfield.shake { animation: shake 0.16s ease-in-out; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .item {
+      position: absolute;
+      top: -52px;
+      font-size: 32px;
+      line-height: 1;
+      transform: translateX(-50%);
+      pointer-events: none;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+      will-change: top;
+    }
+
+    .float-text {
+      position: absolute;
+      font-size: 0.9rem;
+      font-weight: 800;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      animation: floatUp 0.65s ease-out forwards;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -20%) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -140%) scale(1.1); }
+    }
+
+    .basket {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88px;
+      height: 48px;
+      border-radius: 16px 16px 26px 26px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(251,113,133,0.42));
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 24px rgba(244, 63, 94, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      pointer-events: none;
+    }
+
+    /* Toast / Milestone Banner */
+    .toast {
+      position: absolute;
+      top: 126px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 20;
+      max-width: 92%;
+      padding: 9px 16px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      backdrop-filter: blur(12px);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fde68a;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Fallback buttons */
+    .controls {
+      position: relative;
+      z-index: 10;
+      padding: 0 16px 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ctrl-btn {
+      flex: 1;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 1.1rem;
+      font-weight: 700;
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+    }
+    .ctrl-btn:active { background: rgba(255, 255, 255, 0.2); transform: scale(0.97); }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .overlay.hidden { display: none; }
+
+    .card {
+      width: 100%;
+      max-width: 365px;
+      padding: 24px 20px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.48);
+      text-align: center;
+    }
+    .card h1 { font-size: 1.45rem; margin-bottom: 8px; }
+    .card p { font-size: 0.88rem; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+
+    .legend {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 16px;
+      padding: 10px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.22);
+      font-size: 0.8rem;
+    }
+    .legend span { display: block; margin-top: 4px; color: var(--muted); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fb7185, #f43f5e);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.4);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .reward-box {
+      margin: 12px 0 16px;
+      padding: 16px 14px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .reward-tier {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.22);
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .reward-msg {
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: #fff;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="hud">
+      <div class="hud-row">
+        <div class="hud-left">
+          <div class="score-val"><span id="scoreEl">0</span> <span>/ 500</span></div>
+          <div class="combo-badge" id="comboEl">x1.0</div>
+        </div>
+        <div class="hud-center">
+          <div class="timer-text" id="timerText">30s</div>
+          <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+        </div>
+        <div class="hud-right">
+          <div class="lives" id="livesEl">❤️❤️❤️</div>
+          <div class="best-mini" id="bestEl">Best: 0</div>
+        </div>
+      </div>
+
+      <div class="heart-meter-wrap">
+        <div class="heart-icon">💖</div>
+        <div class="heart-track"><div class="heart-fill" id="heartFill"></div></div>
+        <div class="heart-pct" id="heartPct">0%</div>
+      </div>
+    </div>
+
+    <div class="toast" id="toastEl"></div>
+
+    <div class="playfield" id="playfield">
+      <div class="basket" id="basket">🧺</div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="leftBtn" aria-label="Move Left">◀</button>
+      <button class="ctrl-btn" id="rightBtn" aria-label="Move Right">▶</button>
+    </div>
+
+    <!-- Start Overlay -->
+    <div class="overlay" id="startOverlay">
+      <div class="card">
+        <h1>Catch the Heart 💖</h1>
+        <p>အသည်း meter ကို <strong>500</strong> ပြည့်အောင် ဖမ်းပါ။ လမ်းတစ်လျှောက်မှာ စာတိုလေးတွေ ပေါ်လာမယ်၊ ၅၀၀ ပြည့်ရင် လျှို့ဝှက်စာ ပွင့်လာမယ်။</p>
+        <div class="legend">
+          <div>❤️<span>+10 pts</span></div>
+          <div>⭐<span>+25 pts</span></div>
+          <div>⛈️<span>-1 life</span></div>
+        </div>
+        <button class="btn-primary" id="startBtn">စဆော့မယ်</button>
+      </div>
+    </div>
+
+    <!-- End Overlay -->
+    <div class="overlay hidden" id="endOverlay">
+      <div class="card">
+        <h1 id="endTitle">ပြီးသွားပြီ 🎉</h1>
+        <p id="endStats">Score: 0 / 500 • Max Combo: x1.0</p>
+        <div class="reward-box">
+          <div class="reward-tier" id="rewardTier">Milestone</div>
+          <div class="reward-msg" id="rewardMsg"></div>
+        </div>
+        <button class="btn-primary" id="replayBtn">ပြန်ဆော့မယ်</button>
+        <button class="btn-secondary" id="copyBtn">စာသားကို ကူးမယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DURATION = 30;
+    const TARGET_SCORE = 500;
+
+    const MILESTONE_NOTES = [
+      { score: 100, text: 'စတင်နေပြီနော်၊ ဒီအသည်းလေးတွေကို မလွတ်စေနဲ့။' },
+      { score: 200, text: 'တော်လိုက်တာ၊ အခုပဲ နွေးထွေးလာပြီ။ နောက်ထပ် နည်းနည်းပဲ။' },
+      { score: 300, text: 'လက်မြန်လိုက်တာ၊ ကိုယ့်စိတ်တွေတောင် ပျော်လာပြီ။ ဆက်ဖမ်းဦး။' },
+      { score: 400, text: 'နောက်ဆုံးအဆင့် ရောက်တော့မယ်၊ ၁၀၀ ပဲ လိုတော့တယ်။ မလျှော့နဲ့နော်။' }
+    ];
+
+    const FINAL_500_NOTE =
+      'သိပ်ချစိရတဲ့ ကောင်မလေးအရမ်းပင်ပန်းသွားပိ အရမ်းပျင်းနေလား သိပ်ချစ် ခွေးမလေးများရီးချစ်ခွေးမလေး';
+
+    const playfield = document.getElementById('playfield');
+    const basket = document.getElementById('basket');
+    const scoreEl = document.getElementById('scoreEl');
+    const comboEl = document.getElementById('comboEl');
+    const timerText = document.getElementById('timerText');
+    const timerFill = document.getElementById('timerFill');
+    const livesEl = document.getElementById('livesEl');
+    const bestEl = document.getElementById('bestEl');
+    const heartFill = document.getElementById('heartFill');
+    const heartPct = document.getElementById('heartPct');
+    const toastEl = document.getElementById('toastEl');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+    const startBtn = document.getElementById('startBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const endTitle = document.getElementById('endTitle');
+    const endStats = document.getElementById('endStats');
+    const rewardTier = document.getElementById('rewardTier');
+    const rewardMsg = document.getElementById('rewardMsg');
+    const leftBtn = document.getElementById('leftBtn');
+    const rightBtn = document.getElementById('rightBtn');
+
+    let bestScore = Number(localStorage.getItem('cth_500_best') || 0);
+    let unlocked500 = localStorage.getItem('cth_500_unlocked') === '1';
+    bestEl.textContent = unlocked500 ? `Best: ${bestScore} 💖` : `Best: ${bestScore}`;
+
+    let running = false;
+    let score = 0;
+    let lives = 3;
+    let streak = 0;
+    let multiplier = 1.0;
+    let maxMultiplier = 1.0;
+    let timeLeft = DURATION;
+    let items = [];
+    let triggeredMilestones = new Set();
+    let lastTime = 0;
+    let spawnTimer = 0;
+    let basketX = 0;
+    let toastTimeout = null;
+    let moveDir = 0;
+    let currentCopyText = '';
+
+    function fieldWidth() { return playfield.clientWidth; }
+    function fieldHeight() { return playfield.clientHeight; }
+
+    function setBasketX(x) {
+      const half = basket.offsetWidth / 2;
+      basketX = Math.max(half + 6, Math.min(fieldWidth() - half - 6, x));
+      basket.style.left = `${basketX}px`;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+
+    function spawnFloatText(x, y, text, color) {
+      const el = document.createElement('div');
+      el.className = 'float-text';
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.color = color;
+      playfield.appendChild(el);
+      setTimeout(() => el.remove(), 650);
+    }
+
+    function checkMilestones() {
+      for (const m of MILESTONE_NOTES) {
+        if (score >= m.score && !triggeredMilestones.has(m.score)) {
+          triggeredMilestones.add(m.score);
+          showToast(`💖 ${m.score} pts — ${m.text}`);
+        }
+      }
+      if (score >= TARGET_SCORE && running) {
+        endGame('goal500');
+      }
+    }
+
+    function updateHUD() {
+      scoreEl.textContent = score;
+      comboEl.textContent = `x${multiplier.toFixed(1)}`;
+      timerText.textContent = `${Math.ceil(timeLeft)}s`;
+      timerFill.style.width = `${(timeLeft / DURATION) * 100}%`;
+      livesEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+
+      const pct = Math.min(100, Math.round((score / TARGET_SCORE) * 100));
+      heartFill.style.width = `${pct}%`;
+      heartPct.textContent = `${pct}%`;
+    }
+
+    function resetGame() {
+      items.forEach(it => it.el.remove());
+      items = [];
+      triggeredMilestones.clear();
+      score = 0;
+      lives = 3;
+      streak = 0;
+      multiplier = 1.0;
+      maxMultiplier = 1.0;
+      timeLeft = DURATION;
+      spawnTimer = 0;
+      running = true;
+      setBasketX(fieldWidth() / 2);
+      updateHUD();
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    }
+
+    function spawnItem() {
+      const elapsed = DURATION - timeLeft;
+      const r = Math.random();
+      let type = 'heart';
+      let symbol = '❤️';
+      let baseSpeed = 175 + Math.random() * 65;
+
+      if (elapsed > 20) baseSpeed += 70;
+      else if (elapsed > 10) baseSpeed += 35;
+
+      const cloudChance = elapsed > 10 ? 0.21 : 0.12;
+      const starChance = 0.20;
+
+      if (r < cloudChance) {
+        type = 'cloud';
+        symbol = '⛈️';
+      } else if (r < cloudChance + starChance) {
+        type = 'star';
+        symbol = '⭐';
+        baseSpeed += 45;
+      }
+
+      const el = document.createElement('div');
+      el.className = 'item';
+      el.textContent = symbol;
+
+      const margin = 28;
+      const x = margin + Math.random() * (fieldWidth() - margin * 2);
+      el.style.left = `${x}px`;
+      el.style.top = '-44px';
+      playfield.appendChild(el);
+
+      items.push({ el, x, y: -44, speed: baseSpeed, type });
+    }
+
+    function endGame(reason) {
+      running = false;
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('cth_500_best', String(bestScore));
+      }
+
+      endStats.textContent = `Score: ${score} / 500  •  Max Combo: x${maxMultiplier.toFixed(1)}`;
+
+      if (reason === 'goal500' || score >= TARGET_SCORE) {
+        unlocked500 = true;
+        localStorage.setItem('cth_500_unlocked', '1');
+        endTitle.textContent = '၅၀၀ ပြည့်သွားပြီ 💖';
+        rewardTier.textContent = 'Final Unlock • 500 / 500';
+        rewardMsg.textContent = FINAL_500_NOTE;
+        currentCopyText = FINAL_500_NOTE;
+      } else if (score >= 400) {
+        endTitle.textContent = reason === 'lives' ? 'အသည်းလေးတွေ ကုန်သွားပြီ 🌧️' : 'နည်းနည်းလေးပဲ လိုတော့တယ် ✨';
+        rewardTier.textContent = '400+ Milestone';
+        rewardMsg.textContent = 'နောက်ဆုံးအဆင့် ရောက်တော့မယ်၊ ၁၀၀ ပဲ လိုတော့တယ်။ မလျှော့နဲ့နော်။';
+        currentCopyText = rewardMsg.textContent;
+      } else if (score >= 300) {
+        endTitle.textContent = reason === 'lives' ? 'အသည်းလေးတွေ ကုန်သွားပြီ 🌧️' : 'တော်လိုက်တာ 💖';
+        rewardTier.textContent = '300+ Milestone';
+        rewardMsg.textContent = 'လက်မြန်လိုက်တာ၊ ကိုယ့်စိတ်တွေတောင် ပျော်လာပြီ။ ဆက်ဖမ်းဦး။';
+        currentCopyText = rewardMsg.textContent;
+      } else if (score >= 200) {
+        endTitle.textContent = reason === 'lives' ? 'အသည်းလေးတွေ ကုန်သွားပြီ 🌧️' : 'အရှိန်ရလာပြီ 🌸';
+        rewardTier.textContent = '200+ Milestone';
+        rewardMsg.textContent = 'တော်လိုက်တာ၊ အခုပဲ နွေးထွေးလာပြီ။ နောက်ထပ် နည်းနည်းပဲ။';
+        currentCopyText = rewardMsg.textContent;
+      } else {
+        endTitle.textContent = reason === 'lives' ? 'အသည်းလေးတွေ ကုန်သွားပြီ 🌧️' : 'ပြန်ကြိုးစားကြည့်မယ် 💪';
+        rewardTier.textContent = 'Warm-up';
+        rewardMsg.textContent = 'စတင်နေပြီနော်၊ ဒီအသည်းလေးတွေကို မလွတ်စေနဲ့။';
+        currentCopyText = rewardMsg.textContent;
+      }
+
+      bestEl.textContent = unlocked500 ? `Best: ${bestScore} 💖` : `Best: ${bestScore}`;
+      endOverlay.classList.remove('hidden');
+    }
+
+    function loop(now) {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      timeLeft = Math.max(0, timeLeft - dt);
+      if (timeLeft <= 0) {
+        updateHUD();
+        endGame('time');
+        return;
+      }
+
+      if (moveDir !== 0) setBasketX(basketX + moveDir * 330 * dt);
+
+      const elapsed = DURATION - timeLeft;
+      const interval = elapsed > 20 ? 0.38 : elapsed > 10 ? 0.50 : 0.64;
+      spawnTimer += dt;
+      if (spawnTimer >= interval) {
+        spawnTimer = 0;
+        spawnItem();
+      }
+
+      const basketRect = {
+        left: basketX - basket.offsetWidth / 2,
+        right: basketX + basket.offsetWidth / 2,
+        top: fieldHeight() - 72,
+        bottom: fieldHeight() - 24
+      };
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += it.speed * dt;
+        it.el.style.top = `${it.y}px`;
+
+        const hitX = it.x >= basketRect.left - 12 && it.x <= basketRect.right + 12;
+        const hitY = it.y + 24 >= basketRect.top && it.y <= basketRect.bottom + 8;
+
+        if (hitX && hitY) {
+          if (it.type === 'cloud') {
+            lives -= 1;
+            streak = 0;
+            multiplier = 1.0;
+            playfield.classList.remove('shake');
+            void playfield.offsetWidth;
+            playfield.classList.add('shake');
+            showToast('နည်းနည်းလေး လွဲသွားတာပါ၊ ပြန်စုပြီး ဆက်ကြိုးစားကြည့်။');
+            spawnFloatText(it.x, it.y, '-1 ❤️', '#fda4af');
+            it.el.remove();
+            items.splice(i, 1);
+            if (lives <= 0) {
+              updateHUD();
+              endGame('lives');
+              return;
+            }
+          } else {
+            streak += 1;
+            if (streak >= 6) multiplier = 2.0;
+            else if (streak >= 3) multiplier = 1.5;
+            else multiplier = 1.0;
+            maxMultiplier = Math.max(maxMultiplier, multiplier);
+
+            const base = it.type === 'star' ? 25 : 10;
+            const gained = Math.round(base * multiplier);
+            score = Math.min(TARGET_SCORE, score + gained);
+            spawnFloatText(it.x, it.y, `+${gained}`, it.type === 'star' ? '#fbbf24' : '#f9a8d4');
+            it.el.remove();
+            items.splice(i, 1);
+            updateHUD();
+            checkMilestones();
+            if (!running) return;
+          }
+          continue;
+        }
+
+        if (it.y > fieldHeight() + 40) {
+          if (it.type === 'heart') {
+            streak = 0;
+            multiplier = 1.0;
+          }
+          it.el.remove();
+          items.splice(i, 1);
+        }
+      }
+
+      updateHUD();
+      requestAnimationFrame(loop);
+    }
+
+    function handlePointer(e) {
+      if (!running) return;
+      const rect = playfield.getBoundingClientRect();
+      setBasketX(e.clientX - rect.left);
+    }
+
+    playfield.addEventListener('pointerdown', handlePointer);
+    playfield.addEventListener('pointermove', (e) => {
+      if (e.buttons > 0 || e.pointerType === 'touch') handlePointer(e);
+    });
+
+    const bindMove = (btn, dir) => {
+      btn.addEventListener('pointerdown', () => { moveDir = dir; });
+      btn.addEventListener('pointerup', () => { moveDir = 0; });
+      btn.addEventListener('pointerleave', () => { moveDir = 0; });
+      btn.addEventListener('pointercancel', () => { moveDir = 0; });
+    };
+    bindMove(leftBtn, -1);
+    bindMove(rightBtn, 1);
+
+    startBtn.addEventListener('click', resetGame);
+    replayBtn.addEventListener('click', resetGame);
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(currentCopyText);
+        copyBtn.textContent = 'ကူးပြီးပါပြီ ✓';
+        setTimeout(() => (copyBtn.textContent = 'စာသားကို ကူးမယ်'), 1500);
+      } catch {
+        showToast('စာသားကို ဖိပြီး ကူးယူလိုက်ပါနော်');
+      }
+    });
+
+    window.addEventListener('resize', () => setBasketX(basketX || fieldWidth() / 2));
+  </script>
+</body>
+</html>
