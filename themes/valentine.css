@@ -5,7 +5,296 @@
    ========================================================= */
 
 :root {
+  --val-bg-1: #/* =========================================================
+   Her' World — Valentine Melted Chocolate & Rose Theme
+   File: themes/valentine.css
+   Icon / Card / Nav အပေါ်က နှင်းများအားလုံးကို ချောကလပ်အရည် စီးကျနေသလို ပြောင်းထားသည်
+   ========================================================= */
+
+:root {
   --val-bg-1: #16060d;
+  --val-bg-2: #2b0917;
+  --val-bg-3: #3d1020;
+  --val-rose: #ff4d88;
+  --val-crimson: #e11d48;
+  --val-blush: #ffb3c6;
+  --val-gold: #ffd166;
+  --val-choco-dark: #230d09;
+  --val-choco: #4a1f16;
+  --val-choco-light: #7c3b26;
+  --val-border: rgba(255, 133, 162, 0.34);
+}
+
+/* ---------- 1) Background & Overall Valentine Mood ---------- */
+body {
+  background: radial-gradient(circle at 18% 12%, rgba(255, 77, 136, 0.16), transparent 42%),
+              radial-gradient(circle at 86% 80%, rgba(225, 29, 72, 0.15), transparent 44%),
+              linear-gradient(180deg, var(--val-bg-1) 0%, var(--val-bg-2) 52%, var(--val-bg-3) 100%) !important;
+  color: #ffeaf0 !important;
+}
+
+/* Glow / Accent adjustments */
+[class*="glass"],
+[class*="card"] {
+  border-color: rgba(255, 133, 162, 0.28) !important;
+  box-shadow: 0 14px 36px rgba(18, 4, 10, 0.52),
+              0 0 22px rgba(255, 77, 136, 0.08) !important;
+}
+
+button,
+.btn {
+  --accent: var(--val-rose);
+}
+
+/* ---------- 2) Icon / Button / Card ပေါ်က နှင်း (.snow-cap, .nav-snow-cap, .xmas-card-snowtop)
+              -> ချောကလပ်အရည် လောင်းချစီးကျနေသလို ---------- */
+.snow-cap,
+.nav-snow-cap,
+.xmas-card-snowtop {
+  background: transparent !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+}
+
+.snow-cap > *,
+.nav-snow-cap > *,
+.xmas-card-snowtop > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Nav Bar အပေါ်က ချောကလပ်အရည် အထူကြီး */
+.nav-snow-cap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 24px;
+  background-repeat: repeat-x;
+  background-position: top center;
+  background-size: 220px 26px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='26' viewBox='0 0 220 26'%3E%3Cdefs%3E%3ClinearGradient id='choc' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23783823'/%3E%3Cstop offset='45%25' stop-color='%23431b13'/%3E%3Cstop offset='100%25' stop-color='%23230d09'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0 H220 V9 C212 9 210 18 202 18 C194 18 192 9 183 9 C174 9 173 23 163 23 C153 23 151 10 141 10 C131 10 128 17 119 17 C110 17 109 8 98 8 C87 8 86 24 76 24 C66 24 64 10 53 10 C42 10 40 19 31 19 C22 19 20 9 11 9 C5 9 2 13 0 13 Z' fill='url(%23choc)'/%3E%3Cpath d='M8 4 Q45 2 90 4 T180 4 Q202 3 214 4' fill='none' stroke='%23c47d5a' stroke-opacity='0.52' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='76' cy='20.5' r='1.7' fill='%23dca080' fill-opacity='0.56'/%3E%3Ccircle cx='163' cy='19.5' r='1.6' fill='%23dca080' fill-opacity='0.55'/%3E%3Ccircle cx='31' cy='15.5' r='1.2' fill='%23dca080' fill-opacity='0.48'/%3E%3Ccircle cx='202' cy='14.5' r='1.2' fill='%23dca080' fill-opacity='0.48'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 3px 6px rgba(15, 4, 2, 0.78));
+  pointer-events: none;
+}
+
+/* Icon / Button ပေါ်က ချောကလပ်အရည် စီးကျနေတဲ့ပုံ */
+.snow-cap::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -2px;
+  height: 100%;
+  min-height: 20px;
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' viewBox='0 0 120 34'%3E%3Cdefs%3E%3ClinearGradient id='ic' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%237d3b26'/%3E%3Cstop offset='42%25' stop-color='%23461c13'/%3E%3Cstop offset='100%25' stop-color='%23220c08'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 10 C0 3 6 0 14 0 H106 C114 0 120 3 120 10 V14 C114 14 111 24 104 24 C97 24 94 12 87 12 C79 12 77 32 69 32 C61 32 59 13 50 13 C42 13 40 22 33 22 C26 22 24 11 16 11 C9 11 6 19 2 19 C0.5 19 0 16 0 13 Z' fill='url(%23ic)'/%3E%3Cpath d='M12 5 Q36 3 64 5 T108 5' fill='none' stroke='%23d18d69' stroke-opacity='0.52' stroke-width='2.1' stroke-linecap='round'/%3E%3Ccircle cx='69' cy='27.5' r='2.1' fill='%23e3a989' fill-opacity='0.58'/%3E%3Ccircle cx='104' cy='20' r='1.6' fill='%23e3a989' fill-opacity='0.52'/%3E%3Ccircle cx='33' cy='18' r='1.5' fill='%23e3a989' fill-opacity='0.48'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 3px 5px rgba(14, 4, 2, 0.72));
+  pointer-events: none;
+}
+
+/* Card အပေါ်ထိပ်က ချောကလပ်အရည် စီးကျနေတဲ့ပုံ */
+.xmas-card-snowtop::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 20px;
+  background-repeat: repeat-x;
+  background-position: top center;
+  background-size: 170px 20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='20' viewBox='0 0 170 20'%3E%3Cdefs%3E%3ClinearGradient id='cs' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23783823'/%3E%3Cstop offset='48%25' stop-color='%23431b13'/%3E%3Cstop offset='100%25' stop-color='%23230d09'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0 H170 V6 C161 6 159 15 152 15 C145 15 143 6 134 6 C125 6 123 19 115 19 C107 19 105 6 95 6 C85 6 83 13 76 13 C69 13 67 6 58 6 C49 6 47 18 39 18 C31 18 29 6 20 6 C11 6 9 12 3 12 C1 12 0 10 0 8 Z' fill='url(%23cs)'/%3E%3Cpath d='M6 3 Q45 1.5 85 3 T164 3' fill='none' stroke='%23c98462' stroke-opacity='0.48' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='39' cy='15' r='1.3' fill='%23dca080' fill-opacity='0.52'/%3E%3Ccircle cx='115' cy='16' r='1.3' fill='%23dca080' fill-opacity='0.52'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 3px 5px rgba(14, 4, 2, 0.72));
+  pointer-events: none;
+}
+
+/* ---------- 3) ရေခဲတန်း (.nav-icicles) -> ချောကလပ်အရည် စီးကျနေတဲ့ အစက်/အတန်းများ ---------- */
+.nav-icicles {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.nav-icicles > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.nav-icicles::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 26px;
+  background-repeat: repeat-x;
+  background-position: top center;
+  background-size: 180px 26px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='26' viewBox='0 0 180 26'%3E%3Cdefs%3E%3ClinearGradient id='drip' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%235b2619'/%3E%3Cstop offset='55%25' stop-color='%233b1710'/%3E%3Cstop offset='100%25' stop-color='%23200c08'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0 H180 V3 C166 3 163 14 156 14 C149 14 146 3 132 3 C119 3 116 22 108 22 C100 22 97 3 84 3 C73 3 70 11 64 11 C58 11 55 3 43 3 C31 3 28 24 20 24 C12 24 9 3 0 3 Z' fill='url(%23drip)'/%3E%3Ccircle cx='20' cy='21' r='1.6' fill='%23c88261' fill-opacity='0.52'/%3E%3Ccircle cx='108' cy='19' r='1.5' fill='%23c88261' fill-opacity='0.52'/%3E%3Ccircle cx='156' cy='11' r='1.1' fill='%23c88261' fill-opacity='0.45'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 3px 5px rgba(10, 3, 2, 0.78));
+  pointer-events: none;
+}
+
+/* ---------- 4) မီးလုံးတန်း (.nav-fairy-lights) -> Valentine Heart & Rose Fairy Lights ---------- */
+.nav-fairy-lights {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.nav-fairy-lights > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.nav-fairy-lights::before {
+  content: "💗   🌹   🍫   💖   ✨   💝   🌸   💓";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  font-size: 0.85rem;
+  letter-spacing: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  filter: drop-shadow(0 0 8px rgba(255, 77, 136, 0.75));
+  animation: valGlowPulse 2.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes valGlowPulse {
+  0% {
+    opacity: 0.78;
+    filter: drop-shadow(0 0 5px rgba(255, 77, 136, 0.55));
+  }
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 12px rgba(255, 179, 198, 0.95));
+  }
+}
+
+/* ---------- 5) ထင်းရှူးခက်ထောင့် (.pine-corner) -> နှင်းဆီပန်းစည်း + ချောကလက် + အသည်းပုံ ---------- */
+.pine-corner {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.pine-corner > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.pine-corner::before {
+  content: "🌹🍫";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  filter: drop-shadow(0 4px 10px rgba(225, 29, 72, 0.55));
+  pointer-events: none;
+}
+
+.pine-corner.right::before,
+.pine-corner[class*="right"]::before {
+  content: "💐💝";
+}
+
+/* ---------- 6) ဆန်တာဦးထုပ်များ (.santa-hat-mascot, .xmas-photo-santa-hat) -> Valentine ဖဲကြိုး / နှင်းဆီ ---------- */
+.santa-hat-mascot,
+.xmas-photo-santa-hat {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.santa-hat-mascot > *,
+.xmas-photo-santa-hat > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.santa-hat-mascot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 75'%3E%3Cpath d='M60 44 C40 16, 10 26, 20 50 C26 64, 48 56, 60 46 Z' fill='%23ff4d88' stroke='%23ffd166' stroke-width='2'/%3E%3Cpath d='M60 44 C80 16, 110 26, 100 50 C94 64, 72 56, 60 46 Z' fill='%23e11d48' stroke='%23ffd166' stroke-width='2'/%3E%3Cpath d='M48 48 L36 72 L52 62 L58 72 L60 50 Z' fill='%23ff85a2'/%3E%3Cpath d='M72 48 L84 72 L68 62 L62 72 L60 50 Z' fill='%23ff4d88'/%3E%3Cpath d='M60 54 c-7 -5.5 -12 -10 -12 -15 a6.5 6.5 0 0 1 12 -3 a6.5 6.5 0 0 1 12 3 c0 5 -5 9.5 -12 15z' fill='%23ffd166' stroke='%23fff0f5' stroke-width='1.5'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 6px 12px rgba(255, 77, 136, 0.55));
+  pointer-events: none;
+}
+
+.xmas-photo-santa-hat::before {
+  content: "🌹";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  transform: rotate(-16deg);
+  filter: drop-shadow(0 4px 10px rgba(225, 29, 72, 0.6));
+  pointer-events: none;
+}
+
+/* ---------- 7) ဓာတ်ပုံ / Icon ပေါ်က နှင်း (.xmas-photo-snow-puff) -> ချောကလပ်အရည် အစက်စီးကျနေသလို ---------- */
+.xmas-photo-snow-puff {
+  background: transparent !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+}
+
+.xmas-photo-snow-puff > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.xmas-photo-snow-puff::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100%;
+  min-height: 22px;
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' viewBox='0 0 100 32'%3E%3Cdefs%3E%3ClinearGradient id='pp' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%237d3b26'/%3E%3Cstop offset='45%25' stop-color='%23431b13'/%3E%3Cstop offset='100%25' stop-color='%23200c08'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 8 C0 2 5 0 12 0 H88 C95 0 100 2 100 8 V12 C94 12 91 23 84 23 C77 23 75 11 67 11 C59 11 56 30 48 30 C40 30 37 12 29 12 C22 12 19 21 13 21 C7 21 4 12 0 12 Z' fill='url(%23pp)'/%3E%3Cpath d='M10 4.5 Q32 2.5 56 4.5 T90 4.5' fill='none' stroke='%23d4926f' stroke-opacity='0.52' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='25.5' r='1.9' fill='%23e3a989' fill-opacity='0.58'/%3E%3Ccircle cx='84' cy='19' r='1.4' fill='%23e3a989' fill-opacity='0.5'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 3px 5px rgba(14, 4, 2, 0.72));
+  pointer-events: none;
+}
+
+/* ---------- 8) ကတ်ထောင့်နှင်းပွင့် (.xmas-card-frost-corner) -> ပန်းပွင့်လေး ---------- */
+.xmas-card-frost-corner {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.xmas-card-frost-corner > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.xmas-card-frost-corner::before {
+  content: "🌸";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  filter: drop-shadow(0 0 6px rgba(255, 133, 162, 0.7));
+  pointer-events: none;
+}
+;
   --val-bg-2: #2b0917;
   --val-bg-3: #3d1020;
   --val-rose: #ff4d88;
