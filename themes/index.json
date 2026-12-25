@@ -1,0 +1,5 @@
+[
+  { "id": "default", "name": "🎄 Christmas (Default)", "css": "", "js": "" },
+  { "id": "valentine", "name": "💖 Valentine Rose", "css": "themes/valentine.css", "js": "" },
+  { "id": "sakura", "name": "🌸 Sakura Spring", "css": "themes/sakura.css", "js": "" }
+]
