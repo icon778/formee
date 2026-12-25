@@ -1,0 +1,11 @@
+.snow-cap, .nav-snow-cap, .nav-icicles, .nav-fairy-lights,
+.pine-corner, .santa-hat-mascot, .xmas-photo-santa-hat,
+.xmas-photo-snow-puff, .xmas-card-snowtop, .xmas-card-frost-corner {
+  display: none !important;
+}
+body { background-color: #190a14 !important; }
+body.rose-velvet-mode { background-color: #35152a !important; }
+.snow-text {
+  text-shadow: 0 0 20px rgba(255, 182, 213, 0.5), 0 6px 24px rgba(255, 130, 185, 0.32) !important;
+}
+.glassy-card { border-color: rgba(255, 208, 228, 0.5) !important; }
