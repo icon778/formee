@@ -303,6 +303,49 @@
       color: #bbf7d0;
     }
 
+    /* Theme Switcher Grid */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .theme-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 175, 215, 0.24);
+      background: rgba(18, 8, 16, 0.65);
+      color: #ffe2f0;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .theme-btn:hover {
+      border-color: rgba(255, 130, 192, 0.52);
+      background: rgba(255, 105, 180, 0.14);
+    }
+
+    .theme-btn.active {
+      background: linear-gradient(135deg, #ff69b4, #d93888);
+      border-color: rgba(255, 210, 232, 0.5);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(255, 105, 180, 0.38);
+    }
+
+    .theme-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
     /* AI Generator Pills */
     .ai-row {
       display: grid;
@@ -604,6 +647,20 @@
       </div>
     </div>
 
+    <!-- Dynamic App Theme Switcher -->
+    <div class="card">
+      <div class="card-title">
+        <span class="card-title-left"><span class="icon-box">🎨</span> App Theme (index.html)</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span id="theme-status-pill" class="status-pill">Loading...</span>
+          <button class="btn btn-sm" onclick="loadThemeSwitcher()">↻</button>
+        </div>
+      </div>
+      <div id="theme-grid" class="theme-grid">
+        <span style="font-size:0.8rem; color:var(--muted);">themes/index.json ဖတ်နေပါသည်...</span>
+      </div>
+    </div>
+
     <!-- Tabs -->
     <div class="tabs">
       <button id="tab-daily" class="tab-btn active" onclick="switchTab('daily')">🌙 Daily</button>
@@ -807,6 +864,10 @@
 
     let missSha = null;
     let autoWorkflowState = 'unknown';
+
+    let themeList = [];
+    let currentThemeId = 'default';
+    let themeFileSha = null;
 
     function showToast(msg, duration = 3200) {
       const el = document.getElementById('toast');
@@ -1031,6 +1092,70 @@
         showToast('✅ Miss You Count Reset ပြီးပါပြီ');
       } catch (err) {
         showToast('❌ ' + err.message);
+      }
+    }
+
+    // ---- DYNAMIC APP THEME SWITCHER ----
+    async function loadThemeSwitcher() {
+      const pill = document.getElementById('theme-status-pill');
+      const grid = document.getElementById('theme-grid');
+      try {
+        const [listRes, activeRes] = await Promise.all([
+          readJsonFile('themes/index.json', [
+            { id: 'default', name: '🎄 Christmas (Default)', css: '', js: '' },
+            { id: 'valentine', name: '💖 Valentine Rose', css: 'themes/valentine.css', js: '' },
+            { id: 'sakura', name: '🌸 Sakura Spring', css: 'themes/sakura.css', js: '' }
+          ]),
+          readJsonFile('theme.json', { theme: 'default' })
+        ]);
+        themeList = Array.isArray(listRes.items) && listRes.items.length
+          ? listRes.items
+          : [{ id: 'default', name: '🎄 Christmas (Default)', css: '', js: '' }];
+        currentThemeId = (activeRes.items && activeRes.items.theme) || 'default';
+        themeFileSha = activeRes.sha;
+        renderThemeButtons();
+      } catch (err) {
+        pill.textContent = '⚠️ Error';
+        grid.innerHTML = `<span style="font-size:0.8rem; color:var(--danger);">Theme ဖတ်မရပါ: ${escapeHtml(err.message)}</span>`;
+      }
+    }
+
+    function renderThemeButtons() {
+      const pill = document.getElementById('theme-status-pill');
+      const grid = document.getElementById('theme-grid');
+      const activeObj = themeList.find(t => t.id === currentThemeId);
+      pill.textContent = activeObj ? activeObj.name : currentThemeId;
+
+      grid.innerHTML = themeList.map(t => {
+        const isActive = t.id === currentThemeId;
+        return `<button type="button" class="theme-btn ${isActive ? 'active' : ''}" onclick="switchAppTheme('${escapeHtml(t.id)}')">${escapeHtml(t.name || t.id)}</button>`;
+      }).join('');
+    }
+
+    async function switchAppTheme(themeId) {
+      if (themeId === currentThemeId) {
+        showToast('ℹ️ ဒီ Theme က လက်ရှိသုံးနေပြီးသားပါ');
+        return;
+      }
+      const buttons = document.querySelectorAll('#theme-grid .theme-btn');
+      buttons.forEach(b => b.disabled = true);
+      showToast('⏳ Theme ပြောင်းနေပါပြီ...');
+
+      try {
+        const latest = await readJsonFile('theme.json', { theme: 'default' });
+        const payload = {
+          theme: themeId,
+          updatedAt: new Date().toISOString()
+        };
+        const resp = await writeJsonFile('theme.json', payload, latest.sha, `Switch theme to ${themeId}`);
+        themeFileSha = resp.content.sha;
+        currentThemeId = themeId;
+        renderThemeButtons();
+        showToast('✅ Theme ပြောင်းပြီးပါပြီ! Vercel deploy ပြီးရင် index.html မှာ ပေါ်ပါမယ်', 4200);
+      } catch (err) {
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        buttons.forEach(b => b.disabled = false);
       }
     }
 
@@ -1585,6 +1710,7 @@
         return;
       }
       loadMissYouStatus();
+      loadThemeSwitcher();
       loadDailyList();
       loadMeeList();
       loadStoriesList();
