@@ -1,8 +1,8 @@
 /* =========================================================
-   Her' World — Drop-In Transparent Overlay Gift Box Viewer
+   Her' World — Drop-In Dimmed Overlay Gift Box Viewer
    File: gift-loader.js
    - Gift Box drops down from the top with a soft bounce when a NEW unread gift exists
-   - Displays HTML bouquet/gift TRANSPARENTLY directly over index.html
+   - Softly dims & blurs index.html behind the gift so glowing bouquets pop clearly
    - After 4.5s, asks "သိမ်းထားမလား?" -> saves to localStorage (formee_saved_gifts)
    - Once seen/closed/saved, the Gift Box disappears completely
    ========================================================= */
@@ -56,7 +56,7 @@
     }
   }
 
-  // Force gift HTML background to be transparent so original index.html shows behind it
+  // Force gift HTML background to be transparent so dimmed index.html shows behind it
   function makeHtmlTransparent(html) {
     const override = '<style>html,body{background:transparent!important;background-color:transparent!important;background-image:none!important;}</style>';
     const src = String(html || '');
@@ -87,7 +87,6 @@
         cursor: pointer;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
-        /* Drop in from top with bouncy landing, then gentle bob */
         animation: hwGiftDropIn 1.25s cubic-bezier(.22, 1, .36, 1) forwards,
                    hwGiftBob 2.4s ease-in-out 1.25s infinite;
         transition: opacity .25s ease;
@@ -123,7 +122,7 @@
         50% { transform: scale(1.25); opacity: 0.75; }
       }
 
-      /* Pure Transparent Overlay directly on top of index.html */
+      /* Softly Dimmed & Slightly Blurred Overlay over index.html */
       #hw-gift-screen {
         position: fixed;
         inset: 0;
@@ -131,9 +130,9 @@
         width: 100vw;
         height: 100vh;
         height: 100dvh;
-        background: transparent !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
+        background: rgba(8, 3, 10, 0.52) !important;
+        backdrop-filter: blur(3px) !important;
+        -webkit-backdrop-filter: blur(3px) !important;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -409,23 +408,4 @@
   } else {
     document.addEventListener('DOMContentLoaded', start, { once: true });
   }
-         #hw-gift-screen {
-        position: fixed;
-        inset: 0;
-        z-index: 10000;
-        width: 100vw;
-        height: 100vh;
-        height: 100dvh;
-        background: rgba(8, 3, 10, 0.52) !important;
-        backdrop-filter: blur(3px) !important;
-        -webkit-backdrop-filter: blur(3px) !important;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity .35s ease;
-        font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
-      }
-
 })();
