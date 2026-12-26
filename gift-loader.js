@@ -1,29 +1,40 @@
 /* =========================================================
-   Her' World — Floating Gift Box & Universal Viewer
+   Her' World — One-Time Fullscreen Gift Box Viewer
    File: gift-loader.js
-   Supports: html (live sandboxed preview), photo, audio, note
-   Box styles: rose, gold, choco, sakura, royal, letter
+   - Only shows Gift Box when a NEW unread gift exists
+   - Opens FULLSCREEN (no card frame, no header, no Older/Newer)
+   - After 4.5s, asks "သိမ်းထားမလား?" -> saves to localStorage (formee_saved_gifts)
+   - Once seen/closed/saved, the Gift Box disappears completely
    ========================================================= */
 (function () {
   if (window.__herWorldGiftLoaded) return;
   window.__herWorldGiftLoaded = true;
 
   const SEEN_KEY = 'formee_seen_gift_ids';
+  const SAVED_KEY = 'formee_saved_gifts';
+  const ASK_DELAY_MS = 4500;
+
   const BOX_META = {
-    rose:   { icon: '🎁', bg: 'linear-gradient(135deg,#ff4d88,#b91c5c)', border: '#ffb3c6', glow: 'rgba(255,77,136,.55)', label: 'Velvet Rose' },
-    gold:   { icon: '🎁', bg: 'linear-gradient(135deg,#f5c542,#a86f0c)', border: '#fff2b2', glow: 'rgba(245,197,66,.58)', label: 'Midnight Gold' },
-    choco:  { icon: '🍫', bg: 'linear-gradient(135deg,#6d3221,#2c120d)', border: '#e0a987', glow: 'rgba(196,125,90,.5)',  label: 'Chocolate Box' },
-    sakura: { icon: '🌸', bg: 'linear-gradient(135deg,#f9a8d4,#be185d)', border: '#fce7f3', glow: 'rgba(249,168,212,.58)',label: 'Sakura Gift' },
-    royal:  { icon: '👑', bg: 'linear-gradient(135deg,#7c3aed,#312e81)', border: '#fde68a', glow: 'rgba(167,139,250,.55)',label: 'Royal Crown' },
-    letter: { icon: '💌', bg: 'linear-gradient(135deg,#fb7185,#881337)', border: '#fecdd3', glow: 'rgba(251,113,133,.55)',label: 'Love Parcel' }
+    rose:   { icon: '🎁', bg: 'linear-gradient(135deg,#ff4d88,#b91c5c)', border: '#ffb3c6', glow: 'rgba(255,77,136,.58)' },
+    gold:   { icon: '🎁', bg: 'linear-gradient(135deg,#f5c542,#a86f0c)', border: '#fff2b2', glow: 'rgba(245,197,66,.6)'  },
+    choco:  { icon: '🍫', bg: 'linear-gradient(135deg,#6d3221,#2c120d)', border: '#e0a987', glow: 'rgba(196,125,90,.55)' },
+    sakura: { icon: '🌸', bg: 'linear-gradient(135deg,#f9a8d4,#be185d)', border: '#fce7f3', glow: 'rgba(249,168,212,.6)' },
+    royal:  { icon: '👑', bg: 'linear-gradient(135deg,#7c3aed,#312e81)', border: '#fde68a', glow: 'rgba(167,139,250,.58)' },
+    letter: { icon: '💌', bg: 'linear-gradient(135deg,#fb7185,#881337)', border: '#fecdd3', glow: 'rgba(251,113,133,.58)' }
   };
 
-  function getSeenIds() {
+  function getJson(key, fallback) {
     try {
-      return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
     } catch {
-      return [];
+      return fallback;
     }
+  }
+
+  function getSeenIds() {
+    const arr = getJson(SEEN_KEY, []);
+    return Array.isArray(arr) ? arr : [];
   }
 
   function markSeen(id) {
@@ -31,7 +42,17 @@
     const list = getSeenIds();
     if (!list.includes(id)) {
       list.push(id);
-      localStorage.setItem(SEEN_KEY, JSON.stringify(list.slice(-100)));
+      localStorage.setItem(SEEN_KEY, JSON.stringify(list.slice(-150)));
+    }
+  }
+
+  function saveGiftToDevice(gift) {
+    const list = getJson(SAVED_KEY, []);
+    const arr = Array.isArray(list) ? list : [];
+    const gid = gift.id || gift.title;
+    if (!arr.some((x) => (x.id || x.title) === gid)) {
+      arr.push({ ...gift, savedAt: new Date().toISOString() });
+      localStorage.setItem(SAVED_KEY, JSON.stringify(arr));
     }
   }
 
@@ -45,284 +66,306 @@
         right: 16px;
         bottom: 92px;
         z-index: 60;
-        width: 56px;
-        height: 56px;
+        width: 58px;
+        height: 58px;
         border-radius: 18px;
         border: 1.5px solid #ffb3c6;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.65rem;
+        font-size: 1.7rem;
         cursor: pointer;
-        animation: hwGiftBob 2.6s ease-in-out infinite;
-        transition: transform .18s ease;
+        animation: hwGiftBob 2.4s ease-in-out infinite;
+        transition: transform .18s ease, opacity .25s ease;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
       }
       #hw-gift-fab:active { transform: scale(.92); }
-      #hw-gift-fab .hw-gift-dot {
+      #hw-gift-fab .hw-new-badge {
         position: absolute;
         top: -5px;
         right: -5px;
-        min-width: 20px;
-        height: 20px;
-        padding: 0 5px;
+        width: 14px;
+        height: 14px;
         border-radius: 999px;
         background: #ff2e7a;
-        color: #fff;
-        font-size: 0.68rem;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
         border: 2px solid #120810;
-        box-shadow: 0 2px 8px rgba(255,46,122,.7);
+        box-shadow: 0 0 10px rgba(255,46,122,.9);
+        animation: hwPulse 1.4s ease-in-out infinite;
       }
       @keyframes hwGiftBob {
         0%,100% { transform: translateY(0) rotate(-3deg); }
         50% { transform: translateY(-7px) rotate(3deg); }
       }
-      #hw-gift-modal {
+      @keyframes hwPulse {
+        0%,100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.25); opacity: 0.75; }
+      }
+
+      /* Pure Fullscreen Gift Overlay — No Card Frame */
+      #hw-gift-screen {
         position: fixed;
         inset: 0;
         z-index: 10000;
-        background: rgba(8, 3, 10, 0.86);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        display: none;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        background: radial-gradient(circle at 50% 35%, #240c1d, #0a0409);
+        display: flex;
         align-items: center;
         justify-content: center;
-        padding: 14px;
-      }
-      #hw-gift-modal.open { display: flex; }
-      .hw-gift-sheet {
-        width: 100%;
-        max-width: 480px;
-        max-height: 90vh;
-        display: flex;
-        flex-direction: column;
-        border-radius: 24px;
-        overflow: hidden;
-        background: linear-gradient(155deg, rgba(38, 16, 33, 0.96), rgba(16, 7, 15, 0.98));
-        border: 1px solid rgba(255, 175, 215, 0.32);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
-        color: #fde8f2;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .3s ease;
         font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
       }
-      .hw-gift-head {
+      #hw-gift-screen.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #hw-gift-stage {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 12px 16px;
-        border-bottom: 1px solid rgba(255, 175, 215, 0.16);
+        justify-content: center;
       }
-      .hw-gift-title { font-weight: 700; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .hw-gift-close {
-        border: 1px solid rgba(255, 175, 215, 0.3);
-        background: rgba(255, 105, 180, 0.15);
-        color: #fff;
-        width: 32px;
-        height: 32px;
+      #hw-gift-stage iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+        background: transparent;
+      }
+      #hw-gift-stage img {
+        max-width: 96vw;
+        max-height: 92vh;
+        object-fit: contain;
+        border-radius: 18px;
+      }
+      .hw-gift-audio-wrap {
+        width: min(88vw, 360px);
+        padding: 24px 20px;
+        text-align: center;
+        color: #ffe8f3;
+      }
+      .hw-gift-note-only {
+        max-width: 86vw;
+        color: #ffeef6;
+        font-size: 1.05rem;
+        line-height: 1.9;
+        text-align: center;
+        white-space: pre-wrap;
+        text-shadow: 0 2px 16px rgba(255, 105, 180, 0.35);
+      }
+
+      /* Tiny subtle close X */
+      #hw-gift-x {
+        position: fixed;
+        top: max(16px, env(safe-area-inset-top));
+        right: 16px;
+        z-index: 10002;
+        width: 36px;
+        height: 36px;
         border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(15, 7, 14, 0.45);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: rgba(255, 240, 248, 0.9);
         font-size: 1rem;
         cursor: pointer;
-        flex-shrink: 0;
-      }
-      .hw-gift-body {
-        padding: 14px;
-        overflow-y: auto;
-        flex: 1;
-      }
-      .hw-gift-iframe {
-        width: 100%;
-        height: 62vh;
-        border: none;
-        border-radius: 16px;
-        background: #120810;
-      }
-      .hw-gift-img {
-        width: 100%;
-        max-height: 62vh;
-        object-fit: contain;
-        border-radius: 16px;
-        display: block;
-      }
-      .hw-gift-note {
-        margin-top: 10px;
-        font-size: 0.88rem;
-        line-height: 1.7;
-        white-space: pre-wrap;
-        color: #f8dde9;
-      }
-      .hw-gift-nav {
         display: flex;
-        gap: 8px;
-        padding: 10px 14px 14px;
-        border-top: 1px solid rgba(255, 175, 215, 0.14);
-        justify-content: space-between;
         align-items: center;
+        justify-content: center;
       }
-      .hw-gift-btn {
-        border: 1px solid rgba(255, 175, 215, 0.28);
-        background: rgba(255, 105, 180, 0.14);
-        color: #fff;
-        padding: 7px 14px;
+
+      /* Delayed "Save this gift?" prompt */
+      #hw-save-bar {
+        position: fixed;
+        left: 50%;
+        bottom: max(24px, env(safe-area-inset-bottom));
+        transform: translate(-50%, 30px);
+        z-index: 10002;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
         border-radius: 999px;
-        font-size: 0.8rem;
-        font-weight: 600;
+        background: rgba(22, 9, 20, 0.78);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 175, 215, 0.36);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+        color: #fff0f7;
+        font-size: 0.82rem;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .35s ease, transform .35s ease;
+      }
+      #hw-save-bar.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+        pointer-events: auto;
+      }
+      .hw-save-btn {
+        border: none;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 700;
         cursor: pointer;
       }
-      .hw-gift-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+      .hw-save-yes {
+        background: linear-gradient(135deg, #ff69b4, #d93888);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(255, 105, 180, 0.45);
+      }
+      .hw-save-no {
+        background: rgba(255, 255, 255, 0.12);
+        color: #f3d6e4;
+      }
+
+      #hw-gift-toast {
+        position: fixed;
+        bottom: 26px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10005;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: rgba(32, 12, 28, 0.94);
+        border: 1px solid rgba(255, 133, 192, 0.55);
+        color: #fff;
+        font-size: 0.82rem;
+        font-weight: 600;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s ease;
+      }
+      #hw-gift-toast.show { opacity: 1; }
     `;
     document.head.appendChild(st);
   }
 
-  function escapeHtml(s) {
-    return String(s || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+  function showMiniToast(msg) {
+    let t = document.getElementById('hw-gift-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'hw-gift-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2600);
   }
 
-  function initGiftUI(gifts) {
+  function initUnreadGift(gifts) {
     if (!Array.isArray(gifts) || !gifts.length) return;
+    const seen = getSeenIds();
+    // Pick the newest UNREAD gift only
+    const newestUnread = [...gifts].reverse().find((g) => g && !seen.includes(g.id || g.title));
+    if (!newestUnread) return; // Nothing new -> show nothing!
+
     injectStyles();
 
-    const ordered = [...gifts].reverse(); // newest first
-    let currentIndex = 0;
-
-    const latest = ordered[0];
-    const meta = BOX_META[latest.boxStyle] || BOX_META.rose;
-
-    // Floating Gift Box Button
+    const meta = BOX_META[newestUnread.boxStyle] || BOX_META.rose;
     const fab = document.createElement('button');
     fab.id = 'hw-gift-fab';
     fab.type = 'button';
-    fab.title = latest.title || 'Open Gift';
     fab.style.background = meta.bg;
     fab.style.borderColor = meta.border;
-    fab.style.boxShadow = `0 10px 26px rgba(0,0,0,.5), 0 0 22px ${meta.glow}`;
-    fab.innerHTML = `<span>${meta.icon}</span><span class="hw-gift-dot" id="hw-gift-dot" style="display:none"></span>`;
+    fab.style.boxShadow = `0 10px 26px rgba(0,0,0,.52), 0 0 22px ${meta.glow}`;
+    fab.innerHTML = `<span>${meta.icon}</span><span class="hw-new-badge"></span>`;
+    document.body.appendChild(fab);
 
-    // Modal Viewer
-    const modal = document.createElement('div');
-    modal.id = 'hw-gift-modal';
-    modal.innerHTML = `
-      <div class="hw-gift-sheet" role="dialog" aria-modal="true">
-        <div class="hw-gift-head">
-          <div class="hw-gift-title" id="hw-gift-title">🎁 Gift</div>
-          <button type="button" class="hw-gift-close" id="hw-gift-close">✕</button>
-        </div>
-        <div class="hw-gift-body" id="hw-gift-body"></div>
-        <div class="hw-gift-nav">
-          <button type="button" class="hw-gift-btn" id="hw-gift-prev">‹ Older</button>
-          <span style="font-size:0.75rem;color:#d9b2c7;" id="hw-gift-counter">1 / ${ordered.length}</span>
-          <button type="button" class="hw-gift-btn" id="hw-gift-next">Newer ›</button>
-        </div>
+    const screen = document.createElement('div');
+    screen.id = 'hw-gift-screen';
+    screen.innerHTML = `
+      <div id="hw-gift-stage"></div>
+      <button type="button" id="hw-gift-x" aria-label="Close">✕</button>
+      <div id="hw-save-bar">
+        <span>💝 သိမ်းထားမလား?</span>
+        <button type="button" class="hw-save-btn hw-save-yes" id="hw-save-yes">သိမ်းမယ်</button>
+        <button type="button" class="hw-save-btn hw-save-no" id="hw-save-no">မသိမ်းဘူး</button>
       </div>
     `;
+    document.body.appendChild(screen);
 
-    document.body.appendChild(fab);
-    document.body.appendChild(modal);
+    let askTimer = null;
 
-    function updateDot() {
-      const seen = getSeenIds();
-      const unread = ordered.filter((g) => !seen.includes(g.id || g.title)).length;
-      const dot = document.getElementById('hw-gift-dot');
-      if (!dot) return;
-      if (unread > 0) {
-        dot.style.display = 'flex';
-        dot.textContent = unread;
-      } else {
-        dot.style.display = 'none';
-      }
+    function closeAndDismiss(toastMsg) {
+      clearTimeout(askTimer);
+      markSeen(newestUnread.id || newestUnread.title);
+      screen.classList.remove('open');
+      fab.style.opacity = '0';
+      setTimeout(() => {
+        screen.remove();
+        fab.remove();
+      }, 300);
+      if (toastMsg) showMiniToast(toastMsg);
     }
 
-    function renderGift(idx) {
-      const g = ordered[idx];
-      if (!g) return;
-      markSeen(g.id || g.title);
-      updateDot();
+    function openGift() {
+      const stage = document.getElementById('hw-gift-stage');
+      stage.innerHTML = '';
 
-      const gMeta = BOX_META[g.boxStyle] || BOX_META.rose;
-      document.getElementById('hw-gift-title').textContent = `${gMeta.icon} ${g.title || 'Gift For You'}`;
-      document.getElementById('hw-gift-counter').textContent = `${idx + 1} / ${ordered.length}`;
-      document.getElementById('hw-gift-prev').disabled = idx >= ordered.length - 1;
-      document.getElementById('hw-gift-next').disabled = idx <= 0;
-
-      const body = document.getElementById('hw-gift-body');
-      body.innerHTML = '';
-
-      if (g.type === 'html') {
+      if (newestUnread.type === 'html') {
         const iframe = document.createElement('iframe');
-        iframe.className = 'hw-gift-iframe';
         iframe.setAttribute('sandbox', 'allow-scripts');
-        iframe.srcdoc = g.content || '';
-        body.appendChild(iframe);
-      } else if (g.type === 'photo') {
+        iframe.srcdoc = newestUnread.content || '';
+        stage.appendChild(iframe);
+      } else if (newestUnread.type === 'photo') {
         const img = document.createElement('img');
-        img.className = 'hw-gift-img';
-        img.src = g.media || g.content || '';
-        img.alt = g.title || 'Gift Photo';
-        body.appendChild(img);
-      } else if (g.type === 'audio') {
+        img.src = newestUnread.media || newestUnread.content || '';
+        img.alt = newestUnread.title || 'Gift';
+        stage.appendChild(img);
+      } else if (newestUnread.type === 'audio') {
+        const wrap = document.createElement('div');
+        wrap.className = 'hw-gift-audio-wrap';
         const audio = document.createElement('audio');
         audio.controls = true;
         audio.autoplay = false;
         audio.style.width = '100%';
-        audio.src = g.media || g.content || '';
-        body.appendChild(audio);
+        audio.src = newestUnread.media || newestUnread.content || '';
+        audio.addEventListener('ended', () => {
+          document.getElementById('hw-save-bar')?.classList.add('show');
+        });
+        wrap.appendChild(audio);
+        stage.appendChild(wrap);
+      } else {
+        const div = document.createElement('div');
+        div.className = 'hw-gift-note-only';
+        div.textContent = newestUnread.content || newestUnread.note || '';
+        stage.appendChild(div);
       }
 
-      const noteText = g.type === 'note' ? (g.content || g.note || '') : (g.note || '');
-      if (noteText) {
-        const p = document.createElement('div');
-        p.className = 'hw-gift-note';
-        p.innerHTML = escapeHtml(noteText);
-        body.appendChild(p);
-      }
+      screen.classList.add('open');
+
+      clearTimeout(askTimer);
+      askTimer = setTimeout(() => {
+        document.getElementById('hw-save-bar')?.classList.add('show');
+      }, ASK_DELAY_MS);
     }
 
-    fab.addEventListener('click', () => {
-      currentIndex = 0;
-      renderGift(currentIndex);
-      modal.classList.add('open');
+    fab.addEventListener('click', openGift);
+    document.getElementById('hw-gift-x').addEventListener('click', () => closeAndDismiss(''));
+    document.getElementById('hw-save-no').addEventListener('click', () => closeAndDismiss(''));
+    document.getElementById('hw-save-yes').addEventListener('click', () => {
+      saveGiftToDevice(newestUnread);
+      closeAndDismiss('✅ သိမ်းထားပြီးပါပြီ 💖');
     });
-
-    document.getElementById('hw-gift-close').addEventListener('click', () => {
-      modal.classList.remove('open');
-      document.getElementById('hw-gift-body').innerHTML = '';
-    });
-
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        modal.classList.remove('open');
-        document.getElementById('hw-gift-body').innerHTML = '';
-      }
-    });
-
-    document.getElementById('hw-gift-prev').addEventListener('click', () => {
-      if (currentIndex < ordered.length - 1) {
-        currentIndex++;
-        renderGift(currentIndex);
-      }
-    });
-
-    document.getElementById('hw-gift-next').addEventListener('click', () => {
-      if (currentIndex > 0) {
-        currentIndex--;
-        renderGift(currentIndex);
-      }
-    });
-
-    updateDot();
   }
 
   function start() {
     fetch(`gifts.json?t=${Date.now()}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : []))
-      .then((list) => initGiftUI(list))
+      .then((list) => initUnreadGift(list))
       .catch(() => {});
   }
 
