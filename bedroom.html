@@ -200,13 +200,17 @@
 
   <script>
     (function () {
-      // ===== နံရံပေါ်ချိတ်မယ့် သူ့ဓာတ်ပုံလင့်ခ်တွေ ဒီမှာ လွယ်လွယ်ပြောင်းနိုင်ပါတယ် =====
+      const GITHUB_REPO = 'icon778/formee';
+      const GITHUB_BRANCH = 'main';
+      const PHOTO_FOLDER = 'her';
+
+      // Default fallback list (auto-replaced with ALL real photos found inside `her/`)
       const WALL_PHOTOS = [
         { src: 'her/hero.jpg', title: 'My Dearest Mee 💗', palette: ['#c47b7d', '#5e3948'] },
-        { src: 'her/photo2.jpg', title: 'Golden Smile ✨',   palette: ['#d4a17e', '#6e453b'] },
-        { src: 'her/photo3.jpg', title: 'Sweet Moment 🌸',   palette: ['#b88396', '#533548'] },
-        { src: 'her/photo4.jpg', title: 'Always You 🌙',     palette: ['#8d7b9c', '#3c314e'] },
-        { src: 'her/photo5.jpg', title: 'Favorite View 🤍',  palette: ['#a9847c', '#4d3637'] }
+        { src: '', title: 'Golden Smile ✨',   palette: ['#d4a17e', '#6e453b'] },
+        { src: '', title: 'Sweet Moment 🌸',   palette: ['#b88396', '#533548'] },
+        { src: '', title: 'Always You 🌙',     palette: ['#8d7b9c', '#3c314e'] },
+        { src: '', title: 'Favorite View 🤍',  palette: ['#a9847c', '#4d3637'] }
       ];
 
       const canvas = document.getElementById('room-canvas');
@@ -367,7 +371,6 @@
         const g = ctx.createLinearGradient(0, 0, 256, 256);
         g.addColorStop(0, '#d8ecee'); g.addColorStop(0.5, '#b6d2d8'); g.addColorStop(1, '#8eadb5');
         ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
-        // Frosted diagonal sheen & subtle vertical reeded glass lines
         for (let x = 0; x < 256; x += 12) {
           ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x, 0, 4, 256);
         }
@@ -464,7 +467,6 @@
         updateProjection();
       });
 
-      // Shared Materials
       const wallMat = new THREE.MeshStandardMaterial({ map: makeWallTexture(), roughness: 0.9, metalness: 0 });
       const floorMat = new THREE.MeshStandardMaterial({ map: makeOakFloorTexture(), roughness: 0.56, metalness: 0.04 });
       const ceilMat = new THREE.MeshStandardMaterial({ color: 0xb09f96, roughness: 0.95, metalness: 0 });
@@ -486,14 +488,67 @@
       const curtainMat = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#e6d4cb', 'rgba(120,90,82,0.08)'), roughness: 0.92, side: THREE.DoubleSide });
 
       const clickables = [];
+      const photoSlots = []; // Store every frame so GitHub API can auto-connect ALL real photos!
 
-      // Door Builder (Entrance & Bathroom)
+      function applyPhotoToSlot(slot, src, title) {
+        if (!src) return;
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const cw = 512, ch = Math.round(512 / slot.aspect);
+          c.width = cw; c.height = ch;
+          const ctx = c.getContext('2d');
+          const ir = img.naturalWidth / img.naturalHeight, tr = cw / ch;
+          let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+          if (ir > tr) { sw = sh * tr; sx = (img.naturalWidth - sw) / 2; }
+          else { sh = sw / tr; sy = (img.naturalHeight - sh) * 0.25; }
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+          const realTex = new THREE.CanvasTexture(c);
+          realTex.encoding = THREE.sRGBEncoding;
+          slot.photoMat.map = realTex;
+          slot.photoMat.needsUpdate = true;
+          slot.dataPayload.src = src;
+          if (title) slot.dataPayload.title = title;
+        };
+        img.src = src;
+      }
+
+      // Automatically discover all existing photos inside `her/` on GitHub
+      async function autoConnectHerPhotos() {
+        try {
+          const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${PHOTO_FOLDER}?ref=${GITHUB_BRANCH}`;
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const items = await res.json();
+          if (!Array.isArray(items)) return;
+
+          const imgs = items
+            .filter((it) => it && it.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(it.name))
+            .map((it) => ({ name: it.name, src: `${PHOTO_FOLDER}/${it.name}` }));
+
+          if (!imgs.length) return;
+
+          // Put hero.jpg first (center frame above the bed)
+          imgs.sort((a, b) => {
+            const aHero = /hero/i.test(a.name) ? 0 : 1;
+            const bHero = /hero/i.test(b.name) ? 0 : 1;
+            return aHero - bHero || a.name.localeCompare(b.name);
+          });
+
+          photoSlots.forEach((slot, idx) => {
+            const picked = imgs[idx % imgs.length];
+            applyPhotoToSlot(slot, picked.src, slot.defaultTitle);
+          });
+        } catch (e) {
+          // Keep fallback her/hero.jpg & gallery art silently
+        }
+      }
+
       function buildDoor(opts) {
         const g = new THREE.Group();
-        const dw = opts.width || 1.02;
-        const dh = opts.height || 2.38;
+        const dw = opts.width || 1.02, dh = opts.height || 2.38;
 
-        // Cream outer casing frame
         const casingTop = new THREE.Mesh(new THREE.BoxGeometry(dw + 0.22, 0.11, 0.085), creamTrimMat);
         casingTop.position.set(0, dh + 0.055, 0.042); g.add(casingTop);
         [-dw / 2 - 0.055, dw / 2 + 0.055].forEach((sx) => {
@@ -501,70 +556,47 @@
           jamb.position.set(sx, dh / 2, 0.042); g.add(jamb);
         });
 
-        // Main door leaf
         const leafMat = opts.isBath ? creamTrimMat : walnutMat;
         const leaf = new THREE.Mesh(new THREE.BoxGeometry(dw, dh, 0.055), leafMat);
         leaf.position.set(0, dh / 2, 0.032);
         leaf.castShadow = true; leaf.receiveShadow = true;
         leaf.userData = opts.meta;
-        g.add(leaf);
-        clickables.push(leaf);
+        g.add(leaf); clickables.push(leaf);
 
         if (opts.isBath) {
-          // Frosted-glass upper panel for Bathroom door
           const glass = new THREE.Mesh(
             new THREE.PlaneGeometry(dw - 0.26, 0.86),
             new THREE.MeshBasicMaterial({ map: makeBathGlassTexture() })
           );
           glass.position.set(0, dh - 0.62, 0.064);
-          glass.userData = opts.meta;
-          g.add(glass);
-          clickables.push(glass);
-          // Lower recessed panel
+          glass.userData = opts.meta; g.add(glass); clickables.push(glass);
           const lowPan = new THREE.Mesh(new THREE.BoxGeometry(dw - 0.26, 0.92, 0.02), new THREE.MeshStandardMaterial({ color: 0xcdc0b4, roughness: 0.72 }));
           lowPan.position.set(0, 0.66, 0.06); g.add(lowPan);
-          // "BATH" plaque above door
-          const plaque = new THREE.Mesh(
-            new THREE.PlaneGeometry(0.46, 0.14),
-            new THREE.MeshBasicMaterial({ map: makeDoorPlaqueTexture('BATH') })
-          );
+          const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.14), new THREE.MeshBasicMaterial({ map: makeDoorPlaqueTexture('BATH') }));
           plaque.position.set(0, dh + 0.26, 0.02); g.add(plaque);
-          // Soft blue-cream bath mat on floor in front
-          const mat = new THREE.Mesh(
-            new THREE.BoxGeometry(0.86, 0.022, 0.56),
-            new THREE.MeshStandardMaterial({ color: 0xaabec4, roughness: 0.96 })
-          );
+          const mat = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.022, 0.56), new THREE.MeshStandardMaterial({ color: 0xaabec4, roughness: 0.96 }));
           mat.position.set(0, 0.014, 0.42); g.add(mat);
         } else {
-          // Classic Entrance door with two Honey-Oak recessed shaker panels
           const upperPan = new THREE.Mesh(new THREE.BoxGeometry(dw - 0.24, 0.92, 0.02), oakMat);
           upperPan.position.set(0, dh - 0.66, 0.062); g.add(upperPan);
           const lowerPan = new THREE.Mesh(new THREE.BoxGeometry(dw - 0.24, 0.84, 0.02), oakMat);
           lowerPan.position.set(0, 0.62, 0.062); g.add(lowerPan);
-          // Brass hinges on left side
           [0.45, 1.2, 1.95].forEach((hy) => {
             const h = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.1, 0.02), brassMat);
             h.position.set(-dw / 2 + 0.01, hy, 0.068); g.add(h);
           });
-          // Cozy doormat on floor right inside entrance
-          const dMat = new THREE.Mesh(
-            new THREE.BoxGeometry(0.92, 0.02, 0.56),
-            new THREE.MeshStandardMaterial({ color: 0x8d6346, roughness: 0.95 })
-          );
+          const dMat = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.02, 0.56), new THREE.MeshStandardMaterial({ color: 0x8d6346, roughness: 0.95 }));
           dMat.position.set(0, 0.012, 0.42); g.add(dMat);
         }
 
-        // Brass lock plate & lever handle
         const hx = opts.handleLeft ? -dw / 2 + 0.14 : dw / 2 - 0.14;
         const plate = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.18, 0.014), brassMat);
         plate.position.set(hx, 1.06, 0.066); g.add(plate);
         const lever = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.026, 0.042), brassMat);
         lever.position.set(hx + (opts.handleLeft ? 0.05 : -0.05), 1.08, 0.092); g.add(lever);
-
         return g;
       }
 
-      // Hanging Gallery Photo Frame Builder
       function createHangingPhoto(photoMeta, pw, ph, useBrass) {
         const g = new THREE.Group();
         const frameThick = 0.055, matPad = 0.075;
@@ -596,24 +628,11 @@
         frame.userData = dataPayload;
         clickables.push(photoMesh, frame);
 
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-          const c = document.createElement('canvas');
-          const cw = 512, ch = Math.round(512 / (pw / ph));
-          c.width = cw; c.height = ch;
-          const ctx = c.getContext('2d');
-          const ir = img.naturalWidth / img.naturalHeight, tr = cw / ch;
-          let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
-          if (ir > tr) { sw = sh * tr; sx = (img.naturalWidth - sw) / 2; }
-          else { sh = sw / tr; sy = (img.naturalHeight - sh) * 0.25; }
-          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
-          const realTex = new THREE.CanvasTexture(c);
-          realTex.encoding = THREE.sRGBEncoding;
-          photoMat.map = realTex; photoMat.needsUpdate = true;
-          dataPayload.src = photoMeta.src;
-        };
-        img.src = photoMeta.src;
+        const slot = { photoMat, dataPayload, aspect: pw / ph, defaultTitle: photoMeta.title };
+        photoSlots.push(slot);
+
+        // Immediately load known fallback src (e.g. her/hero.jpg)
+        if (photoMeta.src) applyPhotoToSlot(slot, photoMeta.src, photoMeta.title);
         return g;
       }
 
@@ -827,7 +846,7 @@
         scene.add(g);
       })();
 
-      // 3. SOUTH WALL (Window + Photo + ENTRANCE DOOR!)
+      // 3. SOUTH WALL (Window + Photo + Entrance Door)
       (function buildWindowWall() {
         const g = new THREE.Group();
         g.position.set(0, 0, HALF);
@@ -863,7 +882,6 @@
         const pWin = createHangingPhoto(WALL_PHOTOS[4], 0.62, 0.78, true);
         pWin.position.set(-2.45, 2.05, 0.02); g.add(pWin);
 
-        // Main Entrance Door (right clear side of window wall)
         const entranceDoor = buildDoor({
           width: 1.02, height: 2.38, isBath: false, handleLeft: false,
           meta: { kind: 'door', doorType: 'entrance' }
@@ -874,13 +892,12 @@
         scene.add(g);
       })();
 
-      // 4. WEST WALL (BATHROOM DOOR + Wardrobe + Full-Length Mirror + Plant)
+      // 4. WEST WALL (Bathroom Door + Wardrobe + Full-Length Mirror + Plant)
       (function buildWardrobeWall() {
         const g = new THREE.Group();
         g.position.set(-HALF, 0, 0);
         g.rotation.y = Math.PI / 2;
 
-        // Bathroom Door (left clear side next to wardrobe)
         const bathDoor = buildDoor({
           width: 0.96, height: 2.34, isBath: true, handleLeft: false,
           meta: { kind: 'door', doorType: 'bathroom' }
@@ -888,7 +905,6 @@
         bathDoor.position.set(-2.55, 0, 0);
         g.add(bathDoor);
 
-        // Wardrobe shifted slightly right so it frames cleanly next to bathroom door
         const W = 2.05, H = 2.72, D = 0.68;
         const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), walnutMat);
         body.position.set(-0.28, H / 2, D / 2 + 0.02); body.castShadow = true; body.receiveShadow = true; g.add(body);
@@ -916,6 +932,9 @@
 
         scene.add(g);
       })();
+
+      // Trigger auto-connect for ALL real images in `her/`
+      autoConnectHerPhotos();
 
       // ---- Lamp Mode Toggle ----
       let isSleepMode = false;
