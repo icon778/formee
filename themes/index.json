@@ -1,5 +1,11 @@
 [
   {
+    "id": "original",
+    "name": "💖 Original (Clean)",
+    "css": "themes/original.css",
+    "js": ""
+  },
+  {
     "id": "default",
     "name": "🎄 Christmas (Default)",
     "css": "",
@@ -13,7 +19,7 @@
   },
   {
     "id": "valentine",
-    "name": "💖 Valentine Rose",
+    "name": "🌹 Valentine Rose",
     "css": "themes/valentine.css",
     "js": ""
   },
