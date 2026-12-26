@@ -1,7 +1,8 @@
 /* =========================================================
    Her' World — New Year 2027 (Midnight Gold & Champagne)
    File: themes/newyear.css
-   index.html ကို မထိဘဲ Christmas Element များကို New Year Vibe ပြောင်းထားသည်
+   - Christmas Elements -> New Year Gold / Sparkle / Crown
+   - Bird / Envelope / Reading Modal / Daily List -> Midnight Gold Vibe
    ========================================================= */
 
 :root {
@@ -13,6 +14,7 @@
   --ny-champagne: #fde8b8;
   --ny-rose-gold: #f4b6a0;
   --ny-border: rgba(245, 197, 66, 0.34);
+  --ny-paper: linear-gradient(155deg, rgba(20, 27, 56, 0.94), rgba(11, 15, 34, 0.97));
 }
 
 /* ---------- 1) Midnight Gold & Champagne Background ---------- */
@@ -281,7 +283,99 @@ button,
   pointer-events: none;
 }
 
-/* ---------- 11) 2027 Countdown Badge (created by themes/newyear.js) ---------- */
+/* ---------- 11) ငှက်ကလေး (Bird Mascot) -> New Year Golden Glow & Aura ---------- */
+[id*="bird"],
+[class*="bird"] {
+  filter: sepia(0.35) saturate(1.45) brightness(1.06)
+          drop-shadow(0 0 14px rgba(245, 197, 66, 0.72)) !important;
+}
+
+[id*="bird"] [class*="bubble"],
+[class*="bird"] [class*="bubble"],
+[id*="bird-msg"],
+[class*="bird-tip"] {
+  background: linear-gradient(145deg, rgba(16, 22, 48, 0.94), rgba(27, 19, 50, 0.96)) !important;
+  border: 1px solid rgba(245, 197, 66, 0.52) !important;
+  color: #fff6d6 !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), 0 0 16px rgba(245, 197, 66, 0.22) !important;
+}
+
+/* ---------- 12) သဝဏ်လွှာ / စာအိတ် (For Mee Envelope) -> Midnight Gold Luxury ---------- */
+[id*="envelope"],
+[class*="envelope"],
+[class*="sealed-letter"] {
+  border-color: rgba(245, 197, 66, 0.48) !important;
+  box-shadow: 0 16px 38px rgba(3, 5, 14, 0.62),
+              0 0 26px rgba(245, 197, 66, 0.2) !important;
+}
+
+[class*="envelope-body"],
+[class*="envelope-back"],
+[class*="envelope-flap"],
+[class*="letter-envelope"] {
+  background-image: linear-gradient(155deg, rgba(24, 33, 68, 0.96), rgba(14, 19, 44, 0.98)) !important;
+  border-color: rgba(245, 197, 66, 0.45) !important;
+}
+
+[class*="wax"],
+[class*="seal"] {
+  background: radial-gradient(circle at 32% 30%, #fff2b2, #f5c542 52%, #b57c14 100%) !important;
+  color: #1b1332 !important;
+  border-color: rgba(255, 248, 220, 0.8) !important;
+  box-shadow: 0 0 18px rgba(245, 197, 66, 0.65), 0 6px 14px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ---------- 13) သဝဏ်လွှာ ဖွင့်ဖတ်တဲ့ Modal / Letter Sheet ---------- */
+[id*="modal"] > div,
+[class*="modal-card"],
+[class*="modal-content"],
+[class*="letter-modal"],
+[class*="letter-sheet"],
+[class*="letter-paper"] {
+  background: var(--ny-paper) !important;
+  border: 1px solid rgba(245, 197, 66, 0.46) !important;
+  color: #fff6e0 !important;
+  box-shadow: 0 24px 60px rgba(2, 4, 12, 0.78),
+              0 0 32px rgba(245, 197, 66, 0.16),
+              inset 0 1px 0 rgba(255, 238, 179, 0.25) !important;
+}
+
+[id*="modal"] h1,
+[id*="modal"] h2,
+[id*="modal"] h3,
+[class*="letter-title"] {
+  color: #ffe694 !important;
+}
+
+/* ---------- 14) Daily List & Cards ---------- */
+[id*="daily"] [class*="card"],
+[id*="daily-list"] > *,
+[class*="daily-card"],
+[class*="daily-item"] {
+  background: linear-gradient(155deg, rgba(16, 23, 50, 0.84), rgba(24, 18, 46, 0.9)) !important;
+  border-color: rgba(245, 197, 66, 0.3) !important;
+  border-left: 3px solid #f5c542 !important;
+  box-shadow: 0 12px 28px rgba(3, 5, 14, 0.5),
+              0 0 18px rgba(245, 197, 66, 0.08) !important;
+}
+
+[id*="daily"] h2,
+[id*="daily"] h3,
+[class*="daily-title"] {
+  color: #ffe8a3 !important;
+}
+
+[id*="daily"] [class*="badge"],
+[id*="daily"] [class*="pill"],
+[id*="daily"] [class*="date"],
+[class*="daily-date"],
+[class*="daily-mood"] {
+  background: rgba(245, 197, 66, 0.16) !important;
+  border-color: rgba(245, 197, 66, 0.4) !important;
+  color: #ffe694 !important;
+}
+
+/* ---------- 15) 2027 Countdown Badge (created by themes/newyear.js) ---------- */
 #ny-countdown-badge {
   position: fixed;
   top: 68px;
