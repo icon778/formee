@@ -409,4 +409,23 @@
   } else {
     document.addEventListener('DOMContentLoaded', start, { once: true });
   }
+         #hw-gift-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        background: rgba(8, 3, 10, 0.52) !important;
+        backdrop-filter: blur(3px) !important;
+        -webkit-backdrop-filter: blur(3px) !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .35s ease;
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
+      }
+
 })();
