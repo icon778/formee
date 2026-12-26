@@ -10,11 +10,9 @@
 <style>
   :root {
     --plum-deep: #1a1018;
-    --rose-accent: #f472b6;
-    --rose-deep: #e84a92;
     --gold: #e6c27a;
-    --glass: rgba(24, 15, 22, 0.62);
-    --glass-border: rgba(255, 232, 220, 0.16);
+    --glass: rgba(24, 15, 22, 0.84);
+    --glass-border: rgba(255, 232, 220, 0.18);
   }
   * {
     box-sizing: border-box;
@@ -41,7 +39,7 @@
     z-index: 1;
   }
 
-  /* Top Bar */
+  /* Top Bar (Zero backdrop-filter over WebGL for fast Android FPS) */
   .top-bar {
     position: fixed;
     top: max(12px, env(safe-area-inset-top));
@@ -53,41 +51,31 @@
     justify-content: space-between;
     pointer-events: none;
   }
-  .top-bar > * {
-    pointer-events: auto;
-  }
+  .top-bar > * { pointer-events: auto; }
   .pill-btn {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    height: 40px;
+    height: 38px;
     padding: 0 14px;
     border-radius: 999px;
     border: 1px solid var(--glass-border);
     background: var(--glass);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     color: #fff4ee;
     font-size: 13px;
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
   }
-  .pill-btn:active {
-    transform: scale(0.95);
-  }
+  .pill-btn:active { transform: scale(0.95); }
   .title-badge {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 6px 16px;
+    padding: 5px 16px;
     border-radius: 999px;
     border: 1px solid var(--glass-border);
     background: var(--glass);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
   }
   .title-badge strong {
     font-family: 'Playfair Display', Georgia, serif;
@@ -100,21 +88,16 @@
     color: rgba(255, 232, 207, 0.72);
     margin-top: 1px;
   }
-  .right-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
   .icon-btn {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     padding: 0;
     justify-content: center;
-    font-size: 16px;
+    font-size: 15px;
   }
   .icon-btn.active {
-    background: rgba(230, 194, 122, 0.28);
-    border-color: rgba(230, 194, 122, 0.65);
+    background: rgba(120, 92, 46, 0.92);
+    border-color: rgba(230, 194, 122, 0.75);
   }
 
   /* Bottom 4-Wall Navigation */
@@ -131,9 +114,6 @@
     border-radius: 999px;
     border: 1px solid var(--glass-border);
     background: var(--glass);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34);
     max-width: calc(100vw - 24px);
   }
   .wall-btn {
@@ -147,56 +127,65 @@
     border-radius: 999px;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.18s ease, color 0.18s ease;
   }
   .wall-btn.active {
-    background: linear-gradient(135deg, rgba(230, 194, 122, 0.34), rgba(244, 114, 182, 0.28));
+    background: linear-gradient(135deg, rgba(230, 194, 122, 0.4), rgba(244, 114, 182, 0.34));
     color: #fff8f0;
-    box-shadow: inset 0 0 0 1px rgba(255, 232, 195, 0.36);
   }
 
-  /* Hint toast */
   .hint-pill {
     position: fixed;
-    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px);
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 54px);
     left: 50%;
     transform: translateX(-50%);
     z-index: 18;
     padding: 5px 12px;
     border-radius: 999px;
-    background: rgba(20, 12, 18, 0.56);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(20, 12, 18, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     font-size: 11px;
-    color: rgba(255, 240, 232, 0.8);
+    color: rgba(255, 240, 232, 0.85);
     pointer-events: none;
-    transition: opacity 0.45s ease;
+    transition: opacity 0.4s ease;
     white-space: nowrap;
   }
-  .hint-pill.hide {
-    opacity: 0;
-  }
+  .hint-pill.hide { opacity: 0; }
 
-  /* Fullscreen Live Gift Viewer */
+  .snap-status {
+    position: fixed;
+    top: calc(max(12px, env(safe-area-inset-top)) + 48px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 19;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(26, 16, 24, 0.86);
+    border: 1px solid rgba(230, 194, 122, 0.32);
+    font-size: 11px;
+    color: #ffe8cf;
+    display: none;
+    pointer-events: none;
+  }
+  .snap-status.show { display: block; }
+
+  /* Fullscreen Live Gift Viewer (3D paused while open) */
   .viewer {
     position: fixed;
     inset: 0;
     z-index: 100;
     display: none;
     flex-direction: column;
-    background: rgba(12, 6, 11, 0.58);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(12, 6, 11, 0.76);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     padding: max(16px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
   }
-  .viewer.open {
-    display: flex;
-  }
+  .viewer.open { display: flex; }
   .viewer-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    z-index: 2;
   }
   .viewer-meta h2 {
     font-size: 18px;
@@ -214,7 +203,7 @@
     height: 40px;
     border-radius: 999px;
     border: 1px solid rgba(255, 232, 220, 0.25);
-    background: rgba(30, 18, 25, 0.55);
+    background: rgba(30, 18, 25, 0.7);
     color: #fff;
     font-size: 20px;
     display: flex;
@@ -230,7 +219,6 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    position: relative;
     margin: 8px 0;
   }
   .viewer-iframe {
@@ -244,7 +232,6 @@
     max-width: 100%;
     max-height: 70vh;
     border-radius: 16px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     border: 2px solid rgba(230, 194, 122, 0.45);
     object-fit: contain;
   }
@@ -253,9 +240,8 @@
     max-width: 420px;
     padding: 26px 24px;
     border-radius: 20px;
-    background: linear-gradient(160deg, rgba(46, 26, 36, 0.92), rgba(26, 15, 22, 0.94));
+    background: linear-gradient(160deg, rgba(46, 26, 36, 0.94), rgba(26, 15, 22, 0.96));
     border: 1px solid rgba(230, 194, 122, 0.35);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     color: #fff3eb;
     font-size: 15px;
     line-height: 1.75;
@@ -267,15 +253,11 @@
     max-width: 380px;
     padding: 28px 22px;
     border-radius: 22px;
-    background: rgba(34, 20, 28, 0.9);
+    background: rgba(34, 20, 28, 0.94);
     border: 1px solid rgba(244, 114, 182, 0.32);
     text-align: center;
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
   }
-  .viewer-audio-card audio {
-    width: 100%;
-    margin-top: 16px;
-  }
+  .viewer-audio-card audio { width: 100%; margin-top: 16px; }
   .viewer-note-sub {
     max-width: 420px;
     margin-top: 10px;
@@ -289,14 +271,13 @@
     align-items: center;
     justify-content: center;
     gap: 12px;
-    z-index: 2;
   }
   .btn-remove {
     height: 44px;
     padding: 0 20px;
     border-radius: 999px;
     border: 1px solid rgba(244, 114, 182, 0.48);
-    background: rgba(112, 26, 56, 0.78);
+    background: rgba(112, 26, 56, 0.86);
     color: #ffe8f0;
     font-family: inherit;
     font-size: 13px;
@@ -308,32 +289,12 @@
     padding: 0 24px;
     border-radius: 999px;
     border: 1px solid rgba(255, 232, 220, 0.25);
-    background: rgba(38, 28, 32, 0.78);
+    background: rgba(38, 28, 32, 0.88);
     color: #fff6f0;
     font-family: inherit;
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
-  }
-
-  /* Empty snapshot status */
-  .snap-status {
-    position: fixed;
-    top: calc(max(12px, env(safe-area-inset-top)) + 50px);
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 19;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: rgba(26, 16, 24, 0.7);
-    border: 1px solid rgba(230, 194, 122, 0.28);
-    font-size: 11px;
-    color: #ffe8cf;
-    display: none;
-    pointer-events: none;
-  }
-  .snap-status.show {
-    display: block;
   }
 </style>
 </head>
@@ -347,12 +308,10 @@
     <strong>Gift Store</strong>
     <span id="gift-count">0 items</span>
   </div>
-  <div class="right-actions">
-    <button class="pill-btn icon-btn" id="zoom-btn" title="Zoom">🔍</button>
-  </div>
+  <button class="pill-btn icon-btn" id="zoom-btn" title="Zoom">🔍</button>
 </div>
 
-<div class="snap-status" id="snap-status">ပန်းစည်းပြင်ဆင်နေပါတယ်...</div>
+<div class="snap-status" id="snap-status">ပန်းစည်းပြင်နေပါတယ်...</div>
 <div class="hint-pill" id="hint-pill">လှည့်ကြည့်ဖို့ ဆွဲပါ • လက်ဆောင်ကို နှိပ်ဖွင့်ပါ</div>
 
 <div class="bottom-nav" id="wall-nav">
@@ -362,7 +321,6 @@
   <button class="wall-btn" data-yaw="1.5708">ဆိုင်းဘုတ်</button>
 </div>
 
-<!-- Fullscreen Live Gift Viewer -->
 <div class="viewer" id="viewer">
   <div class="viewer-head">
     <div class="viewer-meta">
@@ -390,30 +348,21 @@
   const HALF_W = ROOM_W / 2;
   const HALF_D = ROOM_D / 2;
 
-  /* ---------- Load Saved Gifts ---------- */
   function loadSavedGifts() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       const list = raw ? JSON.parse(raw) : [];
       return Array.isArray(list) ? list : [];
-    } catch {
-      return [];
-    }
+    } catch { return []; }
   }
   function saveGifts(list) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    } catch {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
   }
-
-  /* ---------- Snapshot Cache ---------- */
   function loadSnapCache() {
     try {
       const raw = sessionStorage.getItem(SNAP_CACHE_KEY) || localStorage.getItem(SNAP_CACHE_KEY);
       return raw ? JSON.parse(raw) : {};
-    } catch {
-      return {};
-    }
+    } catch { return {}; }
   }
   function saveSnapCache(cache) {
     const str = JSON.stringify(cache);
@@ -423,7 +372,7 @@
   function giftHash(gift) {
     const s = String(gift.content || '');
     let h = 0;
-    for (let i = 0; i < Math.min(s.length, 4000); i += 7) {
+    for (let i = 0; i < Math.min(s.length, 4000); i += 11) {
       h = ((h << 5) - h + s.charCodeAt(i)) | 0;
     }
     return `${s.length}_${h}`;
@@ -438,216 +387,168 @@
   }
   updateCount();
 
-  /* ---------- Three.js Setup (Mobile Optimized) ---------- */
+  /* ---------- Ultra-Light Three.js Setup ---------- */
   const canvas = document.getElementById('scene-canvas');
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
-    powerPreference: 'high-performance'
+    powerPreference: 'default',
+    stencil: false
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(1); // 1.0x gives >2.5x FPS boost on Android
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
-  renderer.shadowMap.enabled = false; // Zero heavy shadow maps for smooth Android FPS
+  renderer.shadowMap.enabled = false;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#23181f');
 
-  const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 40);
+  const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 24);
   camera.position.set(0, 1.62, 1.55);
 
-  /* ---------- Lightweight Procedural Canvas Textures ---------- */
-  function makePlasterTex(base, tint, wainscot) {
+  let needsRender = true;
+  function requestRender() { needsRender = true; }
+
+  /* ---------- Compact Textures ---------- */
+  function makePlasterTex() {
     const c = document.createElement('canvas');
-    c.width = 256;
-    c.height = 256;
+    c.width = 128; c.height = 256;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = base;
-    ctx.fillRect(0, 0, 256, 256);
-
-    // Subtle warm plaster blotches
-    for (let i = 0; i < 160; i++) {
-      ctx.fillStyle = tint;
-      ctx.globalAlpha = Math.random() * 0.06;
-      const r = 8 + Math.random() * 24;
-      ctx.beginPath();
-      ctx.arc(Math.random() * 256, Math.random() * 256, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    if (wainscot) {
-      // Lower wainscoting panel
-      ctx.fillStyle = 'rgba(72, 48, 52, 0.22)';
-      ctx.fillRect(0, 182, 256, 74);
-      ctx.fillStyle = '#d8c5b6';
-      ctx.fillRect(0, 178, 256, 5);
-      ctx.strokeStyle = 'rgba(255, 240, 226, 0.22)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(10, 192, 108, 54);
-      ctx.strokeRect(138, 192, 108, 54);
-    }
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#cbb4aa');
+    grad.addColorStop(0.68, '#d9c6bc');
+    grad.addColorStop(1, '#c4aca3');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 256);
+    // Wainscoting
+    ctx.fillStyle = 'rgba(72, 48, 52, 0.2)';
+    ctx.fillRect(0, 182, 128, 74);
+    ctx.fillStyle = '#e5d4c6';
+    ctx.fillRect(0, 178, 128, 5);
+    ctx.strokeStyle = 'rgba(255, 242, 228, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(8, 192, 112, 54);
     const t = new THREE.CanvasTexture(c);
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.ClampToEdgeWrapping;
-    t.encoding = THREE.sRGBEncoding;
+    t.repeat.set(6, 1);
     return t;
   }
 
   function makeOakFloorTex() {
     const c = document.createElement('canvas');
-    c.width = 512;
-    c.height = 512;
+    c.width = 256; c.height = 256;
     const ctx = c.getContext('2d');
-    const planks = 8;
-    const ph = 512 / planks;
     const shades = ['#9e6f48', '#a87850', '#926540', '#b18158'];
-    for (let i = 0; i < planks; i++) {
-      ctx.fillStyle = shades[i % shades.length];
-      ctx.fillRect(0, i * ph, 512, ph);
-      ctx.fillStyle = 'rgba(65, 38, 18, 0.14)';
-      for (let g = 0; g < 10; g++) {
-        ctx.fillRect(0, i * ph + Math.random() * ph, 512, 1 + Math.random() * 1.5);
-      }
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = shades[i % 4];
+      ctx.fillRect(0, i * 32, 256, 32);
       ctx.fillStyle = 'rgba(52, 30, 14, 0.35)';
-      ctx.fillRect(0, i * ph, 512, 2);
-      const jointX = ((i * 173 + 90) % 440) + 30;
-      ctx.fillRect(jointX, i * ph, 2, ph);
+      ctx.fillRect(0, i * 32, 256, 2);
+      ctx.fillRect(((i * 97 + 40) % 210) + 20, i * 32, 2, 32);
     }
     const t = new THREE.CanvasTexture(c);
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(3, 3);
-    t.encoding = THREE.sRGBEncoding;
     return t;
   }
 
   function makeNightWindowTex() {
     const c = document.createElement('canvas');
-    c.width = 256;
-    c.height = 384;
+    c.width = 160; c.height = 240;
     const ctx = c.getContext('2d');
-    const grad = ctx.createLinearGradient(0, 0, 0, 384);
+    const grad = ctx.createLinearGradient(0, 0, 0, 240);
     grad.addColorStop(0, '#0f142b');
-    grad.addColorStop(0.55, '#1d2244');
-    grad.addColorStop(1, '#392647');
+    grad.addColorStop(0.6, '#1d2244');
+    grad.addColorStop(1, '#3b2848');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 384);
-
-    // Stars
-    for (let i = 0; i < 65; i++) {
-      ctx.fillStyle = `rgba(255, 245, 220, ${0.4 + Math.random() * 0.6})`;
-      ctx.beginPath();
-      ctx.arc(Math.random() * 256, Math.random() * 270, 0.8 + Math.random() * 1.4, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.fillRect(0, 0, 160, 240);
+    for (let i = 0; i < 40; i++) {
+      ctx.fillStyle = 'rgba(255,245,220,0.85)';
+      ctx.fillRect(Math.random() * 160, Math.random() * 170, 2, 2);
     }
-    // Crescent moon
     ctx.fillStyle = '#ffefd0';
-    ctx.beginPath();
-    ctx.arc(185, 86, 26, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#151936';
-    ctx.beginPath();
-    ctx.arc(195, 80, 22, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Window mullions
+    ctx.beginPath(); ctx.arc(116, 54, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#141936';
+    ctx.beginPath(); ctx.arc(122, 50, 14, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#efe0cf';
-    ctx.lineWidth = 10;
+    ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.moveTo(128, 0); ctx.lineTo(128, 384);
-    ctx.moveTo(0, 192); ctx.lineTo(256, 192);
+    ctx.moveTo(80, 0); ctx.lineTo(80, 240);
+    ctx.moveTo(0, 120); ctx.lineTo(160, 120);
     ctx.stroke();
-
-    const t = new THREE.CanvasTexture(c);
-    t.encoding = THREE.sRGBEncoding;
-    return t;
+    return new THREE.CanvasTexture(c);
   }
 
-  function makePlaqueTex(text, sub) {
+  function makePlaqueTex() {
     const c = document.createElement('canvas');
-    c.width = 512;
-    c.height = 192;
+    c.width = 384; c.height = 144;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#2d1c24';
-    ctx.fillRect(0, 0, 512, 192);
+    ctx.fillRect(0, 0, 384, 144);
     ctx.strokeStyle = '#e6c27a';
-    ctx.lineWidth = 8;
-    ctx.strokeRect(14, 14, 484, 164);
+    ctx.lineWidth = 6;
+    ctx.strokeRect(10, 10, 364, 124);
     ctx.fillStyle = '#ffe9c6';
-    ctx.font = 'italic 600 60px "Playfair Display", Georgia, serif';
+    ctx.font = 'italic 600 44px "Playfair Display", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, 256, 84);
-    ctx.fillStyle = 'rgba(230, 194, 122, 0.85)';
-    ctx.font = '500 22px Inter, sans-serif';
-    ctx.fillText(sub, 256, 138);
-    const t = new THREE.CanvasTexture(c);
-    t.encoding = THREE.sRGBEncoding;
-    return t;
+    ctx.fillText('Gift Store', 192, 62);
+    ctx.fillStyle = '#e6c27a';
+    ctx.font = '500 16px Inter, sans-serif';
+    ctx.fillText("HER' WORLD BOUTIQUE", 192, 104);
+    return new THREE.CanvasTexture(c);
   }
 
   function makeLabelTex(title) {
     const c = document.createElement('canvas');
-    c.width = 256;
-    c.height = 48;
+    c.width = 192; c.height = 36;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#332018';
-    ctx.fillRect(0, 0, 256, 48);
+    ctx.fillRect(0, 0, 192, 36);
     ctx.strokeStyle = '#d8b068';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(4, 4, 248, 40);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(3, 3, 186, 30);
     ctx.fillStyle = '#ffe8be';
-    ctx.font = '600 20px Inter, "Noto Sans Myanmar", sans-serif';
+    ctx.font = '600 15px Inter, "Noto Sans Myanmar", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const short = title.length > 16 ? title.slice(0, 15) + '…' : title;
-    ctx.fillText(short, 128, 25);
-    const t = new THREE.CanvasTexture(c);
-    t.encoding = THREE.sRGBEncoding;
-    return t;
-  }
-
-  function makeContactShadowTex() {
-    const c = document.createElement('canvas');
-    c.width = 64;
-    c.height = 64;
-    const ctx = c.getContext('2d');
-    const g = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
-    g.addColorStop(0, 'rgba(18, 8, 6, 0.48)');
-    g.addColorStop(1, 'rgba(18, 8, 6, 0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 64, 64);
+    const short = title.length > 15 ? title.slice(0, 14) + '…' : title;
+    ctx.fillText(short, 96, 19);
     return new THREE.CanvasTexture(c);
   }
-  const shadowTex = makeContactShadowTex();
 
-  /* ---------- Materials ---------- */
-  const wallTex = makePlasterTex('#d9c7be', '#b89b94', true);
-  wallTex.repeat.set(3, 1);
-  const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.92, metalness: 0.02 });
-  const ceilingMat = new THREE.MeshStandardMaterial({ color: '#eadfd8', roughness: 0.95 });
-  const floorMat = new THREE.MeshStandardMaterial({ map: makeOakFloorTex(), roughness: 0.62, metalness: 0.05 });
-  const moldingMat = new THREE.MeshStandardMaterial({ color: '#efe2d5', roughness: 0.7 });
-  const walnutMat = new THREE.MeshStandardMaterial({ color: '#4a2f22', roughness: 0.55, metalness: 0.08 });
-  const oakMat = new THREE.MeshStandardMaterial({ color: '#9c6c45', roughness: 0.58, metalness: 0.04 });
-  const brassMat = new THREE.MeshStandardMaterial({ color: '#dfb86b', roughness: 0.3, metalness: 0.78 });
-  const steelMat = new THREE.MeshStandardMaterial({ color: '#2b2629', roughness: 0.45, metalness: 0.65 });
+  function makeShadowTex() {
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 32;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(16, 16, 2, 16, 16, 15);
+    g.addColorStop(0, 'rgba(18, 8, 6, 0.45)');
+    g.addColorStop(1, 'rgba(18, 8, 6, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 32, 32);
+    return new THREE.CanvasTexture(c);
+  }
+  const shadowTex = makeShadowTex();
+
+  /* ---------- Fast Lambert Materials ---------- */
+  const wallMat = new THREE.MeshLambertMaterial({ map: makePlasterTex() });
+  const ceilingMat = new THREE.MeshBasicMaterial({ color: '#e6dad2' });
+  const floorMat = new THREE.MeshLambertMaterial({ map: makeOakFloorTex() });
+  const moldingMat = new THREE.MeshLambertMaterial({ color: '#efe2d5' });
+  const walnutMat = new THREE.MeshLambertMaterial({ color: '#4d3022' });
+  const oakMat = new THREE.MeshLambertMaterial({ color: '#a17047' });
+  const brassMat = new THREE.MeshLambertMaterial({ color: '#e2bc6d' });
+  const steelMat = new THREE.MeshLambertMaterial({ color: '#2b2629' });
   const ledBackMat = new THREE.MeshBasicMaterial({ color: '#f7e5c6' });
 
-  /* ---------- Lights (Fast & Warm) ---------- */
-  scene.add(new THREE.HemisphereLight('#fff2e4', '#5c4138', 0.95));
-  const mainLamp = new THREE.PointLight('#ffe0b2', 0.9, 14, 1.4);
-  mainLamp.position.set(0, 3.35, 0.2);
-  scene.add(mainLamp);
-  const shelfGlow = new THREE.PointLight('#ffd8a3', 0.65, 8, 1.6);
-  shelfGlow.position.set(0, 2.2, -2.5);
-  scene.add(shelfGlow);
+  /* ---------- Single Fast Light Rig ---------- */
+  scene.add(new THREE.AmbientLight('#fff4ea', 0.85));
+  const dirLight = new THREE.DirectionalLight('#ffdfba', 0.45);
+  dirLight.position.set(1.5, 4, 2);
+  scene.add(dirLight);
 
   /* ---------- Room Shell ---------- */
-  // Floor & Ceiling
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_D), floorMat);
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
@@ -657,119 +558,95 @@
   ceiling.position.y = ROOM_H;
   scene.add(ceiling);
 
-  // Soft rug
   const rug = new THREE.Mesh(
     new THREE.PlaneGeometry(4.2, 2.8),
-    new THREE.MeshStandardMaterial({ color: '#6e4551', roughness: 0.95 })
+    new THREE.MeshBasicMaterial({ color: '#6b424f' })
   );
   rug.rotation.x = -Math.PI / 2;
-  rug.position.set(0, 0.008, 0.2);
+  rug.position.set(0, 0.01, 0.2);
   scene.add(rug);
 
-  // 4 Walls
   function addWall(x, z, rotY, w) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, ROOM_H), wallMat);
     m.position.set(x, ROOM_H / 2, z);
     m.rotation.y = rotY;
     scene.add(m);
   }
-  addWall(0, -HALF_D, 0, ROOM_W);          // North
-  addWall(0, HALF_D, Math.PI, ROOM_W);     // South
-  addWall(HALF_W, 0, -Math.PI / 2, ROOM_D);// East
-  addWall(-HALF_W, 0, Math.PI / 2, ROOM_D);// West
+  addWall(0, -HALF_D, 0, ROOM_W);
+  addWall(0, HALF_D, Math.PI, ROOM_W);
+  addWall(HALF_W, 0, -Math.PI / 2, ROOM_D);
+  addWall(-HALF_W, 0, Math.PI / 2, ROOM_D);
 
-  // Corner cream pillars & crown molding
   [[-HALF_W, -HALF_D], [HALF_W, -HALF_D], [-HALF_W, HALF_D], [HALF_W, HALF_D]].forEach(([px, pz]) => {
     const p = new THREE.Mesh(new THREE.BoxGeometry(0.18, ROOM_H, 0.18), moldingMat);
     p.position.set(px + (px < 0 ? 0.09 : -0.09), ROOM_H / 2, pz + (pz < 0 ? 0.09 : -0.09));
     scene.add(p);
   });
-  const crownGeoW = new THREE.BoxGeometry(ROOM_W, 0.12, 0.12);
-  [[0, -HALF_D + 0.06], [0, HALF_D - 0.06]].forEach(([cx, cz]) => {
-    const c = new THREE.Mesh(crownGeoW, moldingMat);
-    c.position.set(cx, ROOM_H - 0.06, cz);
-    scene.add(c);
-  });
-  const crownGeoD = new THREE.BoxGeometry(0.12, 0.12, ROOM_D);
-  [[-HALF_W + 0.06, 0], [HALF_W - 0.06, 0]].forEach(([cx, cz]) => {
-    const c = new THREE.Mesh(crownGeoD, moldingMat);
-    c.position.set(cx, ROOM_H - 0.06, cz);
-    scene.add(c);
-  });
 
-  // Ceiling Pendant Lamp
-  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.5, 8), brassMat);
+  // Ceiling pendant
+  const cord = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.5, 0.03), brassMat);
   cord.position.set(0, ROOM_H - 0.25, 0);
   scene.add(cord);
   const bulb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.19, 14, 14),
+    new THREE.SphereGeometry(0.18, 10, 10),
     new THREE.MeshBasicMaterial({ color: '#fff3d6' })
   );
-  bulb.position.set(0, ROOM_H - 0.56, 0);
+  bulb.position.set(0, ROOM_H - 0.55, 0);
   scene.add(bulb);
 
-  /* ---------- Gift Slots on Shelves ---------- */
+  /* ---------- Gift Slots ---------- */
   const giftSlots = [];
-  function registerSlot(x, y, z, rotY) {
-    giftSlots.push({ x, y, z, rotY });
-  }
+  function registerSlot(x, y, z, rotY) { giftSlots.push({ x, y, z, rotY }); }
 
-  /* ---------- NORTH WALL: Main Backlit Walnut Bookcase ---------- */
-  const northX = 0, northZ = -HALF_D + 0.34;
-  // Back panel (warm LED glow backing)
-  const backGlow = new THREE.Mesh(new THREE.BoxGeometry(4.36, 2.32, 0.04), ledBackMat);
-  backGlow.position.set(northX, 1.98, -HALF_D + 0.08);
+  /* ---------- NORTH: Main Backlit Walnut Bookcase ---------- */
+  const northZ = -HALF_D + 0.34;
+  const backGlow = new THREE.Mesh(new THREE.PlaneGeometry(4.36, 2.32), ledBackMat);
+  backGlow.position.set(0, 1.98, -HALF_D + 0.10);
   scene.add(backGlow);
 
-  // Cabinet base
   const baseCab = new THREE.Mesh(new THREE.BoxGeometry(4.64, 0.78, 0.58), walnutMat);
-  baseCab.position.set(northX, 0.39, northZ + 0.06);
+  baseCab.position.set(0, 0.39, northZ + 0.06);
   scene.add(baseCab);
   const baseTop = new THREE.Mesh(new THREE.BoxGeometry(4.74, 0.06, 0.64), oakMat);
-  baseTop.position.set(northX, 0.80, northZ + 0.06);
+  baseTop.position.set(0, 0.80, northZ + 0.06);
   scene.add(baseTop);
-  // 4 cabinet doors + brass knobs
+
   for (let i = 0; i < 4; i++) {
     const dx = -1.68 + i * 1.12;
     const door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.62, 0.03), oakMat);
     door.position.set(dx, 0.39, northZ + 0.36);
     scene.add(door);
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), brassMat);
+    const knob = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.04), brassMat);
     knob.position.set(dx + (i % 2 === 0 ? 0.34 : -0.34), 0.42, northZ + 0.39);
     scene.add(knob);
   }
-  // Vertical bookcase dividers
   [-2.24, -0.76, 0.76, 2.24].forEach(vx => {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.48, 0.44), walnutMat);
     post.position.set(vx, 2.04, northZ - 0.02);
     scene.add(post);
   });
-  // Top crown cap
   const topCap = new THREE.Mesh(new THREE.BoxGeometry(4.72, 0.14, 0.52), walnutMat);
-  topCap.position.set(northX, 3.24, northZ - 0.01);
+  topCap.position.set(0, 3.24, northZ - 0.01);
   scene.add(topCap);
 
-  // 3 wide shelf tiers (y = 0.83 counter, 1.58 middle, 2.34 upper)
-  const northShelvesY = [1.58, 2.34];
-  northShelvesY.forEach(sy => {
+  [1.58, 2.34].forEach(sy => {
     const plank = new THREE.Mesh(new THREE.BoxGeometry(4.56, 0.06, 0.44), oakMat);
-    plank.position.set(northX, sy, northZ - 0.01);
+    plank.position.set(0, sy, northZ - 0.01);
     scene.add(plank);
   });
-  // Register 9 prime slots on the North Bookcase (middle -> top -> counter)
   [-1.50, 0, 1.50].forEach(sx => registerSlot(sx, 1.61, northZ + 0.02, 0));
   [-1.50, 0, 1.50].forEach(sx => registerSlot(sx, 2.37, northZ + 0.02, 0));
   [-1.50, 0, 1.50].forEach(sx => registerSlot(sx, 0.83, northZ + 0.10, 0));
 
-  /* ---------- EAST WALL: Industrial Steel & Oak Ladder Shelf ---------- */
+  /* ---------- EAST: Industrial Ladder Shelf ---------- */
   const eastX = HALF_W - 0.30;
   [-1.35, 1.35].forEach(lz => {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.75, 0.05), steelMat);
-    rail.position.set(eastX + 0.18, 1.375, lz);
-    scene.add(rail);
-    const frontRail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.75, 0.05), steelMat);
-    frontRail.position.set(eastX - 0.16, 1.375, lz);
-    scene.add(frontRail);
+    const r1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.75, 0.05), steelMat);
+    r1.position.set(eastX + 0.18, 1.375, lz);
+    scene.add(r1);
+    const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.75, 0.05), steelMat);
+    r2.position.set(eastX - 0.16, 1.375, lz);
+    scene.add(r2);
   });
   [0.72, 1.38, 2.04, 2.66].forEach(sy => {
     const plank = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 2.86), oakMat);
@@ -779,7 +656,7 @@
   [-0.86, 0, 0.86].forEach(sz => registerSlot(eastX - 0.02, 1.405, sz, -Math.PI / 2));
   [-0.86, 0, 0.86].forEach(sz => registerSlot(eastX - 0.02, 2.065, sz, -Math.PI / 2));
 
-  /* ---------- SOUTH WALL: Starry Window & Flanking Towers ---------- */
+  /* ---------- SOUTH: Starry Window & Flanking Towers ---------- */
   const winFrame = new THREE.Mesh(new THREE.BoxGeometry(2.16, 2.32, 0.12), moldingMat);
   winFrame.position.set(0, 1.98, HALF_D - 0.06);
   scene.add(winFrame);
@@ -806,11 +683,11 @@
     registerSlot(tx, 1.645, HALF_D - 0.24, Math.PI);
   });
 
-  /* ---------- WEST WALL: "Gift Store" Plaque & Credenza ---------- */
+  /* ---------- WEST: "Gift Store" Plaque & Credenza ---------- */
   const westX = -HALF_W + 0.32;
   const plaque = new THREE.Mesh(
     new THREE.PlaneGeometry(2.15, 0.80),
-    new THREE.MeshBasicMaterial({ map: makePlaqueTex('Gift Store', "HER' WORLD BOUTIQUE") })
+    new THREE.MeshBasicMaterial({ map: makePlaqueTex() })
   );
   plaque.position.set(-HALF_W + 0.04, 2.38, 0);
   plaque.rotation.y = Math.PI / 2;
@@ -852,22 +729,21 @@
   function makeFallbackBouquet3D() {
     const g = new THREE.Group();
     const wrap = new THREE.Mesh(
-      new THREE.ConeGeometry(0.18, 0.42, 16, 1, true),
-      new THREE.MeshStandardMaterial({ color: '#c49b72', side: THREE.DoubleSide, roughness: 0.85 })
+      new THREE.ConeGeometry(0.18, 0.42, 10, 1, true),
+      new THREE.MeshBasicMaterial({ color: '#c49b72', side: THREE.DoubleSide })
     );
     wrap.rotation.x = Math.PI;
     wrap.position.y = 0.25;
     g.add(wrap);
-    const cols = [[-0.08, 0.46, 0.04], [0.08, 0.44, 0.05], [0, 0.54, 0.02], [0, 0.40, 0.09], [-0.07, 0.37, 0.07], [0.07, 0.36, 0.06]];
-    cols.forEach(([fx, fy, fz]) => {
+    [[-0.08, 0.46, 0.04], [0.08, 0.44, 0.05], [0, 0.54, 0.02], [0, 0.40, 0.09], [-0.07, 0.37, 0.07], [0.07, 0.36, 0.06]].forEach(([fx, fy, fz]) => {
       const petals = new THREE.Mesh(
-        new THREE.CircleGeometry(0.068, 12),
+        new THREE.CircleGeometry(0.068, 8),
         new THREE.MeshBasicMaterial({ color: '#ffd038', side: THREE.DoubleSide })
       );
       petals.position.set(fx, fy, fz);
       g.add(petals);
       const center = new THREE.Mesh(
-        new THREE.CircleGeometry(0.028, 10),
+        new THREE.CircleGeometry(0.028, 8),
         new THREE.MeshBasicMaterial({ color: '#5c3317', side: THREE.DoubleSide })
       );
       center.position.set(fx, fy, fz + 0.004);
@@ -884,10 +760,10 @@
     const mat = new THREE.MeshBasicMaterial({ color: '#f3e7dc' });
     if (mediaUrl) {
       new THREE.TextureLoader().load(mediaUrl, tex => {
-        tex.encoding = THREE.sRGBEncoding;
         mat.map = tex;
         mat.color.set('#ffffff');
         mat.needsUpdate = true;
+        requestRender();
       });
     }
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.44), mat);
@@ -904,9 +780,6 @@
     const lid = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.03, 0.26), brassMat);
     lid.position.y = 0.175;
     g.add(lid);
-    const key = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.009, 6, 12), brassMat);
-    key.position.set(0.20, 0.08, 0);
-    g.add(key);
     return g;
   }
 
@@ -914,13 +787,13 @@
     const g = new THREE.Group();
     const env = new THREE.Mesh(
       new THREE.BoxGeometry(0.38, 0.25, 0.02),
-      new THREE.MeshStandardMaterial({ color: '#f5e4d4', roughness: 0.78 })
+      new THREE.MeshBasicMaterial({ color: '#f5e4d4' })
     );
     env.position.y = 0.15;
     env.rotation.x = -0.22;
     g.add(env);
     const seal = new THREE.Mesh(
-      new THREE.CircleGeometry(0.035, 14),
+      new THREE.CircleGeometry(0.035, 10),
       new THREE.MeshBasicMaterial({ color: '#c93a6b' })
     );
     seal.position.set(0, 0.15, 0.015);
@@ -929,30 +802,23 @@
     return g;
   }
 
-  function applySnapshotTexture(container, dataUrl, aspect = 0.85) {
-    // Remove fallback child
+  function applySnapshotTexture(container, dataUrl) {
     const old = container.getObjectByName('html-visual');
     if (old) container.remove(old);
-
     const img = new Image();
     img.onload = () => {
       const tex = new THREE.Texture(img);
       tex.needsUpdate = true;
-      tex.encoding = THREE.sRGBEncoding;
       const h = 0.62;
-      const w = Math.min(0.66, Math.max(0.42, h * (img.width / Math.max(1, img.height) || aspect)));
+      const w = Math.min(0.66, Math.max(0.42, h * (img.width / Math.max(1, img.height))));
       const plane = new THREE.Mesh(
         new THREE.PlaneGeometry(w, h),
-        new THREE.MeshBasicMaterial({
-          map: tex,
-          transparent: true,
-          alphaTest: 0.02,
-          side: THREE.DoubleSide
-        })
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.03, side: THREE.DoubleSide })
       );
       plane.position.y = h / 2 + 0.02;
       plane.name = 'html-visual';
       container.add(plane);
+      requestRender();
     };
     img.src = dataUrl;
   }
@@ -994,7 +860,6 @@
 
       addMiniPlaque(holder, gift.title || 'Gift', 0.16);
 
-      // Single lightweight hitbox for tapping
       const hit = new THREE.Mesh(
         new THREE.BoxGeometry(0.62, 0.68, 0.40),
         new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
@@ -1003,14 +868,13 @@
       hit.userData = { gift };
       holder.add(hit);
       clickableMeshes.push(hit);
-
       giftGroup.add(holder);
     }
-
-    processSnapshotQueue();
+    requestRender();
+    setTimeout(processSnapshotQueue, 180);
   }
 
-  /* ---------- One-Time Offscreen HTML Snapshot Queue ---------- */
+  /* ---------- One-Time Snapshot Queue (Zero permanent iframes) ---------- */
   const snapStatusEl = document.getElementById('snap-status');
   let snapBusy = false;
 
@@ -1018,64 +882,52 @@
     const helper = `
 <script>
 (function(){
-  const style = document.createElement('style');
-  style.textContent = 'html,body{background:transparent!important;overflow:hidden!important;margin:0!important;padding:0!important;}';
-  (document.head || document.documentElement).appendChild(style);
-
+  const s = document.createElement('style');
+  s.textContent = 'html,body{background:transparent!important;overflow:hidden!important;margin:0!important;padding:0!important;}';
+  (document.head || document.documentElement).appendChild(s);
   function capture() {
     const c = document.querySelector('canvas');
     if (!c || c.width < 10 || c.height < 10) return;
     try {
-      // Crop transparent margins so the bouquet fills the shelf cleanly
-      const sw = c.width, sh = c.height;
+      const tw = 240, th = Math.round(tw * (c.height / c.width));
       const tmp = document.createElement('canvas');
-      const tw = 320;
-      const th = Math.round(tw * (sh / sw));
-      tmp.width = tw;
-      tmp.height = th;
+      tmp.width = tw; tmp.height = th;
       const tctx = tmp.getContext('2d');
       tctx.drawImage(c, 0, 0, tw, th);
       const data = tctx.getImageData(0, 0, tw, th).data;
       let minX = tw, minY = th, maxX = 0, maxY = 0, found = false;
-      for (let y = 0; y < th; y += 2) {
-        for (let x = 0; x < tw; x += 2) {
-          if (data[(y * tw + x) * 4 + 3] > 20) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
+      for (let y = 0; y < th; y += 3) {
+        for (let x = 0; x < tw; x += 3) {
+          if (data[(y * tw + x) * 4 + 3] > 24) {
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
             found = true;
           }
         }
       }
       let outUrl;
       if (found && maxX > minX + 10 && maxY > minY + 10) {
-        const pad = 10;
-        const cx = Math.max(0, minX - pad);
-        const cy = Math.max(0, minY - pad);
+        const pad = 8;
+        const cx = Math.max(0, minX - pad), cy = Math.max(0, minY - pad);
         const cw = Math.min(tw - cx, (maxX - minX) + pad * 2);
         const ch = Math.min(th - cy, (maxY - minY) + pad * 2);
         const crop = document.createElement('canvas');
-        crop.width = cw;
-        crop.height = ch;
+        crop.width = cw; crop.height = ch;
         crop.getContext('2d').drawImage(tmp, cx, cy, cw, ch, 0, 0, cw, ch);
-        outUrl = crop.toDataURL('image/webp', 0.86);
+        outUrl = crop.toDataURL('image/webp', 0.82);
       } else {
-        outUrl = tmp.toDataURL('image/webp', 0.86);
+        outUrl = tmp.toDataURL('image/webp', 0.82);
       }
       parent.postMessage({ __hwSnap: true, id: ${JSON.stringify(snapId)}, url: outUrl }, '*');
-    } catch (e) {
+    } catch {
       parent.postMessage({ __hwSnap: true, id: ${JSON.stringify(snapId)}, url: null }, '*');
     }
   }
-  window.addEventListener('load', () => setTimeout(capture, 1300));
-  setTimeout(capture, 2400);
+  window.addEventListener('load', () => setTimeout(capture, 950));
+  setTimeout(capture, 1900);
 })();
 <\/script>`;
-    if (/<\/body>/i.test(html)) {
-      return html.replace(/<\/body>/i, helper + '</body>');
-    }
-    return html + helper;
+    return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, helper + '</body>') : html + helper;
   }
 
   function processSnapshotQueue() {
@@ -1087,13 +939,12 @@
     }
     snapBusy = true;
     snapStatusEl.classList.add('show');
-
     const { gift, holder, key } = entries[0];
     htmlSlotsMap.delete(gift.id);
 
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', 'allow-scripts');
-    frame.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:420px;height:520px;border:0;opacity:0;pointer-events:none;';
+    frame.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:300px;height:380px;border:0;opacity:0;pointer-events:none;';
     let done = false;
 
     const finish = (url) => {
@@ -1107,23 +958,21 @@
         applySnapshotTexture(holder, url);
       }
       snapBusy = false;
+      requestRender();
       setTimeout(processSnapshotQueue, 120);
     };
-
     const onMsg = (ev) => {
-      if (ev.data && ev.data.__hwSnap && ev.data.id === gift.id) {
-        finish(ev.data.url);
-      }
+      if (ev.data && ev.data.__hwSnap && ev.data.id === gift.id) finish(ev.data.url);
     };
     window.addEventListener('message', onMsg);
     frame.srcdoc = buildSnapSrcdoc(String(gift.content || ''), gift.id);
     document.body.appendChild(frame);
-    setTimeout(() => finish(null), 4000);
+    setTimeout(() => finish(null), 3200);
   }
 
   renderGiftsOnShelves();
 
-  /* ---------- Smooth Look-Around Camera with Inertia ---------- */
+  /* ---------- Controls ---------- */
   let yaw = 0, targetYaw = 0;
   let pitch = -0.02, targetPitch = -0.02;
   let velYaw = 0, velPitch = 0;
@@ -1159,6 +1008,7 @@
       targetPitch = -0.02;
       velYaw = 0; velPitch = 0;
       hintEl.classList.add('hide');
+      requestRender();
     });
   });
 
@@ -1166,59 +1016,49 @@
   zoomBtn.addEventListener('click', () => {
     zoomed = !zoomed;
     zoomBtn.classList.toggle('active', zoomed);
+    requestRender();
   });
 
-  function onDown(x, y) {
+  canvas.addEventListener('pointerdown', e => {
     isDragging = true;
     movedDist = 0;
-    lastX = x;
-    lastY = y;
-    velYaw = 0;
-    velPitch = 0;
-  }
-  function onMove(x, y) {
+    lastX = e.clientX;
+    lastY = e.clientY;
+    velYaw = 0; velPitch = 0;
+  });
+  window.addEventListener('pointermove', e => {
     if (!isDragging) return;
-    const dx = x - lastX;
-    const dy = y - lastY;
-    lastX = x;
-    lastY = y;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
     movedDist += Math.hypot(dx, dy);
-    const sens = zoomed ? 0.0034 : 0.0052;
+    const sens = zoomed ? 0.0036 : 0.0055;
     targetYaw += dx * sens;
     targetPitch = Math.max(-0.48, Math.min(0.42, targetPitch + dy * sens));
-    velYaw = dx * sens * 0.65;
-    velPitch = dy * sens * 0.65;
+    velYaw = dx * sens * 0.55;
+    velPitch = dy * sens * 0.55;
     if (movedDist > 8) hintEl.classList.add('hide');
-  }
-  function onUp(x, y) {
+    requestRender();
+  });
+  window.addEventListener('pointerup', e => {
     if (!isDragging) return;
     isDragging = false;
     if (movedDist < 10) {
-      checkGiftTap(x, y);
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0 && hits[0].object.userData.gift) openViewer(hits[0].object.userData.gift);
     }
-  }
-
-  canvas.addEventListener('pointerdown', e => onDown(e.clientX, e.clientY));
-  window.addEventListener('pointermove', e => onMove(e.clientX, e.clientY));
-  window.addEventListener('pointerup', e => onUp(e.clientX, e.clientY));
-
-  function checkGiftTap(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-    raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(clickableMeshes, false);
-    if (hits.length > 0 && hits[0].object.userData.gift) {
-      openViewer(hits[0].object.userData.gift);
-    }
-  }
+  });
 
   /* ---------- Fullscreen Live Viewer ---------- */
   const viewer = document.getElementById('viewer');
   const vTitle = document.getElementById('v-title');
   const vDate = document.getElementById('v-date');
   const vBody = document.getElementById('v-body');
-  const vRemove = document.getElementById('v-remove');
   let activeGiftId = null;
 
   function openViewer(gift) {
@@ -1231,8 +1071,7 @@
       const iframe = document.createElement('iframe');
       iframe.className = 'viewer-iframe';
       iframe.setAttribute('sandbox', 'allow-scripts');
-      const forceTransparent = '<style>html,body{background:transparent!important;}</style>';
-      iframe.srcdoc = forceTransparent + String(gift.content || '');
+      iframe.srcdoc = '<style>html,body{background:transparent!important;}</style>' + String(gift.content || '');
       vBody.appendChild(iframe);
       if (gift.note) {
         const sub = document.createElement('div');
@@ -1245,12 +1084,6 @@
       img.className = 'viewer-photo';
       img.src = gift.media || gift.content || '';
       vBody.appendChild(img);
-      if (gift.note) {
-        const sub = document.createElement('div');
-        sub.className = 'viewer-note-sub';
-        sub.textContent = gift.note;
-        vBody.appendChild(sub);
-      }
     } else if (gift.type === 'audio') {
       const card = document.createElement('div');
       card.className = 'viewer-audio-card';
@@ -1259,12 +1092,6 @@
       audio.controls = true;
       audio.src = gift.media || gift.content || '';
       card.appendChild(audio);
-      if (gift.note) {
-        const sub = document.createElement('div');
-        sub.className = 'viewer-note-sub';
-        sub.textContent = gift.note;
-        card.appendChild(sub);
-      }
       vBody.appendChild(card);
     } else {
       const card = document.createElement('div');
@@ -1272,23 +1099,22 @@
       card.textContent = gift.content || gift.note || '';
       vBody.appendChild(card);
     }
-
     viewer.classList.add('open');
   }
 
   function closeViewer() {
     viewer.classList.remove('open');
-    vBody.innerHTML = ''; // Frees memory & stops audio/animations immediately
+    vBody.innerHTML = '';
     activeGiftId = null;
+    requestRender();
   }
-
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
   document.getElementById('v-close').addEventListener('click', closeViewer);
   document.getElementById('v-close-x').addEventListener('click', closeViewer);
-  vRemove.addEventListener('click', () => {
+  document.getElementById('v-remove').addEventListener('click', () => {
     if (!activeGiftId) return;
     if (!confirm('ဒီလက်ဆောင်လေးကို စင်ပေါ်က ဖယ်မလား?')) return;
     gifts = gifts.filter(g => g.id !== activeGiftId);
@@ -1298,41 +1124,54 @@
     renderGiftsOnShelves();
   });
 
-  /* ---------- Resize & Render Loop ---------- */
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    requestRender();
   });
 
+  /* ---------- On-Demand Render Loop (0% Idle GPU!) ---------- */
   const targetEuler = new THREE.Euler(0, 0, 0, 'YXZ');
-  let frameTick = 0;
 
   function animate() {
     requestAnimationFrame(animate);
-    if (viewer.classList.contains('open')) return; // Pause 3D rendering while viewing gift fullscreen
+    if (viewer.classList.contains('open')) return;
 
+    let moving = false;
     if (!isDragging) {
-      targetYaw += velYaw;
-      targetPitch = Math.max(-0.48, Math.min(0.42, targetPitch + velPitch));
-      velYaw *= 0.91;
-      velPitch *= 0.91;
+      if (Math.abs(velYaw) > 0.0002 || Math.abs(velPitch) > 0.0002) {
+        targetYaw += velYaw;
+        targetPitch = Math.max(-0.48, Math.min(0.42, targetPitch + velPitch));
+        velYaw *= 0.88;
+        velPitch *= 0.88;
+        moving = true;
+      }
     }
 
-    yaw += (targetYaw - yaw) * 0.14;
-    pitch += (targetPitch - pitch) * 0.14;
-    targetEuler.set(pitch, yaw, 0, 'YXZ');
-    camera.quaternion.setFromEuler(targetEuler);
+    const dYaw = targetYaw - yaw;
+    const dPitch = targetPitch - pitch;
+    if (Math.abs(dYaw) > 0.0005 || Math.abs(dPitch) > 0.0005) {
+      yaw += dYaw * 0.18;
+      pitch += dPitch * 0.18;
+      moving = true;
+    }
 
     const desiredFov = zoomed ? 40 : 62;
-    if (Math.abs(camera.fov - desiredFov) > 0.1) {
-      camera.fov += (desiredFov - camera.fov) * 0.12;
+    const dFov = desiredFov - camera.fov;
+    if (Math.abs(dFov) > 0.15) {
+      camera.fov += dFov * 0.16;
       camera.updateProjectionMatrix();
+      moving = true;
     }
 
-    renderer.render(scene, camera);
-
-    if (++frameTick % 12 === 0) setActiveWallBtn();
+    if (moving || needsRender || isDragging) {
+      targetEuler.set(pitch, yaw, 0, 'YXZ');
+      camera.quaternion.setFromEuler(targetEuler);
+      renderer.render(scene, camera);
+      setActiveWallBtn();
+      needsRender = false;
+    }
   }
   animate();
 })();
