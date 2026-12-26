@@ -1,8 +1,8 @@
 /* =========================================================
-   Her' World — One-Time Fullscreen Gift Box Viewer
+   Her' World — Drop-In Transparent Overlay Gift Box Viewer
    File: gift-loader.js
-   - Only shows Gift Box when a NEW unread gift exists
-   - Opens FULLSCREEN (no card frame, no header, no Older/Newer)
+   - Gift Box drops down from the top with a soft bounce when a NEW unread gift exists
+   - Displays HTML bouquet/gift TRANSPARENTLY directly over index.html
    - After 4.5s, asks "သိမ်းထားမလား?" -> saves to localStorage (formee_saved_gifts)
    - Once seen/closed/saved, the Gift Box disappears completely
    ========================================================= */
@@ -56,6 +56,16 @@
     }
   }
 
+  // Force gift HTML background to be transparent so original index.html shows behind it
+  function makeHtmlTransparent(html) {
+    const override = '<style>html,body{background:transparent!important;background-color:transparent!important;background-image:none!important;}</style>';
+    const src = String(html || '');
+    if (/<\/head>/i.test(src)) {
+      return src.replace(/<\/head>/i, override + '</head>');
+    }
+    return override + src;
+  }
+
   function injectStyles() {
     if (document.getElementById('hw-gift-styles')) return;
     const st = document.createElement('style');
@@ -75,10 +85,13 @@
         justify-content: center;
         font-size: 1.7rem;
         cursor: pointer;
-        animation: hwGiftBob 2.4s ease-in-out infinite;
-        transition: transform .18s ease, opacity .25s ease;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
+        /* Drop in from top with bouncy landing, then gentle bob */
+        animation: hwGiftDropIn 1.25s cubic-bezier(.22, 1, .36, 1) forwards,
+                   hwGiftBob 2.4s ease-in-out 1.25s infinite;
+        transition: opacity .25s ease;
+        will-change: transform;
       }
       #hw-gift-fab:active { transform: scale(.92); }
       #hw-gift-fab .hw-new-badge {
@@ -93,6 +106,14 @@
         box-shadow: 0 0 10px rgba(255,46,122,.9);
         animation: hwPulse 1.4s ease-in-out infinite;
       }
+      @keyframes hwGiftDropIn {
+        0%   { transform: translateY(-95vh) rotate(-18deg) scale(0.92); opacity: 0; }
+        12%  { opacity: 1; }
+        58%  { transform: translateY(14px) rotate(6deg) scale(1.06, 0.94); }
+        74%  { transform: translateY(-12px) rotate(-4deg) scale(0.98, 1.03); }
+        88%  { transform: translateY(5px) rotate(2deg) scale(1.02, 0.98); }
+        100% { transform: translateY(0) rotate(-3deg) scale(1); opacity: 1; }
+      }
       @keyframes hwGiftBob {
         0%,100% { transform: translateY(0) rotate(-3deg); }
         50% { transform: translateY(-7px) rotate(3deg); }
@@ -102,7 +123,7 @@
         50% { transform: scale(1.25); opacity: 0.75; }
       }
 
-      /* Pure Fullscreen Gift Overlay — No Card Frame */
+      /* Pure Transparent Overlay directly on top of index.html */
       #hw-gift-screen {
         position: fixed;
         inset: 0;
@@ -110,13 +131,15 @@
         width: 100vw;
         height: 100vh;
         height: 100dvh;
-        background: radial-gradient(circle at 50% 35%, #240c1d, #0a0409);
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         display: flex;
         align-items: center;
         justify-content: center;
         opacity: 0;
         pointer-events: none;
-        transition: opacity .3s ease;
+        transition: opacity .35s ease;
         font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
       }
       #hw-gift-screen.open {
@@ -131,34 +154,46 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        background: transparent;
       }
       #hw-gift-stage iframe {
         width: 100%;
         height: 100%;
         border: none;
         display: block;
-        background: transparent;
+        background: transparent !important;
+        color-scheme: normal;
       }
       #hw-gift-stage img {
-        max-width: 96vw;
-        max-height: 92vh;
+        max-width: 92vw;
+        max-height: 82vh;
         object-fit: contain;
         border-radius: 18px;
+        filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
       }
       .hw-gift-audio-wrap {
-        width: min(88vw, 360px);
-        padding: 24px 20px;
-        text-align: center;
-        color: #ffe8f3;
+        width: min(88vw, 340px);
+        padding: 18px 16px;
+        border-radius: 22px;
+        background: rgba(20, 8, 18, 0.72);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 175, 215, 0.34);
       }
       .hw-gift-note-only {
-        max-width: 86vw;
+        max-width: 84vw;
+        padding: 20px 22px;
+        border-radius: 22px;
+        background: rgba(20, 8, 18, 0.65);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 175, 215, 0.3);
         color: #ffeef6;
-        font-size: 1.05rem;
-        line-height: 1.9;
+        font-size: 1.02rem;
+        line-height: 1.85;
         text-align: center;
         white-space: pre-wrap;
-        text-shadow: 0 2px 16px rgba(255, 105, 180, 0.35);
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
       }
 
       /* Tiny subtle close X */
@@ -167,15 +202,15 @@
         top: max(16px, env(safe-area-inset-top));
         right: 16px;
         z-index: 10002;
-        width: 36px;
-        height: 36px;
+        width: 34px;
+        height: 34px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        background: rgba(15, 7, 14, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(15, 7, 14, 0.42);
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
-        color: rgba(255, 240, 248, 0.9);
-        font-size: 1rem;
+        color: rgba(255, 240, 248, 0.92);
+        font-size: 0.95rem;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -226,7 +261,7 @@
         box-shadow: 0 4px 12px rgba(255, 105, 180, 0.45);
       }
       .hw-save-no {
-        background: rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.14);
         color: #f3d6e4;
       }
 
@@ -268,9 +303,8 @@
   function initUnreadGift(gifts) {
     if (!Array.isArray(gifts) || !gifts.length) return;
     const seen = getSeenIds();
-    // Pick the newest UNREAD gift only
     const newestUnread = [...gifts].reverse().find((g) => g && !seen.includes(g.id || g.title));
-    if (!newestUnread) return; // Nothing new -> show nothing!
+    if (!newestUnread) return;
 
     injectStyles();
 
@@ -318,7 +352,8 @@
       if (newestUnread.type === 'html') {
         const iframe = document.createElement('iframe');
         iframe.setAttribute('sandbox', 'allow-scripts');
-        iframe.srcdoc = newestUnread.content || '';
+        iframe.setAttribute('allowtransparency', 'true');
+        iframe.srcdoc = makeHtmlTransparent(newestUnread.content || '');
         stage.appendChild(iframe);
       } else if (newestUnread.type === 'photo') {
         const img = document.createElement('img');
