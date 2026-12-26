@@ -1,0 +1,330 @@
+/* =========================================================
+   Her' World — New Year 2027 (Midnight Gold & Champagne)
+   File: themes/newyear.css
+   index.html ကို မထိဘဲ Christmas Element များကို New Year Vibe ပြောင်းထားသည်
+   ========================================================= */
+
+:root {
+  --ny-bg-1: #070a18;
+  --ny-bg-2: #0f1630;
+  --ny-bg-3: #1b1332;
+  --ny-gold: #f5c542;
+  --ny-gold-bright: #ffe694;
+  --ny-champagne: #fde8b8;
+  --ny-rose-gold: #f4b6a0;
+  --ny-border: rgba(245, 197, 66, 0.34);
+}
+
+/* ---------- 1) Midnight Gold & Champagne Background ---------- */
+body {
+  background: radial-gradient(circle at 18% 12%, rgba(245, 197, 66, 0.14), transparent 42%),
+              radial-gradient(circle at 84% 76%, rgba(244, 182, 160, 0.13), transparent 44%),
+              linear-gradient(180deg, var(--ny-bg-1) 0%, var(--ny-bg-2) 52%, var(--ny-bg-3) 100%) !important;
+  color: #fff6e0 !important;
+}
+
+[class*="glass"],
+[class*="card"] {
+  border-color: rgba(245, 197, 66, 0.28) !important;
+  box-shadow: 0 14px 36px rgba(3, 5, 14, 0.58),
+              0 0 22px rgba(245, 197, 66, 0.08) !important;
+}
+
+button,
+.btn {
+  --accent: var(--ny-gold);
+}
+
+/* ---------- 2) Icon / Button ပေါ်က မူလ နှင်း SVG (.snow-cap) -> Liquid Gold ---------- */
+.snow-cap,
+.snow-cap > * {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+}
+
+.snow-cap::before {
+  content: none !important;
+  display: none !important;
+}
+
+.snow-cap {
+  background: transparent !important;
+  filter: sepia(1) hue-rotate(6deg) saturate(3.6) brightness(0.92) contrast(1.12)
+          drop-shadow(0 2px 8px rgba(245, 197, 66, 0.55)) !important;
+}
+
+/* ---------- 3) Nav Bar အပေါ် (.nav-snow-cap) -> Champagne Gold Trim ---------- */
+.nav-snow-cap {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.nav-snow-cap > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.nav-snow-cap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-repeat: repeat-x;
+  background-position: top center;
+  background-size: 180px 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='22' viewBox='0 0 180 22'%3E%3Cdefs%3E%3ClinearGradient id='nyg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffe9a3'/%3E%3Cstop offset='55%25' stop-color='%23f5c542'/%3E%3Cstop offset='100%25' stop-color='%23b58318'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0 H180 V6 C170 6 168 14 160 14 C152 14 150 6 140 6 C130 6 128 17 119 17 C110 17 108 6 98 6 C88 6 86 14 77 14 C68 14 66 6 56 6 C46 6 44 16 35 16 C26 16 24 6 14 6 C6 6 2 10 0 10 Z' fill='url(%23nyg)' fill-opacity='0.92'/%3E%3Cpath d='M4 2 H176' stroke='%23fff8dc' stroke-opacity='0.75' stroke-width='1.4'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 3px 8px rgba(245, 197, 66, 0.45));
+  pointer-events: none;
+}
+
+/* ---------- 4) ရေခဲတန်း (.nav-icicles) -> တွဲလောင်းကျနေတဲ့ ရွှေရောင်ကြယ် & Sparkle ---------- */
+.nav-icicles {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.nav-icicles > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.nav-icicles::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 24px;
+  background-repeat: repeat-x;
+  background-position: top center;
+  background-size: 108px 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='24' viewBox='0 0 108 24'%3E%3Cg stroke='%23ffe694' stroke-opacity='0.5' stroke-width='1'%3E%3Cline x1='18' y1='0' x2='18' y2='10'/%3E%3Cline x1='54' y1='0' x2='54' y2='15'/%3E%3Cline x1='90' y1='0' x2='90' y2='9'/%3E%3C/g%3E%3Cpath d='M18 7 L19.8 11.2 L24 13 L19.8 14.8 L18 19 L16.2 14.8 L12 13 L16.2 11.2 Z' fill='%23ffe694'/%3E%3Ccircle cx='54' cy='18' r='3.1' fill='%23f5c542'/%3E%3Cpath d='M90 6 L91.4 9.6 L95 11 L91.4 12.4 L90 16 L88.6 12.4 L85 11 L88.6 9.6 Z' fill='%23fde8b8'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 7px rgba(255, 230, 148, 0.72));
+  pointer-events: none;
+}
+
+/* ---------- 5) မီးလုံးတန်း (.nav-fairy-lights) -> New Year Sparkle Lights ---------- */
+.nav-fairy-lights {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.nav-fairy-lights > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.nav-fairy-lights::before {
+  content: "✨   🎆   🥂   ⭐   🎇   💛   ✨   🎉";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  font-size: 0.85rem;
+  letter-spacing: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  filter: drop-shadow(0 0 9px rgba(245, 197, 66, 0.82));
+  animation: nySparklePulse 2.2s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes nySparklePulse {
+  0% {
+    opacity: 0.76;
+    filter: drop-shadow(0 0 5px rgba(245, 197, 66, 0.55));
+  }
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 13px rgba(255, 230, 148, 0.98));
+  }
+}
+
+/* ---------- 6) ထင်းရှူးခက်ထောင့် (.pine-corner) -> မီးရှူးမီးပန်း & ရှန်ပိန်ခွက် ---------- */
+.pine-corner {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.pine-corner > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.pine-corner::before {
+  content: "🎆✨";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  filter: drop-shadow(0 4px 10px rgba(245, 197, 66, 0.6));
+  pointer-events: none;
+}
+
+.pine-corner.right::before,
+.pine-corner[class*="right"]::before {
+  content: "🥂🎉";
+}
+
+/* ---------- 7) ဆန်တာဦးထုပ်များ (.santa-hat-mascot, .xmas-photo-santa-hat) -> 2027 Crown & Party Hat ---------- */
+.santa-hat-mascot,
+.xmas-photo-santa-hat {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.santa-hat-mascot > *,
+.xmas-photo-santa-hat > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.santa-hat-mascot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 75'%3E%3Cdefs%3E%3ClinearGradient id='cr' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fff2b2'/%3E%3Cstop offset='55%25' stop-color='%23f5c542'/%3E%3Cstop offset='100%25' stop-color='%23b57c14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 58 L24 22 L44 40 L60 12 L76 40 L96 22 L104 58 Z' fill='url(%23cr)' stroke='%23fff8dc' stroke-width='2' stroke-linejoin='round'/%3E%3Crect x='16' y='56' width='88' height='10' rx='5' fill='%23b57c14' stroke='%23ffe694' stroke-width='1.5'/%3E%3Ccircle cx='24' cy='19' r='4.5' fill='%23fff2b2'/%3E%3Ccircle cx='60' cy='10' r='5.5' fill='%23fff2b2'/%3E%3Ccircle cx='96' cy='19' r='4.5' fill='%23fff2b2'/%3E%3Ctext x='60' y='52' text-anchor='middle' font-family='sans-serif' font-size='13' font-weight='800' fill='%231b1332'%3E2027%3C/text%3E%3C/svg%3E");
+  filter: drop-shadow(0 6px 14px rgba(245, 197, 66, 0.55));
+  pointer-events: none;
+}
+
+.xmas-photo-santa-hat::before {
+  content: "👑";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  transform: rotate(-14deg);
+  filter: drop-shadow(0 4px 10px rgba(245, 197, 66, 0.65));
+  pointer-events: none;
+}
+
+/* ---------- 8) ဓာတ်ပုံပေါ်က နှင်း (.xmas-photo-snow-puff) -> ရွှေရောင် Sparkle ---------- */
+.xmas-photo-snow-puff {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.xmas-photo-snow-puff > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.xmas-photo-snow-puff::before {
+  content: "✨";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  filter: drop-shadow(0 0 8px rgba(255, 230, 148, 0.85));
+  pointer-events: none;
+}
+
+/* ---------- 9) ကတ်ထိပ်နှင်း (.xmas-card-snowtop) -> Champagne Gold Line ---------- */
+.xmas-card-snowtop {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.xmas-card-snowtop > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.xmas-card-snowtop::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 0;
+  height: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #f5c542 22%, #fff5cc 50%, #f4b6a0 78%, transparent);
+  box-shadow: 0 0 12px rgba(245, 197, 66, 0.65);
+  pointer-events: none;
+}
+
+/* ---------- 10) ကတ်ထောင့်နှင်းပွင့် (.xmas-card-frost-corner) -> ကြယ်ပွင့် ---------- */
+.xmas-card-frost-corner {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.xmas-card-frost-corner > * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.xmas-card-frost-corner::before {
+  content: "⭐";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.98rem;
+  filter: drop-shadow(0 0 7px rgba(255, 230, 148, 0.85));
+  pointer-events: none;
+}
+
+/* ---------- 11) 2027 Countdown Badge (created by themes/newyear.js) ---------- */
+#ny-countdown-badge {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(11, 16, 36, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 197, 66, 0.45);
+  color: #fff6d6;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(245, 197, 66, 0.2);
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+#ny-countdown-badge:active {
+  transform: translateX(-50%) scale(0.95);
+}
+
+#ny-countdown-badge .ny-time {
+  color: #ffe694;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+#ny-countdown-badge.is-mini .ny-text-wrap {
+  display: none;
+}
+
+#ny-countdown-badge.is-mini {
+  left: auto;
+  right: 12px;
+  transform: none;
+  padding: 6px 10px;
+}
