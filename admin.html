@@ -64,7 +64,6 @@
       position: relative;
     }
 
-    /* Background Layers */
     .topo-bg {
       position: fixed;
       inset: 0;
@@ -102,7 +101,6 @@
       margin: 0 auto;
     }
 
-    /* Sticky Glass Header */
     .header {
       position: sticky;
       top: 10px;
@@ -163,7 +161,6 @@
       align-items: center;
     }
 
-    /* Luxury Glass Cards */
     .card {
       position: relative;
       background: var(--glass-bg);
@@ -238,7 +235,13 @@
       line-height: 1.7;
     }
 
-    /* Buttons */
+    .code-area {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      min-height: 160px;
+      line-height: 1.5;
+    }
+
     .btn {
       border: 1px solid rgba(255, 175, 215, 0.28);
       background: rgba(255, 105, 180, 0.12);
@@ -256,18 +259,9 @@
       gap: 6px;
     }
 
-    .btn:hover {
-      background: rgba(255, 105, 180, 0.2);
-    }
-
-    .btn:active {
-      transform: scale(0.96);
-    }
-
-    .btn:disabled {
-      opacity: 0.52;
-      cursor: not-allowed;
-    }
+    .btn:hover { background: rgba(255, 105, 180, 0.2); }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
 
     .btn-primary {
       background: linear-gradient(135deg, #ff69b4, #d93888);
@@ -281,15 +275,8 @@
       box-shadow: 0 8px 24px rgba(255, 105, 180, 0.38);
     }
 
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #ff78bd, #e24392);
-    }
-
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 0.77rem;
-      border-radius: 999px;
-    }
+    .btn-primary:hover { background: linear-gradient(135deg, #ff78bd, #e24392); }
+    .btn-sm { padding: 7px 12px; font-size: 0.77rem; border-radius: 999px; }
 
     .btn-danger {
       background: rgba(251, 113, 133, 0.14);
@@ -303,7 +290,7 @@
       color: #bbf7d0;
     }
 
-    /* Theme Switcher Grid */
+    /* Theme & Gift Box Grids */
     .theme-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -341,9 +328,46 @@
       box-shadow: 0 6px 18px rgba(255, 105, 180, 0.38);
     }
 
-    .theme-btn:disabled {
-      opacity: 0.52;
-      cursor: not-allowed;
+    .theme-btn:disabled { opacity: 0.52; cursor: not-allowed; }
+
+    .box-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .box-chip {
+      padding: 9px 6px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 175, 215, 0.24);
+      background: rgba(18, 8, 16, 0.65);
+      color: #ffe2f0;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.18s ease;
+    }
+
+    .box-chip.active {
+      border-color: #ff85c0;
+      background: rgba(255, 105, 180, 0.22);
+      box-shadow: 0 0 14px rgba(255, 105, 180, 0.35);
+      color: #fff;
+    }
+
+    .gift-preview-frame {
+      width: 100%;
+      height: 360px;
+      border: 1px solid rgba(255, 175, 215, 0.34);
+      border-radius: 18px;
+      background: #0d0710;
+      margin-top: 10px;
+      display: block;
     }
 
     /* AI Generator Pills */
@@ -359,16 +383,16 @@
       border: 1px solid rgba(255, 175, 215, 0.32);
       border-radius: 14px;
       padding: 9px 6px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #ffe4f2;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
-    /* Segmented Tabs */
+    /* Segmented Tabs (4 tabs) */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
       padding: 5px;
       border-radius: 18px;
       background: rgba(22, 9, 19, 0.78);
@@ -377,16 +401,17 @@
     }
 
     .tab-btn {
-      padding: 11px 6px;
-      border-radius: 14px;
+      padding: 10px 4px;
+      border-radius: 13px;
       border: none;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.25s ease;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
@@ -395,7 +420,6 @@
       box-shadow: 0 6px 18px rgba(255, 105, 180, 0.38);
     }
 
-    /* List Items */
     .list-item {
       position: relative;
       background: rgba(18, 8, 16, 0.62);
@@ -407,9 +431,7 @@
       transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
-    .list-item:hover {
-      border-color: rgba(255, 130, 192, 0.48);
-    }
+    .list-item:hover { border-color: rgba(255, 130, 192, 0.48); }
 
     .list-meta {
       font-size: 0.73rem;
@@ -428,37 +450,12 @@
       border: 1px solid rgba(255, 175, 215, 0.22);
     }
 
-    .list-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: #fff;
-      margin-bottom: 5px;
-    }
+    .list-title { font-weight: 700; font-size: 0.95rem; color: #fff; margin-bottom: 5px; }
+    .list-text { font-size: 0.85rem; color: #f4dce8; white-space: pre-wrap; line-height: 1.65; margin-bottom: 10px; }
+    .list-actions { display: flex; gap: 8px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hidden { display: none !important; }
 
-    .list-text {
-      font-size: 0.85rem;
-      color: #f4dce8;
-      white-space: pre-wrap;
-      line-height: 1.65;
-      margin-bottom: 10px;
-    }
-
-    .list-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Lock Screen */
     .lock-screen {
       position: relative;
       z-index: 2;
@@ -557,10 +554,7 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
     }
-
-    #toast.show {
-      opacity: 1;
-    }
+    #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -606,7 +600,7 @@
       <input id="cfg-branch" type="text" placeholder="main" />
       <label>GitHub Fine-grained PAT (Contents + Actions: Read &amp; write)</label>
       <input id="cfg-token" type="password" placeholder="github_pat_..." />
-      <label>Gemini API Key (AI စာသားထုတ်ရန်)</label>
+      <label>Gemini API Key (AI စာသား/Code ထုတ်ရန်)</label>
       <input id="cfg-gemini" type="password" placeholder="AIza..." />
       <button class="btn btn-primary" onclick="saveConfig()">Save Setup</button>
     </div>
@@ -666,6 +660,7 @@
       <button id="tab-daily" class="tab-btn active" onclick="switchTab('daily')">🌙 Daily</button>
       <button id="tab-mee" class="tab-btn" onclick="switchTab('mee')">💌 For Mee</button>
       <button id="tab-story" class="tab-btn" onclick="switchTab('story')">🎧 Stories</button>
+      <button id="tab-gift" class="tab-btn" onclick="switchTab('gift')">🎁 Gift</button>
     </div>
 
     <!-- DAILY SECTION -->
@@ -803,6 +798,93 @@
         <div id="story-list"></div>
       </div>
     </div>
+
+    <!-- GIFT SECTION -->
+    <div id="section-gift" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="gift-form-heading" class="card-title-left"><span class="icon-box">🎁</span> Gift အသစ်ပို့ရန်</span>
+          <button id="gift-cancel-btn" class="btn btn-sm hidden" onclick="resetGiftForm()">Cancel Edit</button>
+        </div>
+
+        <label>Gift Box ဒီဇိုင်း ရွေးပါ</label>
+        <div class="box-grid" id="gift-box-grid">
+          <button type="button" class="box-chip active" data-box="rose" onclick="selectGiftBox('rose')"><span>🎁</span><span>Velvet Rose</span></button>
+          <button type="button" class="box-chip" data-box="gold" onclick="selectGiftBox('gold')"><span>🎁</span><span>Midnight Gold</span></button>
+          <button type="button" class="box-chip" data-box="choco" onclick="selectGiftBox('choco')"><span>🍫</span><span>Chocolate</span></button>
+          <button type="button" class="box-chip" data-box="sakura" onclick="selectGiftBox('sakura')"><span>🌸</span><span>Sakura</span></button>
+          <button type="button" class="box-chip" data-box="royal" onclick="selectGiftBox('royal')"><span>👑</span><span>Royal Crown</span></button>
+          <button type="button" class="box-chip" data-box="letter" onclick="selectGiftBox('letter')"><span>💌</span><span>Love Parcel</span></button>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>Date</label>
+            <input id="gift-date" type="date" />
+          </div>
+          <div>
+            <label>Gift Type</label>
+            <select id="gift-type" onchange="toggleGiftTypeFields()">
+              <option value="html">💐 HTML / Animation Code</option>
+              <option value="photo">🖼️ Photo Gift</option>
+              <option value="audio">🎵 Audio Gift</option>
+              <option value="note">💌 Note / Letter</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Gift Title</label>
+        <input id="gift-title" type="text" placeholder="For Mee — Surprise Gift 💐" />
+
+        <!-- HTML Code Mode -->
+        <div id="gift-html-wrap">
+          <label>AI Animation Code ထုတ်ရန် (Optional)</label>
+          <div class="ai-row">
+            <button type="button" class="btn btn-ai" onclick="generateGiftCode('bouquet', this)">💐 Bouquet</button>
+            <button type="button" class="btn btn-ai" onclick="generateGiftCode('hearts', this)">💖 Hearts</button>
+            <button type="button" class="btn btn-ai" onclick="generateGiftCode('fireworks', this)">🎆 Fireworks</button>
+          </div>
+
+          <label>HTML / CSS / JS Code</label>
+          <textarea id="gift-html-code" class="code-area" placeholder="<!DOCTYPE html>..."></textarea>
+
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button type="button" class="btn btn-sm btn-success" style="flex:1;" onclick="previewGiftHtml()">👁️ Live Preview</button>
+            <button type="button" class="btn btn-sm" onclick="closeGiftPreview()">Hide</button>
+          </div>
+          <iframe id="gift-preview-frame" class="gift-preview-frame hidden" sandbox="allow-scripts"></iframe>
+        </div>
+
+        <!-- Photo / Audio Upload Mode -->
+        <div id="gift-media-wrap" class="hidden">
+          <label id="gift-file-title">ဖုန်းထဲက ဖိုင် ရွေးရန်</label>
+          <div class="upload-box" onclick="document.getElementById('gift-file-input').click()">
+            <input id="gift-file-input" type="file" class="hidden" onchange="handleGiftFilePick(this)" />
+            <div id="gift-file-label" style="font-size: 0.84rem; color: var(--accent-soft); font-weight: 600;">
+              📁 နှိပ်ပြီး ဖိုင်ရွေးပါ (24MB အောက်)
+            </div>
+          </div>
+          <label>Media Path (GitHub ထဲသိမ်းမည့်လမ်းကြောင်း)</label>
+          <input id="gift-media-path" type="text" placeholder="gifts/photo-1.jpg" />
+        </div>
+
+        <!-- Note Mode -->
+        <div id="gift-note-wrap" class="hidden">
+          <label>Message / Note</label>
+          <textarea id="gift-note-text" placeholder="စာသား..."></textarea>
+        </div>
+
+        <button id="gift-save-btn" class="btn btn-primary" onclick="saveGiftEntry()">🎁 GitHub ပေါ် Gift ပို့မယ်</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span class="card-title-left"><span class="icon-box">📦</span> Sent Gifts (<span id="gift-count">0</span>)</span>
+          <button class="btn btn-sm" onclick="loadGiftsList()">↻ Refresh</button>
+        </div>
+        <div id="gift-list"></div>
+      </div>
+    </div>
   </div>
 
   <div id="toast"></div>
@@ -849,25 +931,22 @@
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
     let deferredPrompt = null;
-    let dailyItems = [];
-    let dailySha = null;
-    let dailyEditIdx = -1;
-
-    let meeItems = [];
-    let meeSha = null;
-    let meeEditIdx = -1;
-
-    let storyItems = [];
-    let storySha = null;
-    let storyEditIdx = -1;
-    let pickedAudioFile = null;
-
+    let dailyItems = [], dailySha = null, dailyEditIdx = -1;
+    let meeItems = [], meeSha = null, meeEditIdx = -1;
+    let storyItems = [], storySha = null, storyEditIdx = -1, pickedAudioFile = null;
+    let giftItems = [], giftSha = null, giftEditIdx = -1, pickedGiftFile = null, selectedGiftBox = 'rose';
     let missSha = null;
     let autoWorkflowState = 'unknown';
+    let themeList = [], currentThemeId = 'default', themeFileSha = null;
 
-    let themeList = [];
-    let currentThemeId = 'default';
-    let themeFileSha = null;
+    const GIFT_BOX_ICONS = {
+      rose: '🎁',
+      gold: '🎁',
+      choco: '🍫',
+      sakura: '🌸',
+      royal: '👑',
+      letter: '💌'
+    };
 
     function showToast(msg, duration = 3200) {
       const el = document.getElementById('toast');
@@ -944,11 +1023,8 @@
 
     function toggleSetup(force) {
       const card = document.getElementById('setup-card');
-      if (typeof force === 'boolean') {
-        card.classList.toggle('hidden', !force);
-      } else {
-        card.classList.toggle('hidden');
-      }
+      if (typeof force === 'boolean') card.classList.toggle('hidden', !force);
+      else card.classList.toggle('hidden');
       if (!card.classList.contains('hidden')) loadConfigToInputs();
     }
 
@@ -969,12 +1045,10 @@
     });
 
     function switchTab(tab) {
-      document.getElementById('tab-daily').classList.toggle('active', tab === 'daily');
-      document.getElementById('tab-mee').classList.toggle('active', tab === 'mee');
-      document.getElementById('tab-story').classList.toggle('active', tab === 'story');
-      document.getElementById('section-daily').classList.toggle('hidden', tab !== 'daily');
-      document.getElementById('section-mee').classList.toggle('hidden', tab !== 'mee');
-      document.getElementById('section-story').classList.toggle('hidden', tab !== 'story');
+      ['daily', 'mee', 'story', 'gift'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('active', tab === t);
+        document.getElementById(`section-${t}`).classList.toggle('hidden', tab !== t);
+      });
     }
 
     async function ghFetch(path, options = {}) {
@@ -1005,9 +1079,7 @@
         const parsed = JSON.parse(text);
         return { items: parsed, sha: data.sha };
       } catch (err) {
-        if (String(err.message).includes('404')) {
-          return { items: fallback, sha: null };
-        }
+        if (String(err.message).includes('404')) return { items: fallback, sha: null };
         throw err;
       }
     }
@@ -1017,10 +1089,7 @@
       const content = b64EncodeUnicode(JSON.stringify(dataObj, null, 2) + '\n');
       const body = { message: commitMsg, content, branch };
       if (sha) body.sha = sha;
-      return ghFetch(`/contents/${filePath}`, {
-        method: 'PUT',
-        body: JSON.stringify(body)
-      });
+      return ghFetch(`/contents/${filePath}`, { method: 'PUT', body: JSON.stringify(body) });
     }
 
     async function uploadBinaryFile(filePath, base64Content, commitMsg) {
@@ -1034,10 +1103,7 @@
       }
       const body = { message: commitMsg, content: base64Content, branch };
       if (existingSha) body.sha = existingSha;
-      return ghFetch(`/contents/${filePath}`, {
-        method: 'PUT',
-        body: JSON.stringify(body)
-      });
+      return ghFetch(`/contents/${filePath}`, { method: 'PUT', body: JSON.stringify(body) });
     }
 
     // ---- ADMIN ONESIGNAL NOTI ----
@@ -1068,15 +1134,12 @@
         const count = Number(data.count) || 0;
         const last = data.lastTapped || '-';
         const history = Array.isArray(data.history) ? data.history : [];
-
         document.getElementById('miss-count-pill').textContent = `💗 ${count} ကြိမ်`;
         document.getElementById('miss-big-num').textContent = count;
         document.getElementById('miss-last-tapped').textContent = count > 0
           ? `သူက မင်းကို လွမ်းနေပါတယ် 💖 (${last})`
           : 'မနှိပ်သေးပါ';
-
-        const histEl = document.getElementById('miss-history-list');
-        histEl.innerHTML = history.slice(0, 6).map(t => `<span class="history-chip">${escapeHtml(t)}</span>`).join('');
+        document.getElementById('miss-history-list').innerHTML = history.slice(0, 6).map(t => `<span class="history-chip">${escapeHtml(t)}</span>`).join('');
       } catch (err) {
         document.getElementById('miss-last-tapped').textContent = 'ဖတ်မရသေးပါ';
       }
@@ -1125,7 +1188,6 @@
       const grid = document.getElementById('theme-grid');
       const activeObj = themeList.find(t => t.id === currentThemeId);
       pill.textContent = activeObj ? activeObj.name : currentThemeId;
-
       grid.innerHTML = themeList.map(t => {
         const isActive = t.id === currentThemeId;
         return `<button type="button" class="theme-btn ${isActive ? 'active' : ''}" onclick="switchAppTheme('${escapeHtml(t.id)}')">${escapeHtml(t.name || t.id)}</button>`;
@@ -1140,13 +1202,9 @@
       const buttons = document.querySelectorAll('#theme-grid .theme-btn');
       buttons.forEach(b => b.disabled = true);
       showToast('⏳ Theme ပြောင်းနေပါပြီ...');
-
       try {
         const latest = await readJsonFile('theme.json', { theme: 'default' });
-        const payload = {
-          theme: themeId,
-          updatedAt: new Date().toISOString()
-        };
+        const payload = { theme: themeId, updatedAt: new Date().toISOString() };
         const resp = await writeJsonFile('theme.json', payload, latest.sha, `Switch theme to ${themeId}`);
         themeFileSha = resp.content.sha;
         currentThemeId = themeId;
@@ -1159,46 +1217,37 @@
       }
     }
 
-    // ---- GEMINI AI HELPER ----
-    async function callGeminiJSON(prompt) {
+    // ---- GEMINI AI HELPERS ----
+    async function callGeminiRaw(prompt, jsonMode = true) {
       const { geminiKey } = getConfig();
       if (!geminiKey) {
         toggleSetup(true);
         throw new Error('Gemini API Key မထည့်ရသေးပါ (Setup ထဲမှာ ထည့်ပါ)');
       }
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      const body = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.9 }
+      };
+      if (jsonMode) body.generationConfig.responseMimeType = 'application/json';
+
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.9
-          }
-        })
+        body: JSON.stringify(body)
       });
-
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const apiMsg = data?.error?.message || `HTTP ${res.status}`;
-        throw new Error(`Gemini Error: ${apiMsg}`);
-      }
-
+      if (!res.ok) throw new Error(`Gemini Error: ${data?.error?.message || `HTTP ${res.status}`}`);
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      if (!rawText) {
-        throw new Error('Gemini မှ စာသားမရပါ');
-      }
+      if (!rawText) throw new Error('Gemini မှ စာသားမရပါ');
+      return rawText;
+    }
 
-      const cleaned = rawText
-        .replace(/^```json\s*/i, '')
-        .replace(/^```\s*/i, '')
-        .replace(/```$/i, '')
-        .trim();
-
-      try {
-        return JSON.parse(cleaned);
-      } catch (_) {
+    async function callGeminiJSON(prompt) {
+      const rawText = await callGeminiRaw(prompt, true);
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+      try { return JSON.parse(cleaned); }
+      catch (_) {
         const match = cleaned.match(/\{[\s\S]*\}/);
         if (match) return JSON.parse(match[0]);
         throw new Error('AI JSON format ဖတ်မရပါ');
@@ -1211,7 +1260,6 @@
       const allBtns = document.querySelectorAll('#section-daily .ai-row button');
       allBtns.forEach(b => b.disabled = true);
       btnEl.textContent = '⏳...';
-
       try {
         let prompt = '';
         if (slot === 'morning') {
@@ -1221,7 +1269,6 @@
         } else {
           prompt = `Write a short, warm, romantic Good Night message in Burmese for a beloved girlfriend. Return ONLY valid JSON with exact keys: {"title": "short Burmese or English title with moon/star emoji", "mood": "🌙 Good Night", "text": "2-3 sweet comforting sentences in natural Burmese wishing her sweet dreams"}.`;
         }
-
         const result = await callGeminiJSON(prompt);
         document.getElementById('daily-date').value = document.getElementById('daily-date').value || getMyanmarToday();
         document.getElementById('daily-mood').value = result.mood || (slot === 'morning' ? '☀️ Good Morning' : slot === 'day' ? '🌤️ Thinking of You' : '🌙 Good Night');
@@ -1229,7 +1276,6 @@
         document.getElementById('daily-text').value = result.text || '';
         showToast('✨ စာသားထုတ်ပြီးပါပြီ! စစ်ပြီး တင်နိုင်ပါပြီ');
       } catch (err) {
-        console.error(err);
         showToast('❌ ' + err.message, 4500);
       } finally {
         allBtns.forEach(b => b.disabled = false);
@@ -1243,21 +1289,17 @@
       const allBtns = document.querySelectorAll('#section-mee .ai-row button');
       allBtns.forEach(b => b.disabled = true);
       btnEl.textContent = '⏳...';
-
       try {
         let tone = 'sweet and deeply loving';
         if (style === 'poetic') tone = 'poetic, gentle, and lyrical';
         if (style === 'miss') tone = 'tender, longing, and missing her deeply';
-
         const prompt = `Write a romantic ${tone} love note in Burmese for a beloved girlfriend. Return ONLY valid JSON with exact keys: {"title": "short romantic title in Burmese or English with emoji", "text": "3-4 heartfelt sentences in natural Burmese"}.`;
         const result = await callGeminiJSON(prompt);
-
         document.getElementById('mee-date').value = document.getElementById('mee-date').value || getMyanmarToday();
         document.getElementById('mee-title').value = result.title || '';
         document.getElementById('mee-text').value = result.text || '';
         showToast('✨ စာသားထုတ်ပြီးပါပြီ! စစ်ပြီး တင်နိုင်ပါပြီ');
       } catch (err) {
-        console.error(err);
         showToast('❌ ' + err.message, 4500);
       } finally {
         allBtns.forEach(b => b.disabled = false);
@@ -1328,27 +1370,17 @@
       const mood = document.getElementById('daily-mood').value.trim() || '💖 Daily';
       const title = document.getElementById('daily-title').value.trim();
       const text = document.getElementById('daily-text').value.trim();
-      if (!title || !text) {
-        showToast('⚠️ Title နဲ့ Message ဖြည့်ပေးပါ');
-        return;
-      }
-
+      if (!title || !text) { showToast('⚠️ Title နဲ့ Message ဖြည့်ပေးပါ'); return; }
       const btn = document.getElementById('daily-save-btn');
       btn.disabled = true;
       showToast('⏳ GitHub ပေါ် တင်နေပါပြီ...');
-
       try {
         const latest = await readJsonFile('daily.json', []);
         dailyItems = Array.isArray(latest.items) ? latest.items : [];
         dailySha = latest.sha;
-
         const entry = { date, mood, title, text };
-        if (dailyEditIdx >= 0 && dailyEditIdx < dailyItems.length) {
-          dailyItems[dailyEditIdx] = entry;
-        } else {
-          dailyItems.push(entry);
-        }
-
+        if (dailyEditIdx >= 0 && dailyEditIdx < dailyItems.length) dailyItems[dailyEditIdx] = entry;
+        else dailyItems.push(entry);
         const resp = await writeJsonFile('daily.json', dailyItems, dailySha, `Update daily.json: ${title}`);
         dailySha = resp.content.sha;
         resetDailyForm();
@@ -1441,27 +1473,17 @@
       const photo = document.getElementById('mee-photo').value.trim();
       const title = document.getElementById('mee-title').value.trim();
       const text = document.getElementById('mee-text').value.trim();
-      if (!title || !text) {
-        showToast('⚠️ Title နဲ့ Message ဖြည့်ပေးပါ');
-        return;
-      }
-
+      if (!title || !text) { showToast('⚠️ Title နဲ့ Message ဖြည့်ပေးပါ'); return; }
       const btn = document.getElementById('mee-save-btn');
       btn.disabled = true;
       showToast('⏳ GitHub ပေါ် တင်နေပါပြီ...');
-
       try {
         const latest = await readJsonFile('for-mee.json', []);
         meeItems = Array.isArray(latest.items) ? latest.items : [];
         meeSha = latest.sha;
-
         const entry = photo ? { date, title, text, photo } : { date, title, text };
-        if (meeEditIdx >= 0 && meeEditIdx < meeItems.length) {
-          meeItems[meeEditIdx] = entry;
-        } else {
-          meeItems.push(entry);
-        }
-
+        if (meeEditIdx >= 0 && meeEditIdx < meeItems.length) meeItems[meeEditIdx] = entry;
+        else meeItems.push(entry);
         const resp = await writeJsonFile('for-mee.json', meeItems, meeSha, `Update for-mee.json: ${title}`);
         meeSha = resp.content.sha;
         resetMeeForm();
@@ -1507,7 +1529,6 @@
       if (!document.getElementById('story-title').value.trim()) {
         document.getElementById('story-title').value = file.name.replace(/\.[^/.]+$/, '');
       }
-
       const tempAudio = new Audio(URL.createObjectURL(file));
       tempAudio.addEventListener('loadedmetadata', () => {
         if (isFinite(tempAudio.duration)) {
@@ -1590,34 +1611,22 @@
       const duration = document.getElementById('story-duration').value.trim();
       const title = document.getElementById('story-title').value.trim();
       const subtitle = document.getElementById('story-subtitle').value.trim();
-
-      if (!audio || !title) {
-        showToast('⚠️ အသံဖိုင်နဲ့ Title ဖြည့်ပေးပါ');
-        return;
-      }
-
+      if (!audio || !title) { showToast('⚠️ အသံဖိုင်နဲ့ Title ဖြည့်ပေးပါ'); return; }
       const btn = document.getElementById('story-save-btn');
       btn.disabled = true;
-
       try {
         if (pickedAudioFile) {
           showToast('⏳ အသံဖိုင်ကို GitHub ပေါ် တင်နေပါပြီ...', 8000);
           const b64 = await fileToBase64(pickedAudioFile);
           await uploadBinaryFile(audio, b64, `Upload audio story: ${audio}`);
         }
-
         showToast('⏳ stories.json ကို သိမ်းနေပါပြီ...');
         const latest = await readJsonFile('stories.json', []);
         storyItems = Array.isArray(latest.items) ? latest.items : [];
         storySha = latest.sha;
-
         const entry = { title, subtitle, audio, cover, duration };
-        if (storyEditIdx >= 0 && storyEditIdx < storyItems.length) {
-          storyItems[storyEditIdx] = entry;
-        } else {
-          storyItems.push(entry);
-        }
-
+        if (storyEditIdx >= 0 && storyEditIdx < storyItems.length) storyItems[storyEditIdx] = entry;
+        else storyItems.push(entry);
         const resp = await writeJsonFile('stories.json', storyItems, storySha, `Update stories.json: ${title}`);
         storySha = resp.content.sha;
         resetStoryForm();
@@ -1641,6 +1650,241 @@
         const resp = await writeJsonFile('stories.json', storyItems, storySha, 'Delete entry from stories.json');
         storySha = resp.content.sha;
         renderStoriesList();
+        showToast('✅ ဖျက်ပြီးပါပြီ');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ---- GIFT CRUD, LIVE PREVIEW & AI CODE GENERATOR ----
+    function selectGiftBox(style) {
+      selectedGiftBox = style;
+      document.querySelectorAll('#gift-box-grid .box-chip').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-box') === style);
+      });
+    }
+
+    function toggleGiftTypeFields() {
+      const type = document.getElementById('gift-type').value;
+      document.getElementById('gift-html-wrap').classList.toggle('hidden', type !== 'html');
+      document.getElementById('gift-media-wrap').classList.toggle('hidden', type !== 'photo' && type !== 'audio');
+      document.getElementById('gift-note-wrap').classList.toggle('hidden', type !== 'note');
+
+      const fileInput = document.getElementById('gift-file-input');
+      const fileTitle = document.getElementById('gift-file-title');
+      const pathInput = document.getElementById('gift-media-path');
+      if (type === 'photo') {
+        fileInput.accept = 'image/*';
+        fileTitle.textContent = 'ဖုန်းထဲက ဓာတ်ပုံ ရွေးရန်';
+        pathInput.placeholder = 'gifts/photo-1.jpg';
+      } else if (type === 'audio') {
+        fileInput.accept = 'audio/*';
+        fileTitle.textContent = 'ဖုန်းထဲက အသံဖိုင် ရွေးရန်';
+        pathInput.placeholder = 'gifts/audio-1.m4a';
+      }
+    }
+
+    function handleGiftFilePick(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 24 * 1024 * 1024) {
+        showToast('⚠️ ဖိုင်အရွယ်အစား 24MB ထက် ကျော်နေပါတယ်', 4000);
+        input.value = '';
+        return;
+      }
+      pickedGiftFile = file;
+      const safeName = file.name.replace(/\s+/g, '_');
+      document.getElementById('gift-file-label').textContent = `✅ ရွေးပြီး: ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)`;
+      document.getElementById('gift-media-path').value = `gifts/${safeName}`;
+      if (!document.getElementById('gift-title').value.trim()) {
+        document.getElementById('gift-title').value = file.name.replace(/\.[^/.]+$/, '');
+      }
+    }
+
+    function previewGiftHtml() {
+      const code = document.getElementById('gift-html-code').value.trim();
+      if (!code) { showToast('⚠️ HTML Code အရင်ထည့်ပါ'); return; }
+      const frame = document.getElementById('gift-preview-frame');
+      frame.classList.remove('hidden');
+      frame.srcdoc = code;
+    }
+
+    function closeGiftPreview() {
+      const frame = document.getElementById('gift-preview-frame');
+      frame.classList.add('hidden');
+      frame.srcdoc = '';
+    }
+
+    async function generateGiftCode(kind, btnEl) {
+      const originalText = btnEl.textContent;
+      const allBtns = document.querySelectorAll('#gift-html-wrap .ai-row button');
+      allBtns.forEach(b => b.disabled = true);
+      btnEl.textContent = '⏳...';
+      try {
+        let desc = 'a stunning romantic glowing flower bouquet with swaying roses, pink wrapping paper, ribbon, and floating sparkles/hearts on a dark velvet background';
+        if (kind === 'hearts') desc = 'a dreamy fullscreen canvas animation of glowing pink and gold hearts rising and blooming into a big heart shape with a sweet short title "For You, Mee" on a dark velvet plum background';
+        if (kind === 'fireworks') desc = 'a romantic fullscreen canvas fireworks show with golden, pink, and champagne bursts exploding smoothly over a dark midnight sky with a glowing message "You Are My Magic"';
+
+        const prompt = `Create ONE complete, self-contained HTML5 document (inline <style> and inline <script>, zero external libraries/images) depicting ${desc}. Make it look gorgeous, smooth, and mobile-responsive (100vw x 100vh, overflow:hidden). Return ONLY the raw HTML starting with <!DOCTYPE html> and ending with </html>, with no markdown fences.`;
+        const raw = await callGeminiRaw(prompt, false);
+        const cleaned = raw.replace(/^```html\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+        document.getElementById('gift-html-code').value = cleaned;
+        if (!document.getElementById('gift-title').value.trim()) {
+          document.getElementById('gift-title').value = kind === 'bouquet' ? 'Glowing Bouquet 💐' : kind === 'hearts' ? 'Blooming Hearts 💖' : 'Magic Fireworks 🎆';
+        }
+        previewGiftHtml();
+        showToast('✨ Animation Code ထုတ်ပြီး Preview ပြထားပါတယ်!');
+      } catch (err) {
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        allBtns.forEach(b => b.disabled = false);
+        btnEl.textContent = originalText;
+      }
+    }
+
+    async function loadGiftsList() {
+      try {
+        const res = await readJsonFile('gifts.json', []);
+        giftItems = Array.isArray(res.items) ? res.items : [];
+        giftSha = res.sha;
+        renderGiftsList();
+      } catch (err) {
+        showToast('❌ Gifts load error: ' + err.message);
+      }
+    }
+
+    function renderGiftsList() {
+      document.getElementById('gift-count').textContent = giftItems.length;
+      const container = document.getElementById('gift-list');
+      if (!giftItems.length) {
+        container.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">Gift မရှိသေးပါ</p>';
+        return;
+      }
+      container.innerHTML = giftItems.map((item, idx) => `
+        <div class="list-item">
+          <div class="list-meta">
+            <span class="meta-pill">${escapeHtml(item.date || '')} • ${escapeHtml(item.type || 'html')}</span>
+            <span>${GIFT_BOX_ICONS[item.boxStyle] || '🎁'} ${escapeHtml(item.boxStyle || 'rose')}</span>
+          </div>
+          <div class="list-title">${escapeHtml(item.title || '')}</div>
+          <div class="list-actions" style="margin-top:8px;">
+            <button class="btn btn-sm" onclick="editGift(${idx})">✏️ Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteGift(${idx})">🗑️ Delete</button>
+          </div>
+        </div>
+      `).reverse().join('');
+    }
+
+    function editGift(idx) {
+      const item = giftItems[idx];
+      if (!item) return;
+      giftEditIdx = idx;
+      pickedGiftFile = null;
+      selectGiftBox(item.boxStyle || 'rose');
+      document.getElementById('gift-date').value = item.date || getMyanmarToday();
+      document.getElementById('gift-type').value = item.type || 'html';
+      document.getElementById('gift-title').value = item.title || '';
+      toggleGiftTypeFields();
+
+      if (item.type === 'html') {
+        document.getElementById('gift-html-code').value = item.content || '';
+      } else if (item.type === 'photo' || item.type === 'audio') {
+        document.getElementById('gift-media-path').value = item.media || item.content || '';
+        document.getElementById('gift-file-label').textContent = '📁 ဖိုင်အသစ် ပြောင်းချင်မှ ရွေးပါ';
+      } else {
+        document.getElementById('gift-note-text').value = item.content || item.note || '';
+      }
+      document.getElementById('gift-form-heading').innerHTML = '<span class="icon-box">✏️</span> Gift ပြင်ဆင်ရန်';
+      document.getElementById('gift-cancel-btn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetGiftForm() {
+      giftEditIdx = -1;
+      pickedGiftFile = null;
+      selectGiftBox('rose');
+      document.getElementById('gift-date').value = getMyanmarToday();
+      document.getElementById('gift-type').value = 'html';
+      document.getElementById('gift-title').value = '';
+      document.getElementById('gift-html-code').value = '';
+      document.getElementById('gift-media-path').value = '';
+      document.getElementById('gift-note-text').value = '';
+      document.getElementById('gift-file-input').value = '';
+      document.getElementById('gift-file-label').textContent = '📁 နှိပ်ပြီး ဖိုင်ရွေးပါ (24MB အောက်)';
+      closeGiftPreview();
+      toggleGiftTypeFields();
+      document.getElementById('gift-form-heading').innerHTML = '<span class="icon-box">🎁</span> Gift အသစ်ပို့ရန်';
+      document.getElementById('gift-cancel-btn').classList.add('hidden');
+    }
+
+    async function saveGiftEntry() {
+      const date = document.getElementById('gift-date').value || getMyanmarToday();
+      const type = document.getElementById('gift-type').value;
+      const title = document.getElementById('gift-title').value.trim();
+      if (!title) { showToast('⚠️ Gift Title ဖြည့်ပေးပါ'); return; }
+
+      let content = '';
+      let media = '';
+      if (type === 'html') {
+        content = document.getElementById('gift-html-code').value.trim();
+        if (!content) { showToast('⚠️ HTML Code ထည့်ပေးပါ'); return; }
+      } else if (type === 'photo' || type === 'audio') {
+        media = document.getElementById('gift-media-path').value.trim();
+        if (!media) { showToast('⚠️ ဖိုင်ရွေးပါ (သို့) Media Path ထည့်ပါ'); return; }
+      } else {
+        content = document.getElementById('gift-note-text').value.trim();
+        if (!content) { showToast('⚠️ Note စာသား ဖြည့်ပေးပါ'); return; }
+      }
+
+      const btn = document.getElementById('gift-save-btn');
+      btn.disabled = true;
+      try {
+        if ((type === 'photo' || type === 'audio') && pickedGiftFile) {
+          showToast('⏳ Gift ဖိုင်ကို GitHub ပေါ် တင်နေပါပြီ...', 8000);
+          const b64 = await fileToBase64(pickedGiftFile);
+          await uploadBinaryFile(media, b64, `Upload gift file: ${media}`);
+        }
+        showToast('⏳ gifts.json ကို သိမ်းနေပါပြီ...');
+        const latest = await readJsonFile('gifts.json', []);
+        giftItems = Array.isArray(latest.items) ? latest.items : [];
+        giftSha = latest.sha;
+
+        const existingId = giftEditIdx >= 0 && giftItems[giftEditIdx] ? giftItems[giftEditIdx].id : null;
+        const entry = {
+          id: existingId || `gift-${Date.now()}`,
+          date,
+          title,
+          type,
+          boxStyle: selectedGiftBox,
+          ...(type === 'photo' || type === 'audio' ? { media } : { content })
+        };
+
+        if (giftEditIdx >= 0 && giftEditIdx < giftItems.length) giftItems[giftEditIdx] = entry;
+        else giftItems.push(entry);
+
+        const resp = await writeJsonFile('gifts.json', giftItems, giftSha, `Send gift: ${title}`);
+        giftSha = resp.content.sha;
+        resetGiftForm();
+        renderGiftsList();
+        showToast('🎁 Gift ပို့ပြီးပါပြီ! သူဖွင့်ကြည့်ရင် Box အသစ် ပေါ်လာပါမယ်', 4200);
+      } catch (err) {
+        showToast('❌ ' + err.message, 4500);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteGift(idx) {
+      if (!confirm('ဒီ Gift ကို ဖျက်မှာ သေချာလား?')) return;
+      showToast('⏳ ဖျက်နေပါပြီ...');
+      try {
+        const latest = await readJsonFile('gifts.json', []);
+        giftItems = Array.isArray(latest.items) ? latest.items : [];
+        giftSha = latest.sha;
+        giftItems.splice(idx, 1);
+        const resp = await writeJsonFile('gifts.json', giftItems, giftSha, 'Delete entry from gifts.json');
+        giftSha = resp.content.sha;
+        renderGiftsList();
         showToast('✅ ဖျက်ပြီးပါပြီ');
       } catch (err) {
         showToast('❌ ' + err.message);
@@ -1705,21 +1949,21 @@
 
     function initData() {
       const { token } = getConfig();
-      if (!token) {
-        toggleSetup(true);
-        return;
-      }
+      if (!token) { toggleSetup(true); return; }
       loadMissYouStatus();
       loadThemeSwitcher();
       loadDailyList();
       loadMeeList();
       loadStoriesList();
+      loadGiftsList();
       checkAutoDailyStatus();
     }
 
     function initApp() {
       document.getElementById('daily-date').value = getMyanmarToday();
       document.getElementById('mee-date').value = getMyanmarToday();
+      document.getElementById('gift-date').value = getMyanmarToday();
+      toggleGiftTypeFields();
       loadConfigToInputs();
       initData();
     }
