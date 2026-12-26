@@ -27,6 +27,25 @@
     #room-canvas.is-dragging { cursor: grabbing; }
     #room-canvas.is-hover { cursor: pointer; }
 
+    /* Live Projected HTML Gifts Sitting Directly on 3D Shelves */
+    #html-shelf-layer {
+      position: fixed; inset: 0; z-index: 4;
+      pointer-events: none; overflow: hidden;
+    }
+    .shelf-html-item {
+      position: fixed; left: 0; top: 0;
+      width: 240px; height: 290px;
+      transform-origin: center bottom;
+      pointer-events: none;
+      display: none;
+      will-change: transform;
+    }
+    .shelf-html-item iframe {
+      width: 100%; height: 100%; border: 0;
+      background: transparent;
+      pointer-events: none;
+    }
+
     /* Top HUD */
     .hud-top {
       position: fixed; top: 14px; left: 14px; right: 14px;
@@ -194,6 +213,8 @@
 <body>
 
   <canvas id="room-canvas"></canvas>
+  <!-- Live Projected HTML Views Mounted Directly Over Shelf Slots -->
+  <div id="html-shelf-layer"></div>
 
   <!-- Top Bar -->
   <div class="hud-top">
@@ -214,7 +235,7 @@
 
   <!-- Bottom 4-Wall Quick Switch -->
   <div class="hud-bottom">
-    <div id="hud-hint" class="hud-hint">👆 စင်ပေါ်က ပန်းစည်း/လက်ဆောင်လေးတွေကို နှိပ်ဖွင့်ကြည့်ပါ</div>
+    <div id="hud-hint" class="hud-hint">👆 စင်ပေါ်က လက်ဆောင်လေးတွေကို နှိပ်ဖွင့်ကြည့်ပါ</div>
     <nav class="wall-nav" aria-label="Room Walls">
       <button type="button" class="wall-btn is-active" data-yaw="0">ရှေ့စင်</button>
       <button type="button" class="wall-btn" data-yaw="-1.5708">ညာစင်</button>
@@ -246,6 +267,7 @@
     (function () {
       const STORAGE_KEY = 'formee_saved_gifts';
       const canvas = document.getElementById('room-canvas');
+      const htmlLayer = document.getElementById('html-shelf-layer');
       const countEl = document.getElementById('gift-count');
       const emptyBanner = document.getElementById('empty-banner');
       const hintEl = document.getElementById('hud-hint');
@@ -277,7 +299,13 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
       }
 
-      // ---- Realistic Procedural Textures ----
+      function makeTransparentHtml(htmlCode) {
+        const inject = '<style>html,body{background:transparent!important;overflow:hidden!important;margin:0!important;padding:0!important;}</style>';
+        if (/<\/head>/i.test(htmlCode)) return htmlCode.replace(/<\/head>/i, inject + '</head>');
+        return inject + htmlCode;
+      }
+
+      // ---- Procedural Textures ----
       function makeWallTexture() {
         const c = document.createElement('canvas');
         c.width = 512; c.height = 512;
@@ -574,9 +602,6 @@
         return g;
       }
 
-      // ---- 3D REALISTIC GIFT OBJECT BUILDERS (NO BIG CARDS!) ----
-      const animatedSparkles = [];
-
       function tagClickable(obj, giftId) {
         obj.traverse((child) => {
           if (child.isMesh) {
@@ -594,155 +619,12 @@
         ctx.strokeStyle = '#d9a85c'; ctx.lineWidth = 4; ctx.strokeRect(3, 3, 250, 50);
         ctx.font = '600 22px "Plus Jakarta Sans", "Noto Sans Myanmar", sans-serif';
         ctx.fillStyle = '#ffe9c6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        const label = (text || 'For Mee').slice(0, 14);
-        ctx.fillText(label, 128, 29);
+        ctx.fillText((text || 'For Mee').slice(0, 14), 128, 29);
         const tex = new THREE.CanvasTexture(c);
         tex.encoding = THREE.sRGBEncoding;
-        const mesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(0.28, 0.062),
-          new THREE.MeshBasicMaterial({ map: tex })
-        );
-        mesh.position.set(0, 0.032, 0.16);
-        mesh.rotation.x = -0.35;
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.062), new THREE.MeshBasicMaterial({ map: tex }));
+        mesh.position.set(0, 0.032, 0.16); mesh.rotation.x = -0.35;
         return mesh;
-      }
-
-      // 3D Flower Head (Sunflower or Rose/Blossom)
-      function makeSunflowerHead(radius) {
-        const fg = new THREE.Group();
-        const petalMat = new THREE.MeshStandardMaterial({ color: 0xffc824, emissive: 0x8a5200, emissiveIntensity: 0.25, roughness: 0.45 });
-        const numPetals = 12;
-        for (let i = 0; i < numPetals; i++) {
-          const a = (i / numPetals) * Math.PI * 2;
-          const p = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.42, 7, 6), petalMat);
-          p.scale.set(0.55, 1.45, 0.24);
-          p.position.set(Math.cos(a) * radius * 0.86, Math.sin(a) * radius * 0.86, 0);
-          p.rotation.z = a - Math.PI / 2;
-          fg.add(p);
-        }
-        // Dark brown Fibonacci seed center
-        const center = new THREE.Mesh(
-          new THREE.SphereGeometry(radius * 0.56, 12, 10),
-          new THREE.MeshStandardMaterial({ color: 0x3b210e, roughness: 0.85 })
-        );
-        center.scale.set(1, 1, 0.45);
-        center.position.z = 0.015;
-        fg.add(center);
-        return fg;
-      }
-
-      function makeRoseHead(hex, radius) {
-        const fg = new THREE.Group();
-        const rMat = new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.14, roughness: 0.48 });
-        const core = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.55, 10, 8), rMat);
-        fg.add(core);
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          const p = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.48, 8, 7), rMat);
-          p.scale.set(1.0, 0.85, 0.45);
-          p.position.set(Math.cos(a) * radius * 0.5, Math.sin(a) * radius * 0.5, 0.01);
-          p.rotation.z = a;
-          p.rotation.x = 0.35;
-          fg.add(p);
-        }
-        return fg;
-      }
-
-      function makeBouquet3D(gift) {
-        const g = new THREE.Group();
-        const txt = `${gift.title || ''} ${gift.content || ''}`.toLowerCase();
-        const isSunflower = /sunflower|နေကြာ|golden|diamond/.test(txt);
-
-        // Ceramic stand base so bouquet sits stably on the shelf
-        const stand = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.11, 0.125, 0.05, 18),
-          new THREE.MeshStandardMaterial({ color: 0xede2d8, roughness: 0.32 })
-        );
-        stand.position.y = 0.025; stand.castShadow = true; g.add(stand);
-
-        // Wrapped Kraft Paper Cone (clearly visible silhouette like 1000006994.jpg!)
-        const wrapColor = isSunflower ? 0xa67c52 : 0xd9a7b3;
-        const wrapMat = new THREE.MeshStandardMaterial({
-          color: wrapColor, roughness: 0.78, side: THREE.DoubleSide
-        });
-        const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.052, 0.32, 16, 1, true), wrapMat);
-        cone.position.y = 0.21; cone.castShadow = true; g.add(cone);
-
-        // Back flared kraft paper fan behind flowers
-        const backFan = new THREE.Mesh(
-          new THREE.CircleGeometry(0.27, 16, Math.PI * 0.08, Math.PI * 0.84),
-          wrapMat
-        );
-        backFan.position.set(0, 0.33, -0.06);
-        backFan.rotation.x = -0.18;
-        g.add(backFan);
-
-        // Satin ribbon & bow tied around waist of bouquet
-        const ribHex = isSunflower ? 0xe5b96b : 0xf472b6;
-        const ribMat = new THREE.MeshStandardMaterial({ color: ribHex, roughness: 0.3, metalness: 0.32 });
-        const waist = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.016, 8, 20), ribMat);
-        waist.rotation.x = Math.PI / 2; waist.position.y = 0.14; g.add(waist);
-        [-1, 1].forEach((side) => {
-          const loop = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.01, 6, 14), ribMat);
-          loop.position.set(side * 0.045, 0.14, 0.088);
-          loop.rotation.z = side * 0.3;
-          g.add(loop);
-        });
-
-        // Green stems & eucalyptus leaves
-        const leafMat = new THREE.MeshStandardMaterial({ color: 0x3f6e44, roughness: 0.65 });
-        const leafPositions = [
-          [-0.14, 0.36, 0.02, 0.55], [0.14, 0.36, 0.02, -0.55],
-          [-0.18, 0.44, -0.03, 0.8], [0.18, 0.44, -0.03, -0.8],
-          [0, 0.48, -0.04, 0]
-        ];
-        leafPositions.forEach(([lx, ly, lz, rz]) => {
-          const lf = new THREE.Mesh(new THREE.SphereGeometry(0.045, 7, 6), leafMat);
-          lf.scale.set(0.7, 1.5, 0.3);
-          lf.position.set(lx, ly, lz); lf.rotation.z = rz;
-          g.add(lf);
-        });
-
-        // Flower cluster (facing outward toward viewer)
-        const rosePalette = [0xd6335c, 0xf472b6, 0xfb7185, 0xffb3c6, 0xe11d48, 0xfda4af, 0xf9a8d4];
-        const bloomCoords = [
-          [0, 0.50, 0.02, 0.072],
-          [-0.11, 0.44, 0.04, 0.068], [0.11, 0.44, 0.04, 0.068],
-          [-0.06, 0.36, 0.07, 0.064], [0.06, 0.36, 0.07, 0.064],
-          [-0.15, 0.35, 0.05, 0.058], [0.15, 0.35, 0.05, 0.058]
-        ];
-        bloomCoords.forEach(([bx, by, bz, br], idx) => {
-          const head = isSunflower ? makeSunflowerHead(br) : makeRoseHead(rosePalette[idx % rosePalette.length], br);
-          head.position.set(bx, by, bz);
-          head.rotation.x = -0.18;
-          head.rotation.y = bx * -1.4;
-          g.add(head);
-        });
-
-        // Subtle floating golden sparkles around bouquet
-        const spMat = new THREE.MeshBasicMaterial({ color: isSunflower ? 0xffe27a : 0xffc4e0 });
-        for (let i = 0; i < 6; i++) {
-          const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.012, 0), spMat);
-          const ang = (i / 6) * Math.PI * 2;
-          sp.position.set(Math.cos(ang) * 0.22, 0.34 + (i % 3) * 0.1, Math.sin(ang) * 0.12 + 0.06);
-          sp.userData = { baseY: sp.position.y, phase: i * 1.1 };
-          g.add(sp);
-          animatedSparkles.push(sp);
-        }
-
-        // Small brass nameplate right in front of base
-        g.add(makeNameTag(gift.title));
-
-        // Invisible generous tap hitbox so it's easy to tap on phone
-        const hit = new THREE.Mesh(
-          new THREE.BoxGeometry(0.46, 0.58, 0.34),
-          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
-        );
-        hit.position.y = 0.31;
-        g.add(hit);
-
-        tagClickable(g, gift.id);
-        return g;
       }
 
       function makePhotoMiniFrame(gift) {
@@ -805,8 +687,7 @@
           new THREE.CylinderGeometry(0.04, 0.04, 0.02, 16),
           new THREE.MeshStandardMaterial({ color: 0xc92a58, roughness: 0.38 })
         );
-        seal.rotation.x = Math.PI / 2 - 0.22;
-        seal.position.set(0, 0.14, 0.022); g.add(seal);
+        seal.rotation.x = Math.PI / 2 - 0.22; seal.position.set(0, 0.14, 0.022); g.add(seal);
         g.add(makeNameTag(gift.title));
         tagClickable(g, gift.id);
         return g;
@@ -814,7 +695,7 @@
 
       const shelfSlots = [];
 
-      // 1. NORTH WALL (Front)
+      // 1. NORTH WALL
       (function buildNorthShelfUnit() {
         const g = new THREE.Group();
         const W = 4.6, D = 0.54, H = 3.05;
@@ -851,7 +732,6 @@
 
         const cap = new THREE.Mesh(new THREE.BoxGeometry(W + 0.22, 0.11, D + 0.14), trimMat);
         cap.position.set(0, 3.09, 0.04); g.add(cap);
-
         const nLight = new THREE.PointLight(0xffd79e, 0.85, 5.2, 1.5);
         nLight.position.set(0, 1.85, 0.95); g.add(nLight);
 
@@ -868,7 +748,7 @@
         [0, -1.35, 1.35].forEach((sx) => shelfSlots.push({ pos: new THREE.Vector3(sx, 0.776, wz), rotY: 0 }));
       })();
 
-      // 2. EAST WALL (Right)
+      // 2. EAST WALL
       (function buildEastWall() {
         const g = new THREE.Group();
         g.position.set(HALF, 0, 0); g.rotation.y = -Math.PI / 2;
@@ -891,14 +771,13 @@
         const gbE = makeGiftBoxProp(0x9e3b5c, 0xfbbf24); gbE.position.set(1.18, 0.956, 0.24); g.add(gbE);
         const eLight = new THREE.PointLight(0xffd4a3, 0.58, 4.6, 1.5);
         eLight.position.set(0, 2.1, 0.95); g.add(eLight);
-
         scene.add(g);
 
         [-0.82, 0.82].forEach((lx) => shelfSlots.push({ pos: new THREE.Vector3(HALF - 0.25, 1.716, lx), rotY: -Math.PI / 2 }));
         [-0.82, 0.82].forEach((lx) => shelfSlots.push({ pos: new THREE.Vector3(HALF - 0.25, 2.476, lx), rotY: -Math.PI / 2 }));
       })();
 
-      // 3. SOUTH WALL (Back)
+      // 3. SOUTH WALL
       (function buildSouthWall() {
         const g = new THREE.Group();
         g.position.set(0, 0, HALF); g.rotation.y = Math.PI;
@@ -940,11 +819,10 @@
           shelfSlots.push({ pos: new THREE.Vector3(-tx, 1.512, HALF - td / 2), rotY: Math.PI });
           shelfSlots.push({ pos: new THREE.Vector3(-tx, 2.212, HALF - td / 2), rotY: Math.PI });
         });
-
         scene.add(g);
       })();
 
-      // 4. WEST WALL (Left)
+      // 4. WEST WALL
       (function buildWestWall() {
         const g = new THREE.Group();
         g.position.set(-HALF, 0, 0); g.rotation.y = Math.PI / 2;
@@ -982,53 +860,119 @@
         const wCand = makeCandle(0.16); wCand.position.set(1.35, 0.78, 0.28); g.add(wCand);
         const wLight = new THREE.PointLight(0xffd2a8, 0.56, 4.6, 1.5);
         wLight.position.set(0, 2.2, 0.95); g.add(wLight);
-
         scene.add(g);
 
         [-0.88, 0, 0.88].forEach((lz) => shelfSlots.push({ pos: new THREE.Vector3(-HALF + 0.23, 1.456, lz), rotY: Math.PI / 2 }));
         [-0.88, 0.88].forEach((lz) => shelfSlots.push({ pos: new THREE.Vector3(-HALF + 0.23, 2.056, lz), rotY: Math.PI / 2 }));
       })();
 
-      // ---- Populate Saved Gifts as 3D Bouquets / Objects on Shelves ----
+      // ---- Populate Saved Gifts (LIVE HTML VIEW projected directly onto the shelf!) ----
       const giftsGroup = new THREE.Group();
       scene.add(giftsGroup);
       let clickableMeshes = [];
+      let liveHtmlOverlays = []; // { el, anchorPos }
 
       function rebuildGiftDisplays() {
         while (giftsGroup.children.length > 0) giftsGroup.remove(giftsGroup.children.pop());
+        htmlLayer.innerHTML = '';
         clickableMeshes = [];
-        animatedSparkles.length = 0;
+        liveHtmlOverlays = [];
 
         const gifts = loadSavedGifts();
         countEl.textContent = String(gifts.length);
         emptyBanner.style.display = gifts.length === 0 ? 'block' : 'none';
 
         if (gifts.length === 0) {
-          // Sample 3D sunflower bouquet preview on center main shelf when empty
-          const demo = makeBouquet3D({ id: '', title: 'Sunflower', content: 'sunflower' });
-          demo.position.copy(shelfSlots[0].pos);
-          clickableMeshes.length = 0;
-          giftsGroup.add(demo);
+          const d1 = makeGiftBoxProp(0xb04868, 0xfbbf24); d1.position.set(0, 1.536, -HALF + 0.3); giftsGroup.add(d1);
           return;
         }
 
         gifts.forEach((gift, i) => {
           if (i >= shelfSlots.length) return;
           const slot = shelfSlots[i];
-          let obj;
-          if (gift.type === 'html') obj = makeBouquet3D(gift);
-          else if (gift.type === 'photo') obj = makePhotoMiniFrame(gift);
-          else if (gift.type === 'audio') obj = makeMusicBox3D(gift);
-          else obj = makeEnvelope3D(gift);
 
-          obj.position.copy(slot.pos);
-          obj.rotation.y = slot.rotY;
-          giftsGroup.add(obj);
+          if (gift.type === 'html') {
+            // Invisible 3D hitbox right on the shelf + tiny brass nameplate on wood plank
+            const holder = new THREE.Group();
+            holder.position.copy(slot.pos);
+            holder.rotation.y = slot.rotY;
+
+            const hit = new THREE.Mesh(
+              new THREE.BoxGeometry(0.56, 0.68, 0.28),
+              new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+            );
+            hit.position.y = 0.34;
+            holder.add(hit);
+            holder.add(makeNameTag(gift.title));
+            tagClickable(holder, gift.id);
+            giftsGroup.add(holder);
+
+            // Live transparent HTML iframe synced to this exact 3D shelf position
+            const wrap = document.createElement('div');
+            wrap.className = 'shelf-html-item';
+            const iframe = document.createElement('iframe');
+            iframe.setAttribute('sandbox', 'allow-scripts');
+            iframe.setAttribute('allowtransparency', 'true');
+            iframe.srcdoc = makeTransparentHtml(gift.content || '');
+            wrap.appendChild(iframe);
+            htmlLayer.appendChild(wrap);
+
+            const anchor = slot.pos.clone();
+            anchor.y += 0.03; // sit cleanly right above wooden plank
+            liveHtmlOverlays.push({ el: wrap, anchor });
+          } else {
+            let obj;
+            if (gift.type === 'photo') obj = makePhotoMiniFrame(gift);
+            else if (gift.type === 'audio') obj = makeMusicBox3D(gift);
+            else obj = makeEnvelope3D(gift);
+            obj.position.copy(slot.pos);
+            obj.rotation.y = slot.rotY;
+            giftsGroup.add(obj);
+          }
         });
       }
       rebuildGiftDisplays();
 
-      // ---- Smooth 360° Look-Around with Inertia ----
+      // Update projected screen coordinates for every live HTML view on the shelf
+      const tmpVec = new THREE.Vector3();
+      const camDir = new THREE.Vector3();
+      const toItem = new THREE.Vector3();
+
+      function syncHtmlOverlays() {
+        const viewerOpen = viewer.classList.contains('is-open');
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const baseScaleRef = vh * 0.0022;
+        const fovScale = 64 / camera.fov;
+        camera.getWorldDirection(camDir);
+
+        for (const item of liveHtmlOverlays) {
+          if (viewerOpen) {
+            item.el.style.display = 'none';
+            continue;
+          }
+          toItem.subVectors(item.anchor, camera.position);
+          const dist = toItem.length();
+          if (camDir.dot(toItem) <= 0.15) {
+            item.el.style.display = 'none';
+            continue;
+          }
+
+          tmpVec.copy(item.anchor).project(camera);
+          if (tmpVec.z > 1 || tmpVec.z < -1 || Math.abs(tmpVec.x) > 1.35 || Math.abs(tmpVec.y) > 1.35) {
+            item.el.style.display = 'none';
+            continue;
+          }
+
+          const sx = (tmpVec.x * 0.5 + 0.5) * vw;
+          const sy = (-tmpVec.y * 0.5 + 0.5) * vh;
+          const scale = Math.max(0.26, Math.min(1.8, (1.85 / Math.max(dist, 0.8)) * fovScale * Math.max(0.65, baseScaleRef * 0.6)));
+
+          item.el.style.display = 'block';
+          item.el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -94%) scale(${scale.toFixed(3)})`;
+        }
+      }
+
+      // ---- Smooth 360° Look-Around ----
       let yaw = 0, targetYaw = 0, pitch = -0.02, targetPitch = -0.02;
       let velYaw = 0, velPitch = 0;
       let isDragging = false, lastX = 0, lastY = 0, movedDist = 0, hintHidden = false;
@@ -1105,12 +1049,6 @@
       window.addEventListener('pointercancel', onUp);
 
       // ---- Gift Viewer ----
-      function makeTransparentHtml(htmlCode) {
-        const inject = '<style>html,body{background:transparent!important;}</style>';
-        if (/<\/head>/i.test(htmlCode)) return htmlCode.replace(/<\/head>/i, inject + '</head>');
-        return inject + htmlCode;
-      }
-
       function openGiftViewer(id) {
         const gift = loadSavedGifts().find((g) => g.id === id);
         if (!gift) return;
@@ -1152,12 +1090,14 @@
           gvStage.appendChild(card);
         }
         viewer.classList.add('is-open');
+        syncHtmlOverlays();
       }
 
       function closeGiftViewer() {
         viewer.classList.remove('is-open');
         gvStage.innerHTML = '';
         activeGiftId = null;
+        syncHtmlOverlays();
       }
       gvClose.addEventListener('click', closeGiftViewer);
       gvKeep.addEventListener('click', closeGiftViewer);
@@ -1170,14 +1110,8 @@
       });
 
       const euler = new THREE.Euler(0, 0, 0, 'YXZ');
-      const clock = new THREE.Clock();
       function animate() {
         requestAnimationFrame(animate);
-        const t = clock.getElapsedTime();
-        for (const sp of animatedSparkles) {
-          sp.position.y = sp.userData.baseY + Math.sin(t * 2.1 + sp.userData.phase) * 0.025;
-          sp.rotation.y = t * 1.4 + sp.userData.phase;
-        }
         if (!isDragging) {
           targetYaw += velYaw; velYaw *= 0.9;
           targetPitch = Math.max(-0.46, Math.min(0.42, targetPitch + velPitch));
@@ -1189,6 +1123,7 @@
         euler.set(pitch, yaw, 0, 'YXZ');
         camera.quaternion.setFromEuler(euler);
         renderer.render(scene, camera);
+        syncHtmlOverlays();
       }
       animate();
     })();
