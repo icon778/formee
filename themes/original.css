@@ -1,0 +1,22 @@
+/* =========================================================
+   Her' World — Original Clean Theme (No Christmas / No Snow)
+   File: themes/original.css
+   မူလ Midnight Plum / Velvet Rose vibe အတိုင်းထားပြီး
+   Christmas / နှင်း အလှဆင်မှုများကိုသာ ဖျောက်ထားသည်
+   ========================================================= */
+
+.snow-cap,
+.nav-snow-cap,
+.nav-icicles,
+.nav-fairy-lights,
+.pine-corner,
+.santa-hat-mascot,
+.xmas-photo-santa-hat,
+.xmas-photo-snow-puff,
+.xmas-card-snowtop,
+.xmas-card-frost-corner {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
