@@ -114,4 +114,13 @@
     .catch(() => {
       removeGuard();
     });
+     // Auto-load standalone Gift Box widget on index.html
+  if (!document.getElementById('hw-gift-loader-script')) {
+    const gs = document.createElement('script');
+    gs.id = 'hw-gift-loader-script';
+    gs.src = 'gift-loader.js';
+    gs.defer = true;
+    (document.head || document.documentElement).appendChild(gs);
+  }
+
 })();
