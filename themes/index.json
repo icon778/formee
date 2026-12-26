@@ -1,5 +1,26 @@
 [
-  { "id": "default", "name": "🎄 Christmas (Default)", "css": "", "js": "" },
-  { "id": "valentine", "name": "💖 Valentine Rose", "css": "themes/valentine.css", "js": "" },
-  { "id": "sakura", "name": "🌸 Sakura Spring", "css": "themes/sakura.css", "js": "" }
+  {
+    "id": "default",
+    "name": "🎄 Christmas (Default)",
+    "css": "",
+    "js": ""
+  },
+  {
+    "id": "newyear",
+    "name": "🎆 New Year 2027",
+    "css": "themes/newyear.css",
+    "js": "themes/newyear.js"
+  },
+  {
+    "id": "valentine",
+    "name": "💖 Valentine Rose",
+    "css": "themes/valentine.css",
+    "js": ""
+  },
+  {
+    "id": "sakura",
+    "name": "🌸 Sakura Spring",
+    "css": "themes/sakura.css",
+    "js": ""
+  }
 ]
