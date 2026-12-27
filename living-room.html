@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Living Room — Her' World</title>
+  <meta name="theme-color" content="#1f161a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #1f161a; color: #fff4ec;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
+      user-select: none; touch-action: none;
+    }
+
+    #room-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      display: block; cursor: grab; z-index: 1;
+    }
+    #room-canvas.is-dragging { cursor: grabbing; }
+    #room-canvas.is-hover { cursor: pointer; }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed; top: 14px; left: 14px; right: 14px;
+      z-index: 10; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; pointer-events: none;
+    }
+    .hud-right { display: flex; align-items: center; gap: 8px; pointer-events: none; }
+    .hud-pill {
+      pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 14px; border-radius: 999px;
+      background: rgba(31, 20, 24, 0.82);
+      border: 1px solid rgba(255, 224, 198, 0.28);
+      color: #fff4ec; text-decoration: none;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .hud-pill:active { transform: scale(0.95); }
+    .hud-pill.active {
+      background: linear-gradient(135deg, #d97757, #be185d);
+      border-color: rgba(255, 232, 214, 0.55);
+    }
+
+    .hud-title-badge {
+      pointer-events: auto;
+      padding: 7px 14px; border-radius: 999px;
+      background: rgba(31, 20, 24, 0.72);
+      border: 1px solid rgba(255, 224, 198, 0.2);
+      font-family: 'Playfair Display', serif;
+      font-size: 0.96rem; font-weight: 600; color: #ffe7d1;
+      letter-spacing: 0.02em;
+    }
+
+    /* Bottom 4-Wall Nav */
+    .hud-bottom {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 10; display: flex; align-items: center; gap: 6px;
+      padding: 6px; border-radius: 999px;
+      background: rgba(28, 18, 22, 0.86);
+      border: 1px solid rgba(255, 224, 198, 0.24);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+      max-width: calc(100vw - 24px);
+    }
+    .nav-btn {
+      border: none; background: transparent; color: rgba(255, 236, 220, 0.76);
+      padding: 8px 12px; border-radius: 999px;
+      font-family: inherit; font-size: 0.76rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #e07a5f, #b91c5c);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(224, 122, 95, 0.38);
+    }
+
+    /* Floating hint */
+    .hint-chip {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+      z-index: 9; pointer-events: none;
+      padding: 6px 13px; border-radius: 999px;
+      background: rgba(28, 18, 22, 0.74);
+      border: 1px solid rgba(255, 224, 198, 0.2);
+      font-size: 0.74rem; color: #f6dec9;
+      white-space: nowrap; opacity: 0.92;
+      transition: opacity 0.5s ease;
+    }
+    .hint-chip.hide { opacity: 0; }
+
+    /* Photo Lightbox */
+    #photo-viewer {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(16, 9, 13, 0.92);
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    #photo-viewer.is-open { display: flex; }
+    #photo-viewer img {
+      max-width: min(92vw, 680px);
+      max-height: 74vh;
+      border-radius: 14px;
+      border: 4px solid #f3e0c8;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      object-fit: contain;
+      background: #24161b;
+    }
+    #photo-caption {
+      margin-top: 14px;
+      font-size: 0.92rem;
+      color: #ffe9d6;
+      text-align: center;
+    }
+    #photo-close {
+      position: fixed; top: 18px; right: 18px;
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid rgba(255, 224, 198, 0.35);
+      background: rgba(34, 20, 26, 0.9);
+      color: #fff; font-size: 1.15rem; cursor: pointer;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      z-index: 60; padding: 9px 16px; border-radius: 999px;
+      background: rgba(38, 22, 28, 0.95);
+      border: 1px solid rgba(255, 194, 168, 0.48);
+      color: #fff4ec; font-size: 0.8rem; font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+      max-width: 90vw; text-align: center;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <canvas id="room-canvas"></canvas>
+
+  <!-- Top HUD -->
+  <div class="hud-top">
+    <a class="hud-pill" href="mini.html">← Hub</a>
+    <div class="hud-title-badge">Living Room</div>
+    <div class="hud-right">
+      <button id="zoom-btn" class="hud-pill" type="button" onclick="toggleZoom()">🔍</button>
+    </div>
+  </div>
+
+  <div id="hint-chip" class="hint-chip">လှည့်ကြည့်ရန် ဆွဲပါ • TV / တံခါး / ဓာတ်ပုံ နှိပ်နိုင်ပါသည်</div>
+
+  <!-- Bottom 4-Wall Nav -->
+  <div class="hud-bottom">
+    <button class="nav-btn active" data-wall="north" onclick="focusWall('north')">📺 TV</button>
+    <button class="nav-btn" data-wall="east" onclick="focusWall('east')">🌃 ဝရံတာ</button>
+    <button class="nav-btn" data-wall="south" onclick="focusWall('south')">🚪 အခန်းများ</button>
+    <button class="nav-btn" data-wall="west" onclick="focusWall('west')">🖼️ ဓာတ်ပုံ</button>
+  </div>
+
+  <!-- Photo Lightbox -->
+  <div id="photo-viewer" onclick="closePhotoViewer(event)">
+    <button id="photo-close" type="button" onclick="closePhotoViewer()">✕</button>
+    <img id="photo-viewer-img" src="" alt="Memory Photo" />
+    <div id="photo-caption"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // ---------- UI Helpers ----------
+    function showToast(msg, ms = 2800) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), ms);
+    }
+
+    function openPhotoViewer(src, caption) {
+      const wrap = document.getElementById('photo-viewer');
+      document.getElementById('photo-viewer-img').src = src;
+      document.getElementById('photo-caption').textContent = caption || 'Our Memory 💖';
+      wrap.classList.add('is-open');
+    }
+
+    function closePhotoViewer(e) {
+      if (e && e.target && e.target.tagName === 'IMG') return;
+      document.getElementById('photo-viewer').classList.remove('is-open');
+    }
+
+    async function goBalcony() {
+      try {
+        const res = await fetch('balcony.html', { method: 'HEAD' });
+        if (res.ok) {
+          window.location.href = 'balcony.html';
+          return;
+        }
+      } catch (_) {}
+      showToast('🌃 ဝရံတာ (balcony.html) မထည့်ရသေးပါ — နောက်မှထည့်ပေးလို့ရပါတယ်', 3200);
+    }
+
+    // Hide hint after a few seconds
+    setTimeout(() => {
+      document.getElementById('hint-chip').classList.add('hide');
+    }, 5200);
+
+    // ---------- Three.js Room Setup ----------
+    const canvas = document.getElementById('room-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1f161a);
+
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 40);
+    camera.position.set(0, 1.62, 0.25);
+    camera.rotation.order = 'YXZ';
+
+    // Room Dimensions (Cozy spacious living room)
+    const W = 8.4; // X (East-West)
+    const D = 7.6; // Z (North-South)
+    const H = 3.8; // Y (Height)
+
+    // Lighting (lightweight for Android FPS)
+    const hemi = new THREE.HemisphereLight(0xfff1e0, 0x4b3529, 0.88);
+    scene.add(hemi);
+
+    const mainLight = new THREE.PointLight(0xffdfb8, 0.95, 16, 1.4);
+    mainLight.position.set(0, H - 0.55, 0);
+    scene.add(mainLight);
+
+    const tvGlowLight = new THREE.PointLight(0xffb88c, 0.48, 8, 1.6);
+    tvGlowLight.position.set(0, 1.85, -D / 2 + 0.9);
+    scene.add(tvGlowLight);
+
+    const balconyLight = new THREE.PointLight(0x9ec5ff, 0.45, 7, 1.5);
+    balconyLight.position.set(W / 2 - 0.9, 1.7, 0);
+    scene.add(balconyLight);
+
+    // ---------- Procedural Textures ----------
+    function makePlasterTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#e8d7c5';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 2400; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        const a = Math.random() * 0.045;
+        ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,250,242,${a})` : `rgba(165,134,108,${a})`;
+        ctx.fillRect(x, y, 2 + Math.random() * 2, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 2);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function makeWoodFloorTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#9c6f48';
+      ctx.fillRect(0, 0, 512, 512);
+      const planks = 8;
+      const ph = 512 / planks;
+      for (let i = 0; i < planks; i++) {
+        const shade = (Math.random() - 0.5) * 20;
+        ctx.fillStyle = `rgb(${156 + shade}, ${112 + shade * 0.7}, ${74 + shade * 0.5})`;
+        ctx.fillRect(0, i * ph, 512, ph - 2);
+        ctx.fillStyle = 'rgba(56, 34, 18, 0.32)';
+        ctx.fillRect(0, (i + 1) * ph - 2, 512, 2);
+        const seam = Math.floor(Math.random() * 380) + 60;
+        ctx.fillRect(seam, i * ph, 2, ph);
+        for (let g = 0; g < 18; g++) {
+          ctx.fillStyle = `rgba(92, 58, 32, ${Math.random() * 0.08})`;
+          ctx.fillRect(0, i * ph + Math.random() * ph, 512, 1.5);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 3);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function makePlaqueTexture(title, subtitle, bg = '#2b1a22', accent = '#f6c88a') {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 160;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 512, 160);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(10, 10, 492, 140);
+      ctx.fillStyle = '#fff3e6';
+      ctx.font = 'bold 46px "Plus Jakarta Sans", "Noto Sans Myanmar", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(title, 256, 66);
+      ctx.fillStyle = accent;
+      ctx.font = '600 28px "Plus Jakarta Sans", "Noto Sans Myanmar", sans-serif';
+      ctx.fillText(subtitle, 256, 118);
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function makeRugTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 384;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#eadbd0';
+      ctx.fillRect(0, 0, 512, 384);
+      ctx.strokeStyle = '#c49d88';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(20, 20, 472, 344);
+      ctx.strokeStyle = '#d8b7a5';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(42, 42, 428, 300);
+      // Soft diamond motif
+      ctx.strokeStyle = 'rgba(182, 134, 116, 0.35)';
+      ctx.lineWidth = 3;
+      for (let x = 80; x < 440; x += 60) {
+        for (let y = 76; y < 320; y += 60) {
+          ctx.beginPath();
+          ctx.moveTo(x, y - 16); ctx.lineTo(x + 16, y); ctx.lineTo(x, y + 16); ctx.lineTo(x - 16, y); ctx.closePath();
+          ctx.stroke();
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function makeBalconyViewTexture() {
+      const c = document.createElement('canvas');
+      c.width = 768; c.height = 512;
+      const ctx = c.getContext('2d');
+      // Night sky gradient
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, '#090d1f');
+      g.addColorStop(0.55, '#1b1d3d');
+      g.addColorStop(1, '#3b2442');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 768, 512);
+      // Moon
+      const mg = ctx.createRadialGradient(580, 110, 12, 580, 110, 100);
+      mg.addColorStop(0, 'rgba(255, 248, 224, 0.95)');
+      mg.addColorStop(0.32, 'rgba(255, 232, 185, 0.4)');
+      mg.addColorStop(1, 'rgba(255, 232, 185, 0)');
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.arc(580, 110, 100, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff6dc';
+      ctx.beginPath(); ctx.arc(580, 110, 32, 0, Math.PI * 2); ctx.fill();
+      // Stars
+      for (let i = 0; i < 90; i++) {
+        const sx = Math.random() * 768;
+        const sy = Math.random() * 280;
+        const sr = Math.random() * 1.9 + 0.5;
+        ctx.fillStyle = `rgba(255, 248, 235, ${0.4 + Math.random() * 0.6})`;
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+      }
+      // Distant city silhouette
+      ctx.fillStyle = '#120f24';
+      const buildings = [
+        [0, 340, 80, 172], [75, 290, 68, 222], [140, 325, 92, 187],
+        [230, 270, 76, 242], [304, 315, 84, 197], [386, 260, 72, 252],
+        [456, 310, 94, 202], [548, 285, 76, 227], [622, 330, 82, 182], [700, 295, 70, 217]
+      ];
+      buildings.forEach(([bx, by, bw, bh]) => {
+        ctx.fillRect(bx, by, bw, bh);
+        // Tiny warm windows
+        for (let wy = by + 16; wy < 470; wy += 22) {
+          for (let wx = bx + 12; wx < bx + bw - 14; wx += 18) {
+            if (Math.random() > 0.52) {
+              ctx.fillStyle = Math.random() > 0.35 ? 'rgba(255, 218, 148, 0.72)' : 'rgba(255, 168, 204, 0.52)';
+              ctx.fillRect(wx, wy, 7, 10);
+            }
+          }
+        }
+        ctx.fillStyle = '#120f24';
+      });
+      // Balcony string lights along top
+      ctx.strokeStyle = 'rgba(255, 232, 198, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 44);
+      ctx.quadraticCurveTo(384, 104, 768, 44);
+      ctx.stroke();
+      for (let i = 1; i <= 11; i++) {
+        const t = i / 12;
+        const lx = t * 768;
+        const ly = (1 - t) * (1 - t) * 44 + 2 * (1 - t) * t * 104 + t * t * 44;
+        const lg = ctx.createRadialGradient(lx, ly + 8, 1, lx, ly + 8, 22);
+        lg.addColorStop(0, 'rgba(255, 235, 175, 0.95)');
+        lg.addColorStop(1, 'rgba(255, 190, 110, 0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.arc(lx, ly + 8, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff5d6';
+        ctx.beginPath(); ctx.arc(lx, ly + 8, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      // Balcony railing
+      ctx.fillStyle = 'rgba(26, 18, 24, 0.88)';
+      ctx.fillRect(0, 396, 768, 10);
+      for (let rx = 24; rx < 768; rx += 46) {
+        ctx.fillRect(rx, 400, 6, 112);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function makePlaceholderPhotoTexture(label, c1, c2) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 640;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 512, 640);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 640);
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.beginPath(); ctx.arc(256, 280, 96, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff4ec';
+      ctx.font = 'bold 42px "Playfair Display", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Her\' World', 256, 272);
+      ctx.font = '600 28px "Plus Jakarta Sans", "Noto Sans Myanmar", sans-serif';
+      ctx.fillStyle = 'rgba(255,235,242,0.9)';
+      ctx.fillText(label, 256, 330);
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    // ---------- Animated Cozy TV Screen ----------
+    const tvCanvas = document.createElement('canvas');
+    tvCanvas.width = 640;
+    tvCanvas.height = 360;
+    const tvCtx = tvCanvas.getContext('2d');
+    const tvTexture = new THREE.CanvasTexture(tvCanvas);
+    tvTexture.encoding = THREE.sRGBEncoding;
+    let tvMode = 0; // 0 = Fireplace, 1 = Midnight Stars, 2 = Love Message
+
+    function drawTvScreen(time) {
+      const w = 640, h = 360;
+      if (tvMode === 0) {
+        // Warm Cozy Fireplace
+        const bg = tvCtx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#1e1114');
+        bg.addColorStop(1, '#3d1b18');
+        tvCtx.fillStyle = bg;
+        tvCtx.fillRect(0, 0, w, h);
+
+        const glow = tvCtx.createRadialGradient(320, 260, 18, 320, 240, 220 + Math.sin(time * 4) * 14);
+        glow.addColorStop(0, 'rgba(255, 200, 110, 0.85)');
+        glow.addColorStop(0.45, 'rgba(232, 92, 48, 0.42)');
+        glow.addColorStop(1, 'rgba(30, 14, 14, 0)');
+        tvCtx.fillStyle = glow;
+        tvCtx.fillRect(0, 0, w, h);
+
+        // Logs
+        tvCtx.fillStyle = '#2d1812';
+        tvCtx.save(); tvCtx.translate(320, 300); tvCtx.rotate(-0.18); tvCtx.fillRect(-110, -14, 220, 28); tvCtx.restore();
+        tvCtx.save(); tvCtx.translate(320, 302); tvCtx.rotate(0.16); tvCtx.fillRect(-105, -14, 210, 28); tvCtx.restore();
+
+        // Flames
+        for (let i = 0; i < 6; i++) {
+          const fx = 240 + i * 32 + Math.sin(time * 5 + i) * 7;
+          const fh = 88 + Math.sin(time * 7 + i * 1.4) * 26;
+          const fg = tvCtx.createLinearGradient(fx, 290, fx, 290 - fh);
+          fg.addColorStop(0, '#fff0b3');
+          fg.addColorStop(0.45, '#ff8f3a');
+          fg.addColorStop(1, 'rgba(210, 48, 32, 0)');
+          tvCtx.fillStyle = fg;
+          tvCtx.beginPath();
+          tvCtx.ellipse(fx, 290 - fh * 0.45, 24, fh * 0.62, 0, 0, Math.PI * 2);
+          tvCtx.fill();
+        }
+        tvCtx.fillStyle = 'rgba(255, 240, 220, 0.72)';
+        tvCtx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+        tvCtx.textAlign = 'center';
+        tvCtx.fillText('Cozy Fireplace  •  Tap TV to change', 320, 38);
+      } else if (tvMode === 1) {
+        // Midnight Starry Window Movie
+        const bg = tvCtx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#0b1026');
+        bg.addColorStop(0.6, '#23163b');
+        bg.addColorStop(1, '#4a1d42');
+        tvCtx.fillStyle = bg;
+        tvCtx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < 55; i++) {
+          const sx = (i * 97) % w;
+          const sy = (i * 53) % 240;
+          const a = 0.35 + 0.6 * Math.abs(Math.sin(time * 1.8 + i));
+          tvCtx.fillStyle = `rgba(255,246,230,${a})`;
+          tvCtx.beginPath(); tvCtx.arc(sx, sy, (i % 3) + 0.8, 0, Math.PI * 2); tvCtx.fill();
+        }
+        tvCtx.fillStyle = '#fff3d6';
+        tvCtx.beginPath(); tvCtx.arc(490, 96, 36, 0, Math.PI * 2); tvCtx.fill();
+        tvCtx.fillStyle = '#181129';
+        tvCtx.beginPath(); tvCtx.arc(504, 88, 30, 0, Math.PI * 2); tvCtx.fill();
+
+        tvCtx.fillStyle = 'rgba(255, 224, 240, 0.86)';
+        tvCtx.font = 'italic 32px "Playfair Display", serif';
+        tvCtx.textAlign = 'center';
+        tvCtx.fillText('Under the Same Sky', 320, 290);
+      } else {
+        // Romantic Quote Card
+        const bg = tvCtx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, '#2c1022');
+        bg.addColorStop(0.5, '#541838');
+        bg.addColorStop(1, '#260f1e');
+        tvCtx.fillStyle = bg;
+        tvCtx.fillRect(0, 0, w, h);
+        const pulse = 1 + Math.sin(time * 2.4) * 0.06;
+        tvCtx.save();
+        tvCtx.translate(320, 146);
+        tvCtx.scale(pulse, pulse);
+        tvCtx.fillStyle = '#ff85c0';
+        tvCtx.font = '68px sans-serif';
+        tvCtx.textAlign = 'center';
+        tvCtx.fillText('♥', 0, 22);
+        tvCtx.restore();
+        tvCtx.fillStyle = '#fff1f6';
+        tvCtx.font = 'bold 34px "Playfair Display", serif';
+        tvCtx.textAlign = 'center';
+        tvCtx.fillText('Welcome Home, Mee', 320, 238);
+        tvCtx.fillStyle = '#ffc9df';
+        tvCtx.font = '500 20px "Noto Sans Myanmar", sans-serif';
+        tvCtx.fillText('မင်းရှိတဲ့နေရာတိုင်းက ကိုယ့်အတွက် အိမ်ပါပဲ 💖', 320, 286);
+      }
+      tvTexture.needsUpdate = true;
+    }
+    drawTvScreen(0);
+
+    // ---------- Shared Materials ----------
+    const wallMat = new THREE.MeshLambertMaterial({ map: makePlasterTexture() });
+    const ceilingMat = new THREE.MeshLambertMaterial({ color: 0xf0e5d9 });
+    const floorMat = new THREE.MeshLambertMaterial({ map: makeWoodFloorTexture() });
+    const walnutMat = new THREE.MeshLambertMaterial({ color: 0x4b2f21 });
+    const darkWoodMat = new THREE.MeshLambertMaterial({ color: 0x382217 });
+    const moldingMat = new THREE.MeshLambertMaterial({ color: 0xf5e9dc });
+    const brassMat = new THREE.MeshLambertMaterial({ color: 0xd9b166 });
+    const sofaFabricMat = new THREE.MeshLambertMaterial({ color: 0xeadcd1 });
+    const cushionRoseMat = new THREE.MeshLambertMaterial({ color: 0xc97b84 });
+    const cushionSageMat = new THREE.MeshLambertMaterial({ color: 0x9aa899 });
+    const curtainMat = new THREE.MeshLambertMaterial({ color: 0xf4e8dc, transparent: true, opacity: 0.9 });
+
+    // ---------- Clickable Targets ----------
+    const interactables = [];
+    function registerClickable(mesh, onClick, hoverLabel) {
+      mesh.userData.onClick = onClick;
+      mesh.userData.hoverLabel = hoverLabel;
+      interactables.push(mesh);
+    }
+
+    // ---------- Room Shell ----------
+    // Floor
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    // Ceiling
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(W, D), ceilingMat);
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.y = H;
+    scene.add(ceiling);
+
+    // 4 Walls
+    const northWall = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat);
+    northWall.position.set(0, H / 2, -D / 2);
+    scene.add(northWall);
+
+    const southWall = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat);
+    southWall.rotation.y = Math.PI;
+    southWall.position.set(0, H / 2, D / 2);
+    scene.add(southWall);
+
+    const eastWall = new THREE.Mesh(new THREE.PlaneGeometry(D, H), wallMat);
+    eastWall.rotation.y = -Math.PI / 2;
+    eastWall.position.set(W / 2, H / 2, 0);
+    scene.add(eastWall);
+
+    const westWall = new THREE.Mesh(new THREE.PlaneGeometry(D, H), wallMat);
+    westWall.rotation.y = Math.PI / 2;
+    westWall.position.set(-W / 2, H / 2, 0);
+    scene.add(westWall);
+
+    // Baseboards & Crown Molding
+    [
+      [W, 0.14, 0.06, 0, 0.07, -D / 2 + 0.03],
+      [W, 0.14, 0.06, 0, 0.07, D / 2 - 0.03],
+      [0.06, 0.14, D, W / 2 - 0.03, 0.07, 0],
+      [0.06, 0.14, D, -W / 2 + 0.03, 0.07, 0],
+      [W, 0.14, 0.08, 0, H - 0.07, -D / 2 + 0.04],
+      [W, 0.14, 0.08, 0, H - 0.07, D / 2 - 0.04],
+      [0.08, 0.14, D, W / 2 - 0.04, H - 0.07, 0],
+      [0.08, 0.14, D, -W / 2 + 0.04, H - 0.07, 0]
+    ].forEach(([bw, bh, bd, x, y, z]) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), moldingMat);
+      m.position.set(x, y, z);
+      scene.add(m);
+    });
+
+    // Corner Pillars
+    [
+      [-W / 2 + 0.08, -D / 2 + 0.08],
+      [W / 2 - 0.08, -D / 2 + 0.08],
+      [-W / 2 + 0.08, D / 2 - 0.08],
+      [W / 2 - 0.08, D / 2 - 0.08]
+    ].forEach(([px, pz]) => {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.18, H, 0.18), moldingMat);
+      pillar.position.set(px, H / 2, pz);
+      scene.add(pillar);
+    });
+
+    // Center Pendant Lamp
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.72, 8), darkWoodMat);
+    cord.position.set(0, H - 0.36, 0);
+    scene.add(cord);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.28, 20, 1, true), new THREE.MeshLambertMaterial({ color: 0xf6e6d5, side: THREE.DoubleSide }));
+    shade.position.set(0, H - 0.74, 0);
+    scene.add(shade);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe8ba }));
+    bulb.position.set(0, H - 0.8, 0);
+    scene.add(bulb);
+
+    // Center Area Rug
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.2), new THREE.MeshLambertMaterial({ map: makeRugTexture() }));
+    rug.rotation.x = -Math.PI / 2;
+    rug.position.set(0, 0.012, -0.35);
+    scene.add(rug);
+
+    // ---------- NORTH WALL: Big TV & Media Console ----------
+    const tvGroup = new THREE.Group();
+    tvGroup.position.set(0, 0, -D / 2);
+
+    // Subtle slatted wood accent panel behind TV
+    const accentPanel = new THREE.Mesh(new THREE.BoxGeometry(4.5, 2.55, 0.05), darkWoodMat);
+    accentPanel.position.set(0, 1.98, 0.03);
+    tvGroup.add(accentPanel);
+
+    // Huge 65"–75" style TV Bezel
+    const tvBezel = new THREE.Mesh(new THREE.BoxGeometry(3.38, 1.96, 0.09), new THREE.MeshLambertMaterial({ color: 0x151317 }));
+    tvBezel.position.set(0, 2.02, 0.09);
+    tvGroup.add(tvBezel);
+
+    // TV Screen
+    const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.8), new THREE.MeshBasicMaterial({ map: tvTexture }));
+    tvScreen.position.set(0, 2.02, 0.14);
+    tvGroup.add(tvScreen);
+    registerClickable(tvScreen, () => {
+      tvMode = (tvMode + 1) % 3;
+      drawTvScreen(performance.now() * 0.001);
+      const names = ['🔥 Cozy Fireplace', '🌌 Midnight Stars', '💖 Love Message'];
+      showToast(`📺 TV Screen: ${names[tvMode]}`, 1800);
+    }, 'TV Screen');
+
+    // Walnut Media Console
+    const consoleTop = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.52, 0.56), walnutMat);
+    consoleTop.position.set(0, 0.42, 0.34);
+    tvGroup.add(consoleTop);
+    const consoleLegs = [[-1.7, 0.16], [1.7, 0.16], [-1.7, 0.52], [1.7, 0.52]];
+    consoleLegs.forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 0.18, 8), brassMat);
+      leg.position.set(lx, 0.09, lz);
+      tvGroup.add(leg);
+    });
+    // Soundbar
+    const soundbar = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.09, 0.12), new THREE.MeshLambertMaterial({ color: 0x1e1b20 }));
+    soundbar.position.set(0, 0.725, 0.36);
+    tvGroup.add(soundbar);
+    // Console potted plant
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.08, 0.18, 12), new THREE.MeshLambertMaterial({ color: 0xefe3d6 }));
+    pot.position.set(1.52, 0.77, 0.34);
+    tvGroup.add(pot);
+    const leafMat = new THREE.MeshLambertMaterial({ color: 0x4f7c59 });
+    for (let i = 0; i < 4; i++) {
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), leafMat);
+      leaf.position.set(1.52 + Math.cos(i * 1.6) * 0.07, 0.94 + (i % 2) * 0.06, 0.34 + Math.sin(i * 1.6) * 0.07);
+      tvGroup.add(leaf);
+    }
+    // Small glowing candle on left of console
+    const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 12), new THREE.MeshLambertMaterial({ color: 0xfff0dd }));
+    candle.position.set(-1.46, 0.75, 0.35);
+    tvGroup.add(candle);
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffd07a }));
+    flame.position.set(-1.46, 0.85, 0.35);
+    tvGroup.add(flame);
+
+    // Tall corner plant left of TV
+    const floorPot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.44, 14), new THREE.MeshLambertMaterial({ color: 0xd9c2ad }));
+    floorPot.position.set(-2.78, 0.22, 0.48);
+    tvGroup.add(floorPot);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.95, 8), walnutMat);
+    stem.position.set(-2.78, 0.82, 0.48);
+    tvGroup.add(stem);
+    [[-0.14, 1.26, 0.05], [0.16, 1.38, -0.05], [0, 1.54, 0.08], [-0.08, 1.12, -0.14]].forEach(([ox, oy, oz]) => {
+      const bush = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), leafMat);
+      bush.position.set(-2.78 + ox, oy, 0.48 + oz);
+      tvGroup.add(bush);
+    });
+
+    scene.add(tvGroup);
+
+    // ---------- Cozy Sofa & Coffee Table (Center of Living Room) ----------
+    const sofaGroup = new THREE.Group();
+    sofaGroup.position.set(0, 0, 1.05);
+    // Sofa base & seat
+    const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.38, 1.02), walnutMat);
+    sofaBase.position.set(0, 0.19, 0);
+    sofaGroup.add(sofaBase);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.24, 0.92), sofaFabricMat);
+    seat.position.set(0, 0.44, -0.02);
+    sofaGroup.add(seat);
+    // Backrest (behind, facing TV at -Z)
+    const backrest = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.62, 0.24), sofaFabricMat);
+    backrest.position.set(0, 0.72, 0.38);
+    sofaGroup.add(backrest);
+    // Armrests
+    [-1.52, 1.52].forEach(ax => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.56, 1.0), sofaFabricMat);
+      arm.position.set(ax, 0.52, 0);
+      sofaGroup.add(arm);
+    });
+    // Throw cushions
+    [
+      [-1.08, 0.72, 0.14, cushionRoseMat, 0.18],
+      [-0.68, 0.7, 0.18, cushionSageMat, -0.12],
+      [1.06, 0.72, 0.14, cushionRoseMat, -0.16]
+    ].forEach(([cx, cy, cz, mat, rot]) => {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.14), mat);
+      c.position.set(cx, cy, cz);
+      c.rotation.z = rot;
+      sofaGroup.add(c);
+    });
+    scene.add(sofaGroup);
+
+    // Coffee Table in front of sofa
+    const tableGroup = new THREE.Group();
+    tableGroup.position.set(0, 0, -0.58);
+    const tTop = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.08, 0.82), walnutMat);
+    tTop.position.set(0, 0.42, 0);
+    tableGroup.add(tTop);
+    [[-0.62, -0.3], [0.62, -0.3], [-0.62, 0.3], [0.62, 0.3]].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.4, 8), darkWoodMat);
+      leg.position.set(lx, 0.2, lz);
+      tableGroup.add(leg);
+    });
+    // 2 Warm Mugs on table
+    [[-0.36, 0.06], [-0.18, -0.08]].forEach(([mx, mz]) => {
+      const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.1, 12), new THREE.MeshLambertMaterial({ color: 0xfff3e8 }));
+      mug.position.set(mx, 0.51, mz);
+      tableGroup.add(mug);
+    });
+    // Mini vase with rose
+    const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.18, 12), new THREE.MeshLambertMaterial({ color: 0xe6d3c2 }));
+    vase.position.set(0.32, 0.55, 0.02);
+    tableGroup.add(vase);
+    const roseBud = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), new THREE.MeshLambertMaterial({ color: 0xe0527d }));
+    roseBud.position.set(0.32, 0.69, 0.02);
+    tableGroup.add(roseBud);
+    scene.add(tableGroup);
+
+    // ---------- EAST WALL: Balcony / Veranda Sliding Glass Door ----------
+    const balconyGroup = new THREE.Group();
+    balconyGroup.position.set(W / 2, 0, 0);
+    balconyGroup.rotation.y = -Math.PI / 2;
+
+    // Night skyline view panel
+    const balconyView = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 2.55),
+      new THREE.MeshBasicMaterial({ map: makeBalconyViewTexture() })
+    );
+    balconyView.position.set(0, 1.38, 0.03);
+    balconyGroup.add(balconyView);
+    registerClickable(balconyView, goBalcony, 'ဝရံတာ (Balcony)');
+
+    // Sliding Door Outer Frame & Center Mullion
+    [
+      [3.38, 0.12, 0.12, 0, 2.68, 0.07],
+      [3.38, 0.08, 0.12, 0, 0.06, 0.07],
+      [0.12, 2.7, 0.12, -1.64, 1.37, 0.07],
+      [0.12, 2.7, 0.12, 1.64, 1.37, 0.07],
+      [0.08, 2.58, 0.09, 0, 1.37, 0.08]
+    ].forEach(([fw, fh, fd, fx, fy, fz]) => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, fd), darkWoodMat);
+      bar.position.set(fx, fy, fz);
+      balconyGroup.add(bar);
+    });
+
+    // Brass handle
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.24, 0.06), brassMat);
+    handle.position.set(-0.14, 1.24, 0.12);
+    balconyGroup.add(handle);
+
+    // Sheer Cream Curtains flanking door
+    [-1.98, 1.98].forEach(cx => {
+      const curtain = new THREE.Mesh(new THREE.BoxGeometry(0.68, 2.95, 0.08), curtainMat);
+      curtain.position.set(cx, 1.48, 0.14);
+      balconyGroup.add(curtain);
+    });
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 4.75, 10), brassMat);
+    rod.rotation.z = Math.PI / 2;
+    rod.position.set(0, 2.96, 0.16);
+    balconyGroup.add(rod);
+
+    // Balcony Plaque above door
+    const balconyPlaque = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.5, 0.44),
+      new THREE.MeshBasicMaterial({ map: makePlaqueTexture('ဝရံတာ • Balcony', 'Tap to step outside →', '#1c1830', '#ffd89e') })
+    );
+    balconyPlaque.position.set(0, 3.3, 0.05);
+    balconyGroup.add(balconyPlaque);
+    registerClickable(balconyPlaque, goBalcony, 'ဝရံတာ (Balcony)');
+
+    scene.add(balconyGroup);
+
+    // ---------- SOUTH WALL: Doors to Bedroom & Gift Store ----------
+    const doorsGroup = new THREE.Group();
+    doorsGroup.position.set(0, 0, D / 2);
+    doorsGroup.rotation.y = Math.PI;
+
+    function buildRoomDoor(offsetX, title, subtitle, doorColor, targetUrl) {
+      const d = new THREE.Group();
+      d.position.set(offsetX, 0, 0);
+
+      // Door casing
+      [
+        [1.46, 0.12, 0.1, 0, 2.48, 0.05],
+        [0.12, 2.52, 0.1, -0.68, 1.26, 0.05],
+        [0.12, 2.52, 0.1, 0.68, 1.26, 0.05]
+      ].forEach(([fw, fh, fd, fx, fy, fz]) => {
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, fd), moldingMat);
+        trim.position.set(fx, fy, fz);
+        d.add(trim);
+      });
+
+      // Door panel
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(1.24, 2.42, 0.07), new THREE.MeshLambertMaterial({ color: doorColor }));
+      panel.position.set(0, 1.21, 0.04);
+      d.add(panel);
+      registerClickable(panel, () => { window.location.href = targetUrl; }, title);
+
+      // Recessed decorative frame rectangles
+      [1.76, 0.72].forEach(py => {
+        const inset = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.74, 0.025), darkWoodMat);
+        inset.position.set(0, py, 0.075);
+        d.add(inset);
+      });
+
+      // Brass doorknob
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 12), brassMat);
+      knob.position.set(0.42, 1.08, 0.12);
+      d.add(knob);
+
+      // Brass plaque above door
+      const plaque = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.48, 0.44),
+        new THREE.MeshBasicMaterial({ map: makePlaqueTexture(title, subtitle) })
+      );
+      plaque.position.set(0, 2.86, 0.05);
+      d.add(plaque);
+      registerClickable(plaque, () => { window.location.href = targetUrl; }, title);
+
+      return d;
+    }
+
+    // Left door when facing South wall (positive X in local group = right; wait: group rotated Math.PI so local -X is +X world = left side from inside!)
+    doorsGroup.add(buildRoomDoor(-1.55, '🛏️ အိပ်ခန်း', 'Bedroom • Tap to enter', 0x6f4b38, 'bedroom.html'));
+    doorsGroup.add(buildRoomDoor(1.55, '🎁 Gift Store', 'Gifts • Tap to enter', 0x5c3442, 'gift-store.html'));
+
+    scene.add(doorsGroup);
+
+    // ---------- WEST WALL: 2 Framed Gallery Photos ----------
+    const photosGroup = new THREE.Group();
+    photosGroup.position.set(-W / 2, 0, 0);
+    photosGroup.rotation.y = Math.PI / 2;
+
+    const photoMeshes = [];
+    const photoDefaults = [
+      { src: 'her/hero.jpg', title: 'Sweetest Memory 💖', c1: '#59233d', c2: '#b84b76' },
+      { src: 'her/hero.jpg', title: 'Always With You ✨', c1: '#2f2144', c2: '#7a3f68' }
+    ];
+
+    [-1.42, 1.42].forEach((px, idx) => {
+      const def = photoDefaults[idx];
+      // Outer walnut frame
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.56, 1.92, 0.09), walnutMat);
+      frame.position.set(px, 2.02, 0.05);
+      photosGroup.add(frame);
+
+      // Cream mat
+      const matBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 1.74), new THREE.MeshBasicMaterial({ color: 0xf6ece2 }));
+      matBoard.position.set(px, 2.02, 0.098);
+      photosGroup.add(matBoard);
+
+      // Photo plane
+      const photoMat = new THREE.MeshBasicMaterial({
+        map: makePlaceholderPhotoTexture(def.title, def.c1, def.c2)
+      });
+      const photoPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 1.56), photoMat);
+      photoPlane.position.set(px, 2.02, 0.104);
+      photosGroup.add(photoPlane);
+
+      const entry = { mesh: photoPlane, mat: photoMat, src: def.src, title: def.title };
+      photoMeshes.push(entry);
+
+      registerClickable(photoPlane, () => {
+        openPhotoViewer(entry.src, entry.title);
+      }, def.title);
+
+      // Brass picture light bar above frame
+      const picLight = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.045, 0.1), brassMat);
+      picLight.position.set(px, 3.06, 0.16);
+      photosGroup.add(picLight);
+      const glowStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.04), new THREE.MeshBasicMaterial({ color: 0xffe9be }));
+      glowStrip.rotation.x = Math.PI / 2;
+      glowStrip.position.set(px, 3.035, 0.16);
+      photosGroup.add(glowStrip);
+    });
+
+    // Sideboard console under the 2 photos
+    const sideboard = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.68, 0.5), walnutMat);
+    sideboard.position.set(0, 0.34, 0.28);
+    photosGroup.add(sideboard);
+    // Warm table lamp on sideboard
+    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.24, 12), brassMat);
+    lampBase.position.set(0, 0.8, 0.28);
+    photosGroup.add(lampBase);
+    const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.28, 16), new THREE.MeshBasicMaterial({ color: 0xffe9cb }));
+    lampShade.position.set(0, 1.06, 0.28);
+    photosGroup.add(lampShade);
+
+    scene.add(photosGroup);
+
+    // Auto-load real photos from for-mee.json / her/hero.jpg
+    const texLoader = new THREE.TextureLoader();
+    function applyPhotoTexture(idx, url, title) {
+      if (!photoMeshes[idx] || !url) return;
+      texLoader.load(
+        url,
+        (tex) => {
+          tex.encoding = THREE.sRGBEncoding;
+          photoMeshes[idx].mat.map = tex;
+          photoMeshes[idx].mat.needsUpdate = true;
+          photoMeshes[idx].src = url;
+          photoMeshes[idx].title = title || photoMeshes[idx].title;
+        },
+        undefined,
+        () => {}
+      );
+    }
+
+    (async function autoLoadLivingRoomPhotos() {
+      // Load default hero photo immediately
+      applyPhotoTexture(0, 'her/hero.jpg', 'Sweetest Memory 💖');
+      applyPhotoTexture(1, 'her/hero.jpg', 'Always With You ✨');
+      try {
+        const res = await fetch('for-mee.json?t=' + Date.now());
+        if (!res.ok) return;
+        const list = await res.json();
+        if (!Array.isArray(list)) return;
+        const withPhotos = list.filter(item => item && item.photo).reverse();
+        if (withPhotos[0]) applyPhotoTexture(0, withPhotos[0].photo, withPhotos[0].title || 'Memory 1 💖');
+        if (withPhotos[1]) applyPhotoTexture(1, withPhotos[1].photo, withPhotos[1].title || 'Memory 2 ✨');
+      } catch (_) {}
+    })();
+
+    // ---------- Camera Look-Around, Inertia, Zoom & Tap Detection ----------
+    let yaw = 0, pitch = -0.02;
+    let targetYaw = 0, targetPitch = -0.02;
+    let fov = 62, targetFov = 62;
+    let isZoomed = false;
+    let isDragging = false;
+    let startX = 0, startY = 0, lastX = 0, lastY = 0;
+    let movedDist = 0;
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function updateNavActive() {
+      // Normalize yaw to [-PI, PI]
+      let a = ((yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      let wall = 'north';
+      if (a > -Math.PI * 0.75 && a <= -Math.PI * 0.25) wall = 'east';
+      else if (a > Math.PI * 0.25 && a <= Math.PI * 0.75) wall = 'west';
+      else if (Math.abs(a) > Math.PI * 0.75) wall = 'south';
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-wall') === wall);
+      });
+    }
+
+    function shortestAngle(from, to) {
+      let diff = ((to - from + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      return from + diff;
+    }
+
+    function focusWall(wall) {
+      const map = {
+        north: 0,
+        east: -Math.PI / 2,
+        south: Math.PI,
+        west: Math.PI / 2
+      };
+      targetYaw = shortestAngle(targetYaw, map[wall] ?? 0);
+      targetPitch = -0.02;
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-wall') === wall);
+      });
+    }
+
+    function toggleZoom() {
+      isZoomed = !isZoomed;
+      targetFov = isZoomed ? 40 : 62;
+      document.getElementById('zoom-btn').classList.toggle('active', isZoomed);
+    }
+
+    function getHit(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactables, false);
+      return hits.length ? hits[0].object : null;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      startX = lastX = e.clientX;
+      startY = lastY = e.clientY;
+      movedDist = 0;
+      canvas.classList.add('is-dragging');
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (isDragging) {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        movedDist += Math.hypot(dx, dy);
+        const sens = isZoomed ? 0.0032 : 0.0046;
+        targetYaw -= dx * sens;
+        targetPitch = Math.max(-0.55, Math.min(0.45, targetPitch - dy * sens));
+      } else {
+        const hit = getHit(e.clientX, e.clientY);
+        canvas.classList.toggle('is-hover', !!hit);
+      }
+    });
+
+    function onPointerEnd(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      canvas.classList.remove('is-dragging');
+      if (movedDist < 8) {
+        const hit = getHit(e.clientX, e.clientY);
+        if (hit && typeof hit.userData.onClick === 'function') {
+          hit.userData.onClick();
+        }
+      }
+    }
+    canvas.addEventListener('pointerup', onPointerEnd);
+    canvas.addEventListener('pointercancel', onPointerEnd);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ---------- Animation Loop ----------
+    let lastTvDraw = 0;
+    function animate(now) {
+      requestAnimationFrame(animate);
+      // Smooth look damping
+      yaw += (targetYaw - yaw) * 0.14;
+      pitch += (targetPitch - pitch) * 0.14;
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
+
+      if (Math.abs(targetFov - fov) > 0.05) {
+        fov += (targetFov - fov) * 0.14;
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
+
+      if (now - lastTvDraw > 90) {
+        drawTvScreen(now * 0.001);
+        lastTvDraw = now;
+      }
+
+      updateNavActive();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
