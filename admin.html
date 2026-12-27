@@ -817,6 +817,14 @@
           <button type="button" class="box-chip" data-box="letter" onclick="selectGiftBox('letter')"><span>💌</span><span>Love Parcel</span></button>
         </div>
 
+        <label>✨ ကိုယ်ပိုင် HTML Gift Box ဒီဇိုင်း (Optional — ထည့်ထားရင် အပေါ်က preset အစား ဒါပေါ်မယ်)</label>
+        <textarea id="gift-box-html" class="code-area" style="min-height:110px;" placeholder="<!DOCTYPE html> ... (box ဒီဇိုင်း HTML ကုဒ်ထည့်ပါ)"></textarea>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button type="button" class="btn btn-sm btn-success" style="flex:1;" onclick="previewBoxHtml()">👁️ Box Preview</button>
+          <button type="button" class="btn btn-sm" onclick="closeBoxPreview()">Hide</button>
+        </div>
+        <iframe id="gift-box-preview" class="gift-preview-frame hidden" style="height:240px; background:transparent;" sandbox="allow-scripts"></iframe>
+
         <div class="row-2">
           <div>
             <label>Date</label>
@@ -1683,6 +1691,20 @@
       });
     }
 
+    function previewBoxHtml() {
+      const code = document.getElementById('gift-box-html').value.trim();
+      if (!code) { showToast('⚠️ Box HTML Code အရင်ထည့်ပါ'); return; }
+      const frame = document.getElementById('gift-box-preview');
+      frame.classList.remove('hidden');
+      frame.srcdoc = code;
+    }
+
+    function closeBoxPreview() {
+      const frame = document.getElementById('gift-box-preview');
+      frame.classList.add('hidden');
+      frame.srcdoc = '';
+    }
+
     function toggleGiftTypeFields() {
       const type = document.getElementById('gift-type').value;
       document.getElementById('gift-bouquet-wrap').classList.toggle('hidden', type !== 'bouquet');
@@ -1837,7 +1859,7 @@
         <div class="list-item">
           <div class="list-meta">
             <span class="meta-pill">${escapeHtml(item.date || '')} • ${escapeHtml(item.type || 'html')}</span>
-            <span>${GIFT_BOX_ICONS[item.boxStyle] || '🎁'} ${escapeHtml(item.boxStyle || 'rose')}</span>
+            <span>${item.boxHtml ? '✨ Custom Box' : `${GIFT_BOX_ICONS[item.boxStyle] || '🎁'} ${escapeHtml(item.boxStyle || 'rose')}`}</span>
           </div>
           <div class="list-title">${escapeHtml(item.title || '')}</div>
           <div class="list-actions" style="margin-top:8px;">
@@ -1855,6 +1877,8 @@
       pickedGiftFile = null;
       pickedBouquetFile = null;
       selectGiftBox(item.boxStyle || 'rose');
+      document.getElementById('gift-box-html').value = item.boxHtml || '';
+      closeBoxPreview();
       document.getElementById('gift-date').value = item.date || getMyanmarToday();
       document.getElementById('gift-type').value = item.type || 'html';
       document.getElementById('gift-title').value = item.title || '';
@@ -1878,6 +1902,8 @@
       pickedGiftFile = null;
       pickedBouquetFile = null;
       selectGiftBox('rose');
+      document.getElementById('gift-box-html').value = '';
+      closeBoxPreview();
       document.getElementById('gift-date').value = getMyanmarToday();
       document.getElementById('gift-type').value = 'bouquet';
       document.getElementById('gift-title').value = '';
@@ -1900,6 +1926,7 @@
       const date = document.getElementById('gift-date').value || getMyanmarToday();
       let type = document.getElementById('gift-type').value;
       const title = document.getElementById('gift-title').value.trim();
+      const boxHtml = document.getElementById('gift-box-html').value.trim();
       if (!title) { showToast('⚠️ Gift Title ဖြည့်ပေးပါ'); return; }
 
       let content = '';
@@ -1950,6 +1977,7 @@
           title,
           type,
           boxStyle: selectedGiftBox,
+          ...(boxHtml ? { boxHtml } : {}),
           ...(type === 'photo' || type === 'audio' ? { media } : { content }),
           ...(note ? { note } : {})
         };
