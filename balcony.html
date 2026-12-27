@@ -63,6 +63,37 @@
       white-space: nowrap;
     }
 
+    /* Live Kalaw Time & Mood Switcher */
+    .time-wrap {
+      position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
+      z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 5px;
+      max-width: calc(100vw - 20px);
+    }
+    .kalaw-clock {
+      padding: 3px 11px; border-radius: 999px;
+      background: rgba(22, 17, 14, 0.74);
+      border: 1px solid rgba(255, 228, 198, 0.22);
+      font-size: 0.7rem; font-weight: 600; color: #ffebd2;
+      white-space: nowrap;
+    }
+    .time-bar {
+      display: flex; align-items: center; gap: 3px;
+      padding: 4px; border-radius: 999px;
+      background: rgba(26, 20, 16, 0.76);
+      border: 1px solid rgba(255, 228, 198, 0.2);
+    }
+    .time-btn {
+      border: none; background: transparent; color: rgba(255, 238, 216, 0.78);
+      padding: 5px 9px; border-radius: 999px;
+      font-family: inherit; font-size: 0.7rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .time-btn.active {
+      background: rgba(255, 216, 158, 0.28);
+      color: #fff4e0;
+      border: 1px solid rgba(255, 222, 173, 0.45);
+    }
+
     /* Bottom Controls */
     .hud-bottom {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
@@ -86,26 +117,6 @@
       box-shadow: 0 4px 12px rgba(201, 134, 76, 0.36);
     }
 
-    /* Time Switcher Pill */
-    .time-bar {
-      position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
-      z-index: 10; display: flex; align-items: center; gap: 4px;
-      padding: 4px; border-radius: 999px;
-      background: rgba(26, 20, 16, 0.74);
-      border: 1px solid rgba(255, 228, 198, 0.2);
-    }
-    .time-btn {
-      border: none; background: transparent; color: rgba(255, 238, 216, 0.78);
-      padding: 5px 11px; border-radius: 999px;
-      font-family: inherit; font-size: 0.72rem; font-weight: 600;
-      cursor: pointer; white-space: nowrap;
-    }
-    .time-btn.active {
-      background: rgba(255, 216, 158, 0.26);
-      color: #fff4e0;
-      border: 1px solid rgba(255, 222, 173, 0.42);
-    }
-
     .hint-chip {
       position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
       z-index: 9; pointer-events: none;
@@ -119,7 +130,7 @@
     .hint-chip.hide { opacity: 0; }
 
     #toast {
-      position: fixed; top: 106px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 132px; left: 50%; transform: translateX(-50%);
       z-index: 30; padding: 8px 15px; border-radius: 999px;
       background: rgba(34, 24, 18, 0.94);
       border: 1px solid rgba(255, 210, 160, 0.45);
@@ -142,11 +153,15 @@
     </div>
   </div>
 
-  <!-- Time of Day Mood Switcher -->
-  <div class="time-bar">
-    <button class="time-btn active" data-mood="morning" onclick="setMood('morning')">🌅 မနက်မြူ</button>
-    <button class="time-btn" data-mood="sunset" onclick="setMood('sunset')">🌇 ဆည်းဆာ</button>
-    <button class="time-btn" data-mood="night" onclick="setMood('night')">🌌 ည</button>
+  <!-- Live Kalaw Clock + Mood Switcher -->
+  <div class="time-wrap">
+    <div id="kalaw-clock" class="kalaw-clock">ကလော --:-- • Auto</div>
+    <div class="time-bar">
+      <button class="time-btn active" data-mood="auto" onclick="enableAutoMood()">🔄 Auto</button>
+      <button class="time-btn" data-mood="morning" onclick="setMood('morning', true)">🌅 မနက်</button>
+      <button class="time-btn" data-mood="sunset" onclick="setMood('sunset', true)">🌇 ဆည်းဆာ</button>
+      <button class="time-btn" data-mood="night" onclick="setMood('night', true)">🌌 ည</button>
+    </div>
   </div>
 
   <div id="hint-chip" class="hint-chip">လှည့်ကြည့်ရန် ဆွဲပါ • နောက်ဘက်တံခါးနှိပ်ပြီး ဧည့်ခန်းပြန်ဝင်နိုင်ပါသည်</div>
@@ -170,6 +185,33 @@
     }
 
     setTimeout(() => document.getElementById('hint-chip').classList.add('hide'), 5200);
+
+    // ---------- Real Kalaw (Myanmar Standard Time, UTC+6:30) ----------
+    function getKalawTimeInfo() {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const mmt = new Date(utcMs + 6.5 * 3600000);
+      const hour = mmt.getHours();
+      const minute = mmt.getMinutes();
+      const totalMins = hour * 60 + minute;
+
+      // Format 12-hour clock
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      const h12 = hour % 12 === 0 ? 12 : hour % 12;
+      const timeText = `${String(h12).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${ampm}`;
+
+      // 05:30 - 16:59 => morning/day, 17:00 - 18:29 => sunset, 18:30 - 05:29 => night
+      let mood = 'night';
+      let label = 'ည';
+      if (totalMins >= 330 && totalMins < 1020) {
+        mood = 'morning';
+        label = 'နေ့ / မနက်မြူ';
+      } else if (totalMins >= 1020 && totalMins < 1110) {
+        mood = 'sunset';
+        label = 'ညနေ / ဆည်းဆာ';
+      }
+      return { hour, minute, timeText, mood, label };
+    }
 
     // ---------- Three.js Setup ----------
     const canvas = document.getElementById('balcony-canvas');
@@ -236,7 +278,6 @@
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 1024, 440);
 
-      // Far misty ridge
       ctx.fillStyle = '#9aa8a0';
       ctx.beginPath(); ctx.moveTo(0, 440);
       for (let x = 0; x <= 1024; x += 32) {
@@ -244,13 +285,11 @@
       }
       ctx.lineTo(1024, 440); ctx.closePath(); ctx.fill();
 
-      // Mist band
       const mg = ctx.createLinearGradient(0, 190, 0, 300);
       mg.addColorStop(0, 'rgba(255,250,242,0.55)');
       mg.addColorStop(1, 'rgba(255,250,242,0)');
       ctx.fillStyle = mg; ctx.fillRect(0, 190, 1024, 110);
 
-      // Mid pine ridge
       ctx.fillStyle = '#586f58';
       ctx.beginPath(); ctx.moveTo(0, 440);
       for (let x = 0; x <= 1024; x += 24) {
@@ -258,7 +297,6 @@
       }
       ctx.lineTo(1024, 440); ctx.closePath(); ctx.fill();
 
-      // Pine tree silhouettes
       ctx.fillStyle = '#334832';
       for (let x = 10; x < 1024; x += 22) {
         const th = 50 + Math.random() * 55;
@@ -326,7 +364,6 @@
     panoMesh.position.set(0, 2.35, 0);
     scene.add(panoMesh);
 
-    // Load real Kalaw panoramic image (`her/kalaw-view.jpg`)
     const texLoader = new THREE.TextureLoader();
     texLoader.load(
       'her/kalaw-view.jpg',
@@ -341,6 +378,19 @@
       undefined,
       () => {}
     );
+
+    // Subtle Night Stars (visible only in Night mood)
+    const starGeo = new THREE.BufferGeometry();
+    const starPts = [];
+    for (let i = 0; i < 120; i++) {
+      const ang = Math.PI * (0.52 + Math.random() * 0.96);
+      const r = 14.5;
+      starPts.push(Math.sin(ang) * r, 3.2 + Math.random() * 3.8, Math.cos(ang) * r);
+    }
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xfff5de, size: 0.12, transparent: true, opacity: 0, fog: false });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
 
     // Soft Drifting Valley Mist Layers outside the railing
     const mistTex = makeMistTexture();
@@ -375,12 +425,10 @@
     // ---------- Balcony Structure (6.8m wide x 3.6m deep) ----------
     const BW = 6.8, BD = 3.6, BH = 3.2;
 
-    // Wooden Deck Floor
     const deck = new THREE.Mesh(new THREE.BoxGeometry(BW, 0.14, BD), deckMat);
     deck.position.set(0, -0.07, 0);
     scene.add(deck);
 
-    // Colonial Wooden Railing (Front at -Z + left/right sides)
     function addRailingSegment(length, x, z, rotY) {
       const g = new THREE.Group();
       g.position.set(x, 0, z);
@@ -404,7 +452,6 @@
     addRailingSegment(BD, -BW / 2 + 0.08, 0, Math.PI / 2);
     addRailingSegment(BD, BW / 2 - 0.08, 0, Math.PI / 2);
 
-    // Corner Wooden Posts & Overhead Pergola / Awning
     [-BW / 2 + 0.1, BW / 2 - 0.1].forEach(px => {
       const frontPost = new THREE.Mesh(new THREE.BoxGeometry(0.16, BH, 0.16), darkTeakMat);
       frontPost.position.set(px, BH / 2, -BD / 2 + 0.1);
@@ -414,14 +461,12 @@
     frontBeam.position.set(0, BH - 0.1, -BD / 2 + 0.1);
     scene.add(frontBeam);
 
-    // Overhead roof rafters
     for (let rx = -BW / 2 + 0.4; rx <= BW / 2 - 0.4; rx += 0.95) {
       const rafter = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, BD), teakMat);
       rafter.position.set(rx, BH - 0.04, 0);
       scene.add(rafter);
     }
 
-    // Hanging Warm Edison String Lights across front beam
     const bulbMats = [];
     const bulbCount = 11;
     for (let i = 0; i < bulbCount; i++) {
@@ -481,7 +526,6 @@
     cFoot.position.y = 0.025;
     coffeeGroup.add(cFoot);
 
-    // 2 Warm Coffee Mugs
     const mugPositions = [[-0.16, 0.08], [0.16, -0.06]];
     const steamPuffs = [];
     mugPositions.forEach(([mx, mz]) => {
@@ -503,7 +547,6 @@
       }
     });
 
-    // 2 Cozy Wooden Armchairs flanking coffee table (facing inward & slightly toward Kalaw view)
     function addArmchair(ax, az, rotY) {
       const cg = new THREE.Group();
       cg.position.set(ax, 0, az);
@@ -588,29 +631,31 @@
 
     scene.add(doorGroup);
 
-    // ---------- Time-of-Day Mood Switcher ----------
+    // ---------- Time-of-Day Mood Engine ----------
+    let autoMoodEnabled = true;
     const MOODS = {
       morning: {
         bg: 0xcabca8, fog: 0xd8cfc2, fogDens: 0.018,
         panoTint: 0xffffff, sun: 0xffdfba, sunInt: 0.85,
         hemiSky: 0xfff1dc, hemiGround: 0x5c4636, hemiInt: 0.92,
-        bulb: 0xffe8b8, glowInt: 0.45, mistOp: 0.42
+        bulb: 0xffe8b8, glowInt: 0.45, mistOp: 0.42, starOp: 0
       },
       sunset: {
         bg: 0x8f5d52, fog: 0xb67a62, fogDens: 0.02,
         panoTint: 0xffbf92, sun: 0xff9a62, sunInt: 0.95,
         hemiSky: 0xffc69a, hemiGround: 0x4b2f24, hemiInt: 0.78,
-        bulb: 0xffd27d, glowInt: 0.78, mistOp: 0.34
+        bulb: 0xffd27d, glowInt: 0.78, mistOp: 0.34, starOp: 0.12
       },
       night: {
         bg: 0x0d1222, fog: 0x161d33, fogDens: 0.026,
         panoTint: 0x354469, sun: 0x8cb4ff, sunInt: 0.32,
         hemiSky: 0x394b78, hemiGround: 0x1e1612, hemiInt: 0.46,
-        bulb: 0xffcc6b, glowInt: 1.15, mistOp: 0.22
+        bulb: 0xffcc6b, glowInt: 1.15, mistOp: 0.22, starOp: 0.9
       }
     };
 
-    function setMood(name) {
+    function setMood(name, isManual = false) {
+      if (isManual) autoMoodEnabled = false;
       const m = MOODS[name] || MOODS.morning;
       scene.background.setHex(m.bg);
       scene.fog.color.setHex(m.fog);
@@ -626,10 +671,33 @@
       mistLayers.forEach((ml, idx) => {
         ml.material.opacity = m.mistOp * (1 - idx * 0.22);
       });
+      starMat.opacity = m.starOp;
+
+      const activeBtn = autoMoodEnabled ? 'auto' : name;
       document.querySelectorAll('.time-btn').forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-mood') === name);
+        b.classList.toggle('active', b.getAttribute('data-mood') === activeBtn);
       });
     }
+
+    function syncKalawClockAndMood() {
+      const info = getKalawTimeInfo();
+      const clockEl = document.getElementById('kalaw-clock');
+      clockEl.textContent = `ကလော ${info.timeText} • ${info.label}${autoMoodEnabled ? '' : ' (Manual)'}`;
+      if (autoMoodEnabled) {
+        setMood(info.mood, false);
+      }
+    }
+
+    function enableAutoMood() {
+      autoMoodEnabled = true;
+      syncKalawClockAndMood();
+      const info = getKalawTimeInfo();
+      showToast(`🔄 ကလောအချိန် (${info.timeText} — ${info.label}) အတိုင်း ချိန်ပြီးပါပြီ`);
+    }
+
+    // Apply real Kalaw time immediately on load & re-check every 60s
+    syncKalawClockAndMood();
+    setInterval(syncKalawClockAndMood, 60000);
 
     // ---------- Camera Look-Around, Zoom & Tap ----------
     let yaw = -0.06, pitch = 0.01;
