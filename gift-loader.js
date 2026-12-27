@@ -3,6 +3,7 @@
    File: gift-loader.js
    - Gift Box drops down from the top with a soft bounce when a NEW unread gift exists
    - Softly dims & blurs index.html behind the gift so glowing bouquets pop clearly
+   - Added: Interactive "Hold & Tilt" + gentle hand-held sway animation
    - After 4.5s, asks "သိမ်းထားမလား?" -> saves to localStorage (formee_saved_gifts)
    - Once seen/closed/saved, the Gift Box disappears completely
    ========================================================= */
@@ -54,6 +55,10 @@
       arr.push({ ...gift, savedAt: new Date().toISOString() });
       localStorage.setItem(SAVED_KEY, JSON.stringify(arr));
     }
+  }
+
+  function isTransparentImageUrl(url) {
+    return /\.(png|webp)(\?|$)/i.test(url || '') || /^data:image\/(png|webp)/i.test(url || '');
   }
 
   // Force gift HTML background to be transparent so dimmed index.html shows behind it
@@ -140,6 +145,7 @@
         pointer-events: none;
         transition: opacity .35s ease;
         font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
+        touch-action: none;
       }
       #hw-gift-screen.open {
         opacity: 1;
@@ -154,7 +160,33 @@
         align-items: center;
         justify-content: center;
         background: transparent;
+        perspective: 900px;
+        overflow: hidden;
       }
+
+      /* Hand-held bouquet wrapper (idle sway + drag tilt) */
+      .hw-hold-wrap {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform-style: preserve-3d;
+        transition: transform 0.3s cubic-bezier(.22, .61, .36, 1);
+        will-change: transform;
+      }
+      .hw-hold-wrap.is-idle {
+        animation: hwGentleHold 4.6s ease-in-out infinite;
+      }
+      .hw-hold-wrap.is-holding {
+        animation: none;
+        transition: none;
+      }
+      @keyframes hwGentleHold {
+        0%, 100% { transform: translateY(0) rotateZ(-1.6deg) rotateY(-2deg); }
+        50%      { transform: translateY(-6px) rotateZ(1.6deg) rotateY(2deg); }
+      }
+
       #hw-gift-stage iframe {
         width: 100%;
         height: 100%;
@@ -169,6 +201,11 @@
         object-fit: contain;
         border-radius: 18px;
         filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
+        pointer-events: none;
+      }
+      #hw-gift-stage img.hw-cutout {
+        border-radius: 0;
+        filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.6));
       }
       .hw-gift-audio-wrap {
         width: min(88vw, 340px);
@@ -215,6 +252,23 @@
         align-items: center;
         justify-content: center;
       }
+
+      /* Subtle hold-and-tilt hint above save bar */
+      #hw-hold-hint {
+        position: fixed;
+        left: 50%;
+        bottom: calc(max(24px, env(safe-area-inset-bottom)) + 56px);
+        transform: translateX(-50%);
+        z-index: 10001;
+        font-size: 0.72rem;
+        color: rgba(255, 232, 206, 0.8);
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+        pointer-events: none;
+        white-space: nowrap;
+        opacity: 0.9;
+        transition: opacity 0.4s ease;
+      }
+      #hw-hold-hint.hide { opacity: 0; }
 
       /* Delayed "Save this gift?" prompt */
       #hw-save-bar {
@@ -322,6 +376,7 @@
     screen.innerHTML = `
       <div id="hw-gift-stage"></div>
       <button type="button" id="hw-gift-x" aria-label="Close">✕</button>
+      <div id="hw-hold-hint">လက်နဲ့ ဘေးစောင်းဆွဲပြီး ပန်းစီးကို ကိုင်လှုပ်ကြည့်ပါ</div>
       <div id="hw-save-bar">
         <span>💝 သိမ်းထားမလား?</span>
         <button type="button" class="hw-save-btn hw-save-yes" id="hw-save-yes">သိမ်းမယ်</button>
@@ -331,9 +386,51 @@
     document.body.appendChild(screen);
 
     let askTimer = null;
+    let holdWrap = null;
+    let isHolding = false, startX = 0, startY = 0;
+
+    const stage = document.getElementById('hw-gift-stage');
+    const holdHint = document.getElementById('hw-hold-hint');
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (!holdWrap || newestUnread.type === 'audio') return;
+      isHolding = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      holdWrap.classList.remove('is-idle');
+      holdWrap.classList.add('is-holding');
+      holdHint?.classList.add('hide');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isHolding || !holdWrap) return;
+      const dx = Math.max(-150, Math.min(150, e.clientX - startX));
+      const dy = Math.max(-150, Math.min(150, e.clientY - startY));
+      holdWrap.style.transform =
+        `translate3d(${(dx * 0.14).toFixed(1)}px, ${(dy * 0.08).toFixed(1)}px, 0) ` +
+        `rotateX(${(-dy * 0.09).toFixed(1)}deg) ` +
+        `rotateY(${(dx * 0.13).toFixed(1)}deg) ` +
+        `rotateZ(${(dx * 0.05).toFixed(1)}deg)`;
+    });
+
+    function releaseHold() {
+      if (!isHolding) return;
+      isHolding = false;
+      if (holdWrap) {
+        holdWrap.classList.remove('is-holding');
+        holdWrap.style.transform = 'rotateX(0deg) rotateY(0deg) rotateZ(0deg)';
+        setTimeout(() => {
+          if (!isHolding && holdWrap) holdWrap.classList.add('is-idle');
+        }, 320);
+      }
+    }
+    window.addEventListener('pointerup', releaseHold);
+    window.addEventListener('pointercancel', releaseHold);
 
     function closeAndDismiss(toastMsg) {
       clearTimeout(askTimer);
+      window.removeEventListener('pointerup', releaseHold);
+      window.removeEventListener('pointercancel', releaseHold);
       markSeen(newestUnread.id || newestUnread.title);
       screen.classList.remove('open');
       fab.style.opacity = '0';
@@ -345,20 +442,28 @@
     }
 
     function openGift() {
-      const stage = document.getElementById('hw-gift-stage');
       stage.innerHTML = '';
+      holdWrap = document.createElement('div');
+      holdWrap.className = newestUnread.type === 'audio' ? 'hw-hold-wrap' : 'hw-hold-wrap is-idle';
+
+      if (holdHint) {
+        holdHint.style.display = newestUnread.type === 'audio' ? 'none' : 'block';
+        holdHint.classList.remove('hide');
+      }
 
       if (newestUnread.type === 'html') {
         const iframe = document.createElement('iframe');
         iframe.setAttribute('sandbox', 'allow-scripts');
         iframe.setAttribute('allowtransparency', 'true');
         iframe.srcdoc = makeHtmlTransparent(newestUnread.content || '');
-        stage.appendChild(iframe);
+        holdWrap.appendChild(iframe);
       } else if (newestUnread.type === 'photo') {
+        const src = newestUnread.media || newestUnread.content || '';
         const img = document.createElement('img');
-        img.src = newestUnread.media || newestUnread.content || '';
+        img.src = src;
+        if (isTransparentImageUrl(src)) img.classList.add('hw-cutout');
         img.alt = newestUnread.title || 'Gift';
-        stage.appendChild(img);
+        holdWrap.appendChild(img);
       } else if (newestUnread.type === 'audio') {
         const wrap = document.createElement('div');
         wrap.className = 'hw-gift-audio-wrap';
@@ -371,14 +476,15 @@
           document.getElementById('hw-save-bar')?.classList.add('show');
         });
         wrap.appendChild(audio);
-        stage.appendChild(wrap);
+        holdWrap.appendChild(wrap);
       } else {
         const div = document.createElement('div');
         div.className = 'hw-gift-note-only';
         div.textContent = newestUnread.content || newestUnread.note || '';
-        stage.appendChild(div);
+        holdWrap.appendChild(div);
       }
 
+      stage.appendChild(holdWrap);
       screen.classList.add('open');
 
       clearTimeout(askTimer);
