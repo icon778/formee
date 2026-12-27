@@ -825,6 +825,7 @@
           <div>
             <label>Gift Type</label>
             <select id="gift-type" onchange="toggleGiftTypeFields()">
+              <option value="bouquet">🌸 2D Cutout Bouquet (PNG/WebP)</option>
               <option value="html">💐 HTML / Animation Code</option>
               <option value="photo">🖼️ Photo Gift</option>
               <option value="audio">🎵 Audio Gift</option>
@@ -835,6 +836,24 @@
 
         <label>Gift Title</label>
         <input id="gift-title" type="text" placeholder="For Mee — Surprise Gift 💐" />
+
+        <!-- NEW: 2D Cutout Bouquet Mode -->
+        <div id="gift-bouquet-wrap" class="hidden">
+          <label>နောက်ခံဖျက်ပြီးသား ပန်းစီးပုံ ရွေးရန် (.png / .webp)</label>
+          <div class="upload-box" onclick="document.getElementById('gift-bouquet-input').click()">
+            <input id="gift-bouquet-input" type="file" accept="image/png,image/webp,image/*" class="hidden" onchange="handleBouquetFilePick(this)" />
+            <div id="gift-bouquet-label" style="font-size: 0.84rem; color: var(--accent-soft); font-weight: 600;">
+              🌸 နှိပ်ပြီး 2D ပန်းစီးပုံ ရွေးပါ (Transparent PNG/WebP)
+            </div>
+          </div>
+          <label>Image Path (GitHub ထဲသိမ်းမည့်လမ်းကြောင်း)</label>
+          <input id="gift-bouquet-path" type="text" placeholder="gifts/bouquet-1.png" />
+          <label>စာတန်းတို (Optional)</label>
+          <input id="gift-bouquet-note" type="text" placeholder="မင်းအတွက် ပန်းစီးလေး 💐" />
+          <div style="font-size:0.74rem; color:var(--muted); margin-top:8px; line-height:1.5;">
+            ✨ Save လုပ်လိုက်ရင် floating petals + golden glow + sway animation ပါတဲ့ transparent HTML gift အဖြစ် auto ဖန်တီးပြီး `gift-store.html` စင်ပေါ်မှာလည်း ပန်းစီးအတိုင်း တိုက်ရိုက်ထောင်ပြပါမယ်။
+          </div>
+        </div>
 
         <!-- HTML Code Mode -->
         <div id="gift-html-wrap">
@@ -934,7 +953,7 @@
     let dailyItems = [], dailySha = null, dailyEditIdx = -1;
     let meeItems = [], meeSha = null, meeEditIdx = -1;
     let storyItems = [], storySha = null, storyEditIdx = -1, pickedAudioFile = null;
-    let giftItems = [], giftSha = null, giftEditIdx = -1, pickedGiftFile = null, selectedGiftBox = 'rose';
+    let giftItems = [], giftSha = null, giftEditIdx = -1, pickedGiftFile = null, pickedBouquetFile = null, selectedGiftBox = 'rose';
     let missSha = null;
     let autoWorkflowState = 'unknown';
     let themeList = [], currentThemeId = 'default', themeFileSha = null;
@@ -1656,7 +1675,7 @@
       }
     }
 
-    // ---- GIFT CRUD, LIVE PREVIEW & AI CODE GENERATOR ----
+    // ---- GIFT CRUD, 2D CUTOUT BOUQUET BUILDER, LIVE PREVIEW & AI CODE GENERATOR ----
     function selectGiftBox(style) {
       selectedGiftBox = style;
       document.querySelectorAll('#gift-box-grid .box-chip').forEach((btn) => {
@@ -1666,6 +1685,7 @@
 
     function toggleGiftTypeFields() {
       const type = document.getElementById('gift-type').value;
+      document.getElementById('gift-bouquet-wrap').classList.toggle('hidden', type !== 'bouquet');
       document.getElementById('gift-html-wrap').classList.toggle('hidden', type !== 'html');
       document.getElementById('gift-media-wrap').classList.toggle('hidden', type !== 'photo' && type !== 'audio');
       document.getElementById('gift-note-wrap').classList.toggle('hidden', type !== 'note');
@@ -1682,6 +1702,59 @@
         fileTitle.textContent = 'ဖုန်းထဲက အသံဖိုင် ရွေးရန်';
         pathInput.placeholder = 'gifts/audio-1.m4a';
       }
+    }
+
+    function handleBouquetFilePick(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 24 * 1024 * 1024) {
+        showToast('⚠️ ဖိုင်အရွယ်အစား 24MB ထက် ကျော်နေပါတယ်', 4000);
+        input.value = '';
+        return;
+      }
+      pickedBouquetFile = file;
+      const safeName = file.name.replace(/\s+/g, '_');
+      document.getElementById('gift-bouquet-label').textContent = `✅ ရွေးပြီး: ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)`;
+      document.getElementById('gift-bouquet-path').value = `gifts/${safeName}`;
+      if (!document.getElementById('gift-title').value.trim()) {
+        document.getElementById('gift-title').value = file.name.replace(/\.[^/.]+$/, '');
+      }
+    }
+
+    function buildCutoutBouquetHtml(imgPath, caption) {
+      const safeSrc = escapeHtml(imgPath);
+      const safeCap = caption ? `<div class="cap">${escapeHtml(caption)}</div>` : '';
+      return `<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{width:100%;height:100%;overflow:hidden;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans','Noto Sans Myanmar',sans-serif;}
+  .glow{position:fixed;width:min(78vw,340px);height:min(78vw,340px);border-radius:50%;background:radial-gradient(circle,rgba(246,214,158,.24) 0%,rgba(244,114,182,.09) 46%,transparent 72%);pointer-events:none;}
+  .petal{position:fixed;top:-20px;width:11px;height:7px;border-radius:70% 30% 70% 30%;background:rgba(255,196,210,.52);animation:fall linear infinite;pointer-events:none;}
+  @keyframes fall{0%{transform:translateY(-5vh) translateX(0) rotate(0deg);opacity:0;}15%{opacity:.8;}85%{opacity:.6;}100%{transform:translateY(108vh) translateX(-44px) rotate(320deg);opacity:0;}}
+  .bouquet{position:relative;z-index:2;max-width:86vw;max-height:70vh;object-fit:contain;filter:drop-shadow(0 26px 38px rgba(0,0,0,.55));animation:sway 4.4s ease-in-out infinite;transform-origin:bottom center;user-select:none;-webkit-user-drag:none;}
+  @keyframes sway{0%,100%{transform:rotate(-2.2deg) translateY(0);}50%{transform:rotate(2.2deg) translateY(-7px);}}
+  .cap{position:relative;z-index:3;margin-top:14px;padding:7px 16px;border-radius:999px;background:rgba(24,10,20,.58);border:1px solid rgba(255,212,230,.28);color:#fff0f6;font-size:13px;text-align:center;}
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <img class="bouquet" src="${safeSrc}" alt="Bouquet" />
+  ${safeCap}
+  <script>
+    for(let i=0;i<10;i++){
+      const p=document.createElement('div');p.className='petal';
+      p.style.left=(Math.random()*100)+'%';
+      p.style.animationDuration=(9+Math.random()*8)+'s';
+      p.style.animationDelay=(-Math.random()*12)+'s';
+      document.body.appendChild(p);
+    }
+  <\/script>
+</body>
+</html>`;
     }
 
     function handleGiftFilePick(input) {
@@ -1780,6 +1853,7 @@
       if (!item) return;
       giftEditIdx = idx;
       pickedGiftFile = null;
+      pickedBouquetFile = null;
       selectGiftBox(item.boxStyle || 'rose');
       document.getElementById('gift-date').value = item.date || getMyanmarToday();
       document.getElementById('gift-type').value = item.type || 'html';
@@ -1802,10 +1876,15 @@
     function resetGiftForm() {
       giftEditIdx = -1;
       pickedGiftFile = null;
+      pickedBouquetFile = null;
       selectGiftBox('rose');
       document.getElementById('gift-date').value = getMyanmarToday();
-      document.getElementById('gift-type').value = 'html';
+      document.getElementById('gift-type').value = 'bouquet';
       document.getElementById('gift-title').value = '';
+      document.getElementById('gift-bouquet-path').value = '';
+      document.getElementById('gift-bouquet-note').value = '';
+      document.getElementById('gift-bouquet-input').value = '';
+      document.getElementById('gift-bouquet-label').textContent = '🌸 နှိပ်ပြီး 2D ပန်းစီးပုံ ရွေးပါ (Transparent PNG/WebP)';
       document.getElementById('gift-html-code').value = '';
       document.getElementById('gift-media-path').value = '';
       document.getElementById('gift-note-text').value = '';
@@ -1819,13 +1898,18 @@
 
     async function saveGiftEntry() {
       const date = document.getElementById('gift-date').value || getMyanmarToday();
-      const type = document.getElementById('gift-type').value;
+      let type = document.getElementById('gift-type').value;
       const title = document.getElementById('gift-title').value.trim();
       if (!title) { showToast('⚠️ Gift Title ဖြည့်ပေးပါ'); return; }
 
       let content = '';
       let media = '';
-      if (type === 'html') {
+      let note = '';
+      if (type === 'bouquet') {
+        media = document.getElementById('gift-bouquet-path').value.trim();
+        note = document.getElementById('gift-bouquet-note').value.trim();
+        if (!media) { showToast('⚠️ ပန်းစီးပုံ ရွေးပါ (သို့) Image Path ထည့်ပါ'); return; }
+      } else if (type === 'html') {
         content = document.getElementById('gift-html-code').value.trim();
         if (!content) { showToast('⚠️ HTML Code ထည့်ပေးပါ'); return; }
       } else if (type === 'photo' || type === 'audio') {
@@ -1839,7 +1923,17 @@
       const btn = document.getElementById('gift-save-btn');
       btn.disabled = true;
       try {
-        if ((type === 'photo' || type === 'audio') && pickedGiftFile) {
+        if (type === 'bouquet') {
+          if (pickedBouquetFile) {
+            showToast('⏳ ပန်းစီးပုံကို GitHub ပေါ် တင်နေပါပြီ...', 8000);
+            const b64 = await fileToBase64(pickedBouquetFile);
+            await uploadBinaryFile(media, b64, `Upload 2D bouquet: ${media}`);
+          }
+          // Convert to self-contained animated HTML gift (transparent, petals, glow, sway)
+          content = buildCutoutBouquetHtml(media, note);
+          type = 'html';
+          media = '';
+        } else if ((type === 'photo' || type === 'audio') && pickedGiftFile) {
           showToast('⏳ Gift ဖိုင်ကို GitHub ပေါ် တင်နေပါပြီ...', 8000);
           const b64 = await fileToBase64(pickedGiftFile);
           await uploadBinaryFile(media, b64, `Upload gift file: ${media}`);
@@ -1856,7 +1950,8 @@
           title,
           type,
           boxStyle: selectedGiftBox,
-          ...(type === 'photo' || type === 'audio' ? { media } : { content })
+          ...(type === 'photo' || type === 'audio' ? { media } : { content }),
+          ...(note ? { note } : {})
         };
 
         if (giftEditIdx >= 0 && giftEditIdx < giftItems.length) giftItems[giftEditIdx] = entry;
