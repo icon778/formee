@@ -332,7 +332,6 @@
       'her/kalaw-view.jpg',
       (tex) => {
         tex.encoding = THREE.sRGBEncoding;
-        // Un-mirror inside of BackSide cylinder
         tex.wrapS = THREE.RepeatWrapping;
         tex.repeat.x = -1;
         tex.offset.x = 1;
@@ -386,14 +385,12 @@
       const g = new THREE.Group();
       g.position.set(x, 0, z);
       g.rotation.y = rotY;
-      // Top & Bottom rails
       const topRail = new THREE.Mesh(new THREE.BoxGeometry(length, 0.09, 0.12), teakMat);
       topRail.position.set(0, 1.02, 0);
       g.add(topRail);
       const botRail = new THREE.Mesh(new THREE.BoxGeometry(length, 0.08, 0.09), teakMat);
       botRail.position.set(0, 0.16, 0);
       g.add(botRail);
-      // Balusters
       const count = Math.floor(length / 0.28);
       for (let i = 0; i <= count; i++) {
         const bx = -length / 2 + (length * i) / count;
@@ -417,7 +414,7 @@
     frontBeam.position.set(0, BH - 0.1, -BD / 2 + 0.1);
     scene.add(frontBeam);
 
-    // Overhead roof rafters (partial shade so sky & hills breathe)
+    // Overhead roof rafters
     for (let rx = -BW / 2 + 0.4; rx <= BW / 2 - 0.4; rx += 0.95) {
       const rafter = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, BD), teakMat);
       rafter.position.set(rx, BH - 0.04, 0);
@@ -468,7 +465,6 @@
     addFlowerPot(-2.1, 0, -1.3, 0.95, true);
     addFlowerPot(2.72, 0, -1.22, 1.4, false);
     addFlowerPot(1.9, 0, -1.32, 0.95, true);
-    // Tiny railing box flower
     addFlowerPot(-0.9, 1.04, -BD / 2 + 0.08, 0.62, true);
 
     // ---------- Cozy Coffee Table, 2 Wooden Chairs & Steaming Mugs ----------
@@ -492,26 +488,22 @@
       const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.046, 0.1, 12), new THREE.MeshLambertMaterial({ color: 0xfff3e8 }));
       mug.position.set(mx, 0.695, mz);
       coffeeGroup.add(mug);
-      // Coffee inside
       const liq = new THREE.Mesh(new THREE.CircleGeometry(0.046, 12), new THREE.MeshBasicMaterial({ color: 0x4b2a19 }));
       liq.rotation.x = -Math.PI / 2;
       liq.position.set(mx, 0.746, mz);
       coffeeGroup.add(liq);
-      // Steam puffs
       for (let s = 0; s < 4; s++) {
         const puff = new THREE.Mesh(
           new THREE.SphereGeometry(0.028, 8, 8),
           new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32, depthWrite: false })
         );
-        puff.userData = {
-          baseX: mx, baseZ: mz, phase: s * 0.25 + Math.random() * 0.2
-        };
+        puff.userData = { baseX: mx, baseZ: mz, phase: s * 0.25 + Math.random() * 0.2 };
         coffeeGroup.add(puff);
         steamPuffs.push(puff);
       }
     });
 
-    // 2 Cozy Wooden Armchairs flanking coffee table
+    // 2 Cozy Wooden Armchairs flanking coffee table (facing inward & slightly toward Kalaw view)
     function addArmchair(ax, az, rotY) {
       const cg = new THREE.Group();
       cg.position.set(ax, 0, az);
@@ -539,8 +531,8 @@
       });
       coffeeGroup.add(cg);
     }
-    addArmchair(-0.82, 0.12, Math.PI * 0.42);
-    addArmchair(0.84, 0.06, -Math.PI * 0.46);
+    addArmchair(-0.82, 0.12, -Math.PI * 0.36);
+    addArmchair(0.84, 0.06, Math.PI * 0.36);
 
     scene.add(coffeeGroup);
 
@@ -551,7 +543,6 @@
     rearWall.position.set(0, BH / 2, BD / 2);
     scene.add(rearWall);
 
-    // Sliding glass door back into living-room.html
     const doorGroup = new THREE.Group();
     doorGroup.position.set(0, 0, BD / 2 - 0.04);
     doorGroup.rotation.y = Math.PI;
@@ -565,7 +556,6 @@
     doorGroup.add(glassPanel);
     interactables.push(glassPanel);
 
-    // Warm indoor glow inside glass door
     const warmInside = new THREE.Mesh(
       new THREE.PlaneGeometry(1.9, 2.15),
       new THREE.MeshBasicMaterial({ color: 0x5c3a28, transparent: true, opacity: 0.72 })
@@ -573,7 +563,6 @@
     warmInside.position.set(0, 1.24, 0.02);
     doorGroup.add(warmInside);
 
-    // Door frame bars
     [
       [2.32, 0.12, 0.1, 0, 2.46, 0.05],
       [0.12, 2.48, 0.1, -1.1, 1.24, 0.05],
@@ -743,12 +732,10 @@
         camera.updateProjectionMatrix();
       }
 
-      // Gently drift Kalaw valley mist
       for (const m of mistLayers) {
         m.material.map.offset.x += m.userData.speed * 0.016;
       }
 
-      // Subtle rising coffee steam
       for (const p of steamPuffs) {
         const cycle = (t * 0.35 + p.userData.phase) % 1;
         p.position.set(
