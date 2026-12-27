@@ -1,11 +1,10 @@
 /* =========================================================
-   Her' World — Drop-In Dimmed Overlay Gift Box Viewer
+   Her' World — Centered Big Gift Box + Custom HTML Box + Hold & Tilt
    File: gift-loader.js
-   - Gift Box drops down from the top with a soft bounce when a NEW unread gift exists
-   - Softly dims & blurs index.html behind the gift so glowing bouquets pop clearly
-   - Added: Interactive "Hold & Tilt" + gentle hand-held sway animation
+   - Gift Box drops down to the CENTER of index.html, bigger & clearer
+   - Supports custom `boxHtml` per gift in gifts.json (fallback to presets)
+   - Interactive "Hold & Tilt" + gentle hand-held sway animation
    - After 4.5s, asks "သိမ်းထားမလား?" -> saves to localStorage (formee_saved_gifts)
-   - Once seen/closed/saved, the Gift Box disappears completely
    ========================================================= */
 (function () {
   if (window.__herWorldGiftLoaded) return;
@@ -28,9 +27,7 @@
     try {
       const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : fallback;
-    } catch {
-      return fallback;
-    }
+    } catch { return fallback; }
   }
 
   function getSeenIds() {
@@ -61,13 +58,10 @@
     return /\.(png|webp)(\?|$)/i.test(url || '') || /^data:image\/(png|webp)/i.test(url || '');
   }
 
-  // Force gift HTML background to be transparent so dimmed index.html shows behind it
   function makeHtmlTransparent(html) {
-    const override = '<style>html,body{background:transparent!important;background-color:transparent!important;background-image:none!important;}</style>';
+    const override = '<style>html,body{background:transparent!important;background-color:transparent!important;background-image:none!important;overflow:hidden!important;}</style>';
     const src = String(html || '');
-    if (/<\/head>/i.test(src)) {
-      return src.replace(/<\/head>/i, override + '</head>');
-    }
+    if (/<\/head>/i.test(src)) return src.replace(/<\/head>/i, override + '</head>');
     return override + src;
   }
 
@@ -76,58 +70,119 @@
     const st = document.createElement('style');
     st.id = 'hw-gift-styles';
     st.textContent = `
-      #hw-gift-fab {
+      /* Soft backdrop behind centered unopened Gift Box */
+      #hw-gift-box-layer {
         position: fixed;
-        right: 16px;
-        bottom: 92px;
-        z-index: 60;
-        width: 58px;
-        height: 58px;
-        border-radius: 18px;
-        border: 1.5px solid #ffb3c6;
+        inset: 0;
+        z-index: 9998;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: radial-gradient(circle at 50% 50%, rgba(18, 6, 16, 0.56) 0%, rgba(8, 3, 10, 0.34) 70%);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+        transition: opacity .28s ease;
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
+      }
+      #hw-gift-box-layer.hide {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Big Centered Gift Box Button */
+      #hw-gift-fab {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        border-radius: 34px;
+        border: 2px solid #ffb3c6;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.7rem;
+        font-size: 4.1rem;
         cursor: pointer;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
-        animation: hwGiftDropIn 1.25s cubic-bezier(.22, 1, .36, 1) forwards,
-                   hwGiftBob 2.4s ease-in-out 1.25s infinite;
-        transition: opacity .25s ease;
+        animation: hwGiftDropCenter 1.15s cubic-bezier(.22, 1, .36, 1) forwards,
+                   hwGiftBob 2.6s ease-in-out 1.15s infinite;
         will-change: transform;
+        padding: 0;
+        overflow: visible;
       }
-      #hw-gift-fab:active { transform: scale(.92); }
+      /* Custom HTML box uses a wider frameless stage */
+      #hw-gift-fab.is-custom-box {
+        width: 230px;
+        height: 230px;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      #hw-gift-fab.is-custom-box iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        pointer-events: none; /* Tapping anywhere opens the gift */
+        background: transparent !important;
+      }
+      #hw-gift-fab:active { transform: scale(.93); }
+
       #hw-gift-fab .hw-new-badge {
         position: absolute;
-        top: -5px;
-        right: -5px;
-        width: 14px;
-        height: 14px;
+        top: -6px;
+        right: -6px;
+        width: 20px;
+        height: 20px;
         border-radius: 999px;
         background: #ff2e7a;
-        border: 2px solid #120810;
-        box-shadow: 0 0 10px rgba(255,46,122,.9);
+        border: 2.5px solid #120810;
+        box-shadow: 0 0 14px rgba(255,46,122,.95);
         animation: hwPulse 1.4s ease-in-out infinite;
+        z-index: 3;
       }
-      @keyframes hwGiftDropIn {
-        0%   { transform: translateY(-95vh) rotate(-18deg) scale(0.92); opacity: 0; }
-        12%  { opacity: 1; }
-        58%  { transform: translateY(14px) rotate(6deg) scale(1.06, 0.94); }
-        74%  { transform: translateY(-12px) rotate(-4deg) scale(0.98, 1.03); }
-        88%  { transform: translateY(5px) rotate(2deg) scale(1.02, 0.98); }
-        100% { transform: translateY(0) rotate(-3deg) scale(1); opacity: 1; }
+
+      .hw-gift-tap-label {
+        padding: 7px 16px;
+        border-radius: 999px;
+        background: rgba(24, 9, 22, 0.78);
+        border: 1px solid rgba(255, 195, 222, 0.36);
+        color: #ffeef6;
+        font-size: 0.84rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        pointer-events: none;
+      }
+      .hw-gift-skip {
+        margin-top: 2px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(20, 8, 18, 0.48);
+        color: rgba(255, 232, 244, 0.78);
+        font-family: inherit;
+        font-size: 0.74rem;
+        padding: 5px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      @keyframes hwGiftDropCenter {
+        0%   { transform: translateY(-70vh) rotate(-14deg) scale(0.7); opacity: 0; }
+        16%  { opacity: 1; }
+        58%  { transform: translateY(18px) rotate(5deg) scale(1.06, 0.94); }
+        75%  { transform: translateY(-12px) rotate(-3deg) scale(0.98, 1.03); }
+        100% { transform: translateY(0) rotate(-1.5deg) scale(1); opacity: 1; }
       }
       @keyframes hwGiftBob {
-        0%,100% { transform: translateY(0) rotate(-3deg); }
-        50% { transform: translateY(-7px) rotate(3deg); }
+        0%,100% { transform: translateY(0) rotate(-1.5deg); }
+        50%     { transform: translateY(-10px) rotate(1.8deg); }
       }
       @keyframes hwPulse {
         0%,100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.25); opacity: 0.75; }
+        50%     { transform: scale(1.22); opacity: 0.78; }
       }
 
-      /* Softly Dimmed & Slightly Blurred Overlay over index.html */
+      /* Fullscreen Gift Viewer Overlay */
       #hw-gift-screen {
         position: fixed;
         inset: 0;
@@ -135,9 +190,9 @@
         width: 100vw;
         height: 100vh;
         height: 100dvh;
-        background: rgba(8, 3, 10, 0.52) !important;
-        backdrop-filter: blur(3px) !important;
-        -webkit-backdrop-filter: blur(3px) !important;
+        background: rgba(8, 3, 10, 0.56) !important;
+        backdrop-filter: blur(4px) !important;
+        -webkit-backdrop-filter: blur(4px) !important;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -147,10 +202,7 @@
         font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
         touch-action: none;
       }
-      #hw-gift-screen.open {
-        opacity: 1;
-        pointer-events: auto;
-      }
+      #hw-gift-screen.open { opacity: 1; pointer-events: auto; }
       #hw-gift-stage {
         position: absolute;
         inset: 0;
@@ -164,7 +216,6 @@
         overflow: hidden;
       }
 
-      /* Hand-held bouquet wrapper (idle sway + drag tilt) */
       .hw-hold-wrap {
         width: 100%;
         height: 100%;
@@ -175,13 +226,8 @@
         transition: transform 0.3s cubic-bezier(.22, .61, .36, 1);
         will-change: transform;
       }
-      .hw-hold-wrap.is-idle {
-        animation: hwGentleHold 4.6s ease-in-out infinite;
-      }
-      .hw-hold-wrap.is-holding {
-        animation: none;
-        transition: none;
-      }
+      .hw-hold-wrap.is-idle { animation: hwGentleHold 4.6s ease-in-out infinite; }
+      .hw-hold-wrap.is-holding { animation: none; transition: none; }
       @keyframes hwGentleHold {
         0%, 100% { transform: translateY(0) rotateZ(-1.6deg) rotateY(-2deg); }
         50%      { transform: translateY(-6px) rotateZ(1.6deg) rotateY(2deg); }
@@ -193,7 +239,6 @@
         border: none;
         display: block;
         background: transparent !important;
-        color-scheme: normal;
       }
       #hw-gift-stage img {
         max-width: 92vw;
@@ -229,10 +274,8 @@
         line-height: 1.85;
         text-align: center;
         white-space: pre-wrap;
-        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
       }
 
-      /* Tiny subtle close X */
       #hw-gift-x {
         position: fixed;
         top: max(16px, env(safe-area-inset-top));
@@ -252,8 +295,6 @@
         align-items: center;
         justify-content: center;
       }
-
-      /* Subtle hold-and-tilt hint above save bar */
       #hw-hold-hint {
         position: fixed;
         left: 50%;
@@ -265,12 +306,10 @@
         text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
         pointer-events: none;
         white-space: nowrap;
-        opacity: 0.9;
         transition: opacity 0.4s ease;
       }
       #hw-hold-hint.hide { opacity: 0; }
 
-      /* Delayed "Save this gift?" prompt */
       #hw-save-bar {
         position: fixed;
         left: 50%;
@@ -294,11 +333,7 @@
         pointer-events: none;
         transition: opacity .35s ease, transform .35s ease;
       }
-      #hw-save-bar.show {
-        opacity: 1;
-        transform: translate(-50%, 0);
-        pointer-events: auto;
-      }
+      #hw-save-bar.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
       .hw-save-btn {
         border: none;
         border-radius: 999px;
@@ -311,7 +346,6 @@
       .hw-save-yes {
         background: linear-gradient(135deg, #ff69b4, #d93888);
         color: #fff;
-        box-shadow: 0 4px 12px rgba(255, 105, 180, 0.45);
       }
       .hw-save-no {
         background: rgba(255, 255, 255, 0.14);
@@ -362,14 +396,45 @@
     injectStyles();
 
     const meta = BOX_META[newestUnread.boxStyle] || BOX_META.rose;
+    const hasCustomBox = Boolean(newestUnread.boxHtml && String(newestUnread.boxHtml).trim());
+
+    const layer = document.createElement('div');
+    layer.id = 'hw-gift-box-layer';
+
     const fab = document.createElement('button');
     fab.id = 'hw-gift-fab';
     fab.type = 'button';
-    fab.style.background = meta.bg;
-    fab.style.borderColor = meta.border;
-    fab.style.boxShadow = `0 10px 26px rgba(0,0,0,.52), 0 0 22px ${meta.glow}`;
-    fab.innerHTML = `<span>${meta.icon}</span><span class="hw-new-badge"></span>`;
-    document.body.appendChild(fab);
+
+    if (hasCustomBox) {
+      fab.classList.add('is-custom-box');
+      const bf = document.createElement('iframe');
+      bf.setAttribute('sandbox', 'allow-scripts');
+      bf.setAttribute('allowtransparency', 'true');
+      bf.srcdoc = makeHtmlTransparent(newestUnread.boxHtml);
+      fab.appendChild(bf);
+      const badge = document.createElement('span');
+      badge.className = 'hw-new-badge';
+      fab.appendChild(badge);
+    } else {
+      fab.style.background = meta.bg;
+      fab.style.borderColor = meta.border;
+      fab.style.boxShadow = `0 18px 46px rgba(0,0,0,.6), 0 0 34px ${meta.glow}`;
+      fab.innerHTML = `<span>${meta.icon}</span><span class="hw-new-badge"></span>`;
+    }
+
+    const tapLabel = document.createElement('div');
+    tapLabel.className = 'hw-gift-tap-label';
+    tapLabel.textContent = newestUnread.title ? `${newestUnread.title} — နှိပ်ဖွင့်ပါ` : 'လက်ဆောင်လေး နှိပ်ဖွင့်ပါ 💝';
+
+    const skipBtn = document.createElement('button');
+    skipBtn.type = 'button';
+    skipBtn.className = 'hw-gift-skip';
+    skipBtn.textContent = 'ပိတ်မယ်';
+
+    layer.appendChild(fab);
+    layer.appendChild(tapLabel);
+    layer.appendChild(skipBtn);
+    document.body.appendChild(layer);
 
     const screen = document.createElement('div');
     screen.id = 'hw-gift-screen';
@@ -395,8 +460,7 @@
     stage.addEventListener('pointerdown', (e) => {
       if (!holdWrap || newestUnread.type === 'audio') return;
       isHolding = true;
-      startX = e.clientX;
-      startY = e.clientY;
+      startX = e.clientX; startY = e.clientY;
       holdWrap.classList.remove('is-idle');
       holdWrap.classList.add('is-holding');
       holdHint?.classList.add('hide');
@@ -433,15 +497,16 @@
       window.removeEventListener('pointercancel', releaseHold);
       markSeen(newestUnread.id || newestUnread.title);
       screen.classList.remove('open');
-      fab.style.opacity = '0';
+      layer.classList.add('hide');
       setTimeout(() => {
         screen.remove();
-        fab.remove();
+        layer.remove();
       }, 300);
       if (toastMsg) showMiniToast(toastMsg);
     }
 
     function openGift() {
+      layer.classList.add('hide');
       stage.innerHTML = '';
       holdWrap = document.createElement('div');
       holdWrap.className = newestUnread.type === 'audio' ? 'hw-hold-wrap' : 'hw-hold-wrap is-idle';
@@ -469,7 +534,6 @@
         wrap.className = 'hw-gift-audio-wrap';
         const audio = document.createElement('audio');
         audio.controls = true;
-        audio.autoplay = false;
         audio.style.width = '100%';
         audio.src = newestUnread.media || newestUnread.content || '';
         audio.addEventListener('ended', () => {
@@ -494,6 +558,7 @@
     }
 
     fab.addEventListener('click', openGift);
+    skipBtn.addEventListener('click', () => closeAndDismiss(''));
     document.getElementById('hw-gift-x').addEventListener('click', () => closeAndDismiss(''));
     document.getElementById('hw-save-no').addEventListener('click', () => closeAndDismiss(''));
     document.getElementById('hw-save-yes').addEventListener('click', () => {
@@ -509,9 +574,6 @@
       .catch(() => {});
   }
 
-  if (document.body) {
-    start();
-  } else {
-    document.addEventListener('DOMContentLoaded', start, { once: true });
-  }
+  if (document.body) start();
+  else document.addEventListener('DOMContentLoaded', start, { once: true });
 })();
