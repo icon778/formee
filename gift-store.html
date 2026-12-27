@@ -118,7 +118,7 @@
       display: none; flex-direction: column;
       background: rgba(12, 7, 10, 0.74);
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      touch-action: auto; user-select: text;
+      touch-action: none; user-select: text;
     }
     #gift-viewer.is-open { display: flex; }
 
@@ -126,6 +126,7 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; padding: 14px 16px;
       background: linear-gradient(180deg, rgba(18, 10, 12, 0.88), rgba(18, 10, 12, 0));
+      z-index: 2;
     }
     .gv-meta { min-width: 0; }
     .gv-title {
@@ -145,14 +146,29 @@
     .gv-stage {
       flex: 1; position: relative; min-height: 0;
       display: flex; align-items: center; justify-content: center;
-      padding: 10px 16px; overflow: auto;
+      padding: 10px 16px; overflow: hidden;
+      perspective: 900px;
     }
+    /* Added: Interactive Hold & Tilt Bouquet Container */
+    .gv-hold-wrap {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      transform-style: preserve-3d;
+      transition: transform 0.28s cubic-bezier(.22, .61, .36, 1);
+      will-change: transform;
+    }
+    .gv-hold-wrap.is-holding { transition: none; }
+
     .gv-iframe { width: 100%; height: 100%; border: 0; background: transparent; }
     .gv-photo {
       max-width: 100%; max-height: 72vh; border-radius: 16px;
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
       border: 2px solid rgba(242, 214, 184, 0.45);
       object-fit: contain;
+    }
+    .gv-photo.is-cutout {
+      border: 0; border-radius: 0; box-shadow: none;
+      filter: drop-shadow(0 24px 38px rgba(0, 0, 0, 0.58));
     }
     .gv-card {
       width: min(92vw, 400px); padding: 26px 22px; border-radius: 24px;
@@ -171,6 +187,10 @@
       padding: 12px 16px 22px;
       display: flex; flex-direction: column; align-items: center; gap: 10px;
       background: linear-gradient(0deg, rgba(16, 8, 10, 0.92), rgba(16, 8, 10, 0));
+      z-index: 2;
+    }
+    .gv-tilt-hint {
+      font-size: 11px; color: rgba(253, 230, 138, 0.78);
     }
     .gv-caption {
       font-size: 12.5px; color: #f7dfd0; text-align: center;
@@ -234,6 +254,7 @@
     </div>
     <div id="gv-stage" class="gv-stage"></div>
     <div class="gv-bottom">
+      <div id="gv-tilt-hint" class="gv-tilt-hint">လက်နဲ့ ဘေးစောင်းဆွဲပြီး ပန်းစီးကို ကိုင်လှုပ်ကြည့်ပါ</div>
       <div id="gv-caption" class="gv-caption"></div>
       <div class="gv-actions">
         <button type="button" id="gv-delete" class="gv-del">🗑️ စင်ပေါ်က ဖယ်မယ်</button>
@@ -256,6 +277,7 @@
       const gvTitle = document.getElementById('gv-title');
       const gvDate = document.getElementById('gv-date');
       const gvStage = document.getElementById('gv-stage');
+      const gvTiltHint = document.getElementById('gv-tilt-hint');
       const gvCaption = document.getElementById('gv-caption');
       const gvClose = document.getElementById('gv-close');
       const gvKeep = document.getElementById('gv-keep');
@@ -275,6 +297,19 @@
 
       function saveGiftsList(list) {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      // Detect direct 2D cutout image (PNG/WebP) inside HTML gift or photo URL
+      function extractCutoutImg(html) {
+        const m = String(html || '').match(/<img[^>]+src=["']([^"']+)["']/i);
+        if (!m) return null;
+        const src = m[1];
+        if (/^data:image\/svg/i.test(src)) return null;
+        return src;
+      }
+
+      function isTransparentImageUrl(url) {
+        return /\.(png|webp)(\?|$)/i.test(url || '') || /^data:image\/(png|webp)/i.test(url || '');
       }
 
       // ---- Realistic Procedural Textures ----
@@ -574,8 +609,9 @@
         return g;
       }
 
-      // ---- 3D REALISTIC GIFT OBJECT BUILDERS (NO BIG CARDS!) ----
+      // ---- 3D & 2D Cutout Gift Object Builders ----
       const animatedSparkles = [];
+      const animatedCutouts = [];
 
       function tagClickable(obj, giftId) {
         obj.traverse((child) => {
@@ -607,7 +643,60 @@
         return mesh;
       }
 
-      // 3D Flower Head (Sunflower or Rose/Blossom)
+      // Added: Frameless 2D transparent PNG/WebP bouquet standing on shelf with gentle sway
+      function makeCutout2D(gift, imgSrc, idx) {
+        const g = new THREE.Group();
+
+        const stand = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.125, 0.03, 18),
+          new THREE.MeshStandardMaterial({ color: 0xede2d8, roughness: 0.35 })
+        );
+        stand.position.y = 0.015; stand.castShadow = true; g.add(stand);
+
+        const pivot = new THREE.Group();
+        pivot.position.y = 0.03;
+        pivot.userData = { phase: (idx || 0) * 1.35 };
+        g.add(pivot);
+        animatedCutouts.push(pivot);
+
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const tex = new THREE.Texture(img);
+          tex.encoding = THREE.sRGBEncoding;
+          tex.needsUpdate = true;
+          const h = 0.58;
+          const ratio = (img.naturalWidth || 1) / Math.max(1, img.naturalHeight || 1);
+          const w = Math.min(0.62, Math.max(0.34, h * ratio));
+          const plane = new THREE.Mesh(
+            new THREE.PlaneGeometry(w, h),
+            new THREE.MeshBasicMaterial({
+              map: tex,
+              transparent: true,
+              alphaTest: 0.03,
+              side: THREE.DoubleSide
+            })
+          );
+          plane.position.y = h / 2;
+          plane.userData.giftId = gift.id;
+          pivot.add(plane);
+          clickableMeshes.push(plane);
+        };
+        img.src = imgSrc;
+
+        g.add(makeNameTag(gift.title));
+
+        const hit = new THREE.Mesh(
+          new THREE.BoxGeometry(0.48, 0.62, 0.32),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+        );
+        hit.position.y = 0.32;
+        g.add(hit);
+
+        tagClickable(g, gift.id);
+        return g;
+      }
+
       function makeSunflowerHead(radius) {
         const fg = new THREE.Group();
         const petalMat = new THREE.MeshStandardMaterial({ color: 0xffc824, emissive: 0x8a5200, emissiveIntensity: 0.25, roughness: 0.45 });
@@ -620,7 +709,6 @@
           p.rotation.z = a - Math.PI / 2;
           fg.add(p);
         }
-        // Dark brown Fibonacci seed center
         const center = new THREE.Mesh(
           new THREE.SphereGeometry(radius * 0.56, 12, 10),
           new THREE.MeshStandardMaterial({ color: 0x3b210e, roughness: 0.85 })
@@ -653,14 +741,12 @@
         const txt = `${gift.title || ''} ${gift.content || ''}`.toLowerCase();
         const isSunflower = /sunflower|နေကြာ|golden|diamond/.test(txt);
 
-        // Ceramic stand base so bouquet sits stably on the shelf
         const stand = new THREE.Mesh(
           new THREE.CylinderGeometry(0.11, 0.125, 0.05, 18),
           new THREE.MeshStandardMaterial({ color: 0xede2d8, roughness: 0.32 })
         );
         stand.position.y = 0.025; stand.castShadow = true; g.add(stand);
 
-        // Wrapped Kraft Paper Cone (clearly visible silhouette like 1000006994.jpg!)
         const wrapColor = isSunflower ? 0xa67c52 : 0xd9a7b3;
         const wrapMat = new THREE.MeshStandardMaterial({
           color: wrapColor, roughness: 0.78, side: THREE.DoubleSide
@@ -668,7 +754,6 @@
         const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.052, 0.32, 16, 1, true), wrapMat);
         cone.position.y = 0.21; cone.castShadow = true; g.add(cone);
 
-        // Back flared kraft paper fan behind flowers
         const backFan = new THREE.Mesh(
           new THREE.CircleGeometry(0.27, 16, Math.PI * 0.08, Math.PI * 0.84),
           wrapMat
@@ -677,7 +762,6 @@
         backFan.rotation.x = -0.18;
         g.add(backFan);
 
-        // Satin ribbon & bow tied around waist of bouquet
         const ribHex = isSunflower ? 0xe5b96b : 0xf472b6;
         const ribMat = new THREE.MeshStandardMaterial({ color: ribHex, roughness: 0.3, metalness: 0.32 });
         const waist = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.016, 8, 20), ribMat);
@@ -689,29 +773,25 @@
           g.add(loop);
         });
 
-        // Green stems & eucalyptus leaves
         const leafMat = new THREE.MeshStandardMaterial({ color: 0x3f6e44, roughness: 0.65 });
-        const leafPositions = [
+        [
           [-0.14, 0.36, 0.02, 0.55], [0.14, 0.36, 0.02, -0.55],
           [-0.18, 0.44, -0.03, 0.8], [0.18, 0.44, -0.03, -0.8],
           [0, 0.48, -0.04, 0]
-        ];
-        leafPositions.forEach(([lx, ly, lz, rz]) => {
+        ].forEach(([lx, ly, lz, rz]) => {
           const lf = new THREE.Mesh(new THREE.SphereGeometry(0.045, 7, 6), leafMat);
           lf.scale.set(0.7, 1.5, 0.3);
           lf.position.set(lx, ly, lz); lf.rotation.z = rz;
           g.add(lf);
         });
 
-        // Flower cluster (facing outward toward viewer)
         const rosePalette = [0xd6335c, 0xf472b6, 0xfb7185, 0xffb3c6, 0xe11d48, 0xfda4af, 0xf9a8d4];
-        const bloomCoords = [
+        [
           [0, 0.50, 0.02, 0.072],
           [-0.11, 0.44, 0.04, 0.068], [0.11, 0.44, 0.04, 0.068],
           [-0.06, 0.36, 0.07, 0.064], [0.06, 0.36, 0.07, 0.064],
           [-0.15, 0.35, 0.05, 0.058], [0.15, 0.35, 0.05, 0.058]
-        ];
-        bloomCoords.forEach(([bx, by, bz, br], idx) => {
+        ].forEach(([bx, by, bz, br], idx) => {
           const head = isSunflower ? makeSunflowerHead(br) : makeRoseHead(rosePalette[idx % rosePalette.length], br);
           head.position.set(bx, by, bz);
           head.rotation.x = -0.18;
@@ -719,7 +799,6 @@
           g.add(head);
         });
 
-        // Subtle floating golden sparkles around bouquet
         const spMat = new THREE.MeshBasicMaterial({ color: isSunflower ? 0xffe27a : 0xffc4e0 });
         for (let i = 0; i < 6; i++) {
           const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.012, 0), spMat);
@@ -730,10 +809,8 @@
           animatedSparkles.push(sp);
         }
 
-        // Small brass nameplate right in front of base
         g.add(makeNameTag(gift.title));
 
-        // Invisible generous tap hitbox so it's easy to tap on phone
         const hit = new THREE.Mesh(
           new THREE.BoxGeometry(0.46, 0.58, 0.34),
           new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
@@ -989,7 +1066,7 @@
         [-0.88, 0.88].forEach((lz) => shelfSlots.push({ pos: new THREE.Vector3(-HALF + 0.23, 2.056, lz), rotY: Math.PI / 2 }));
       })();
 
-      // ---- Populate Saved Gifts as 3D Bouquets / Objects on Shelves ----
+      // ---- Populate Saved Gifts on Shelves ----
       const giftsGroup = new THREE.Group();
       scene.add(giftsGroup);
       let clickableMeshes = [];
@@ -998,13 +1075,13 @@
         while (giftsGroup.children.length > 0) giftsGroup.remove(giftsGroup.children.pop());
         clickableMeshes = [];
         animatedSparkles.length = 0;
+        animatedCutouts.length = 0;
 
         const gifts = loadSavedGifts();
         countEl.textContent = String(gifts.length);
         emptyBanner.style.display = gifts.length === 0 ? 'block' : 'none';
 
         if (gifts.length === 0) {
-          // Sample 3D sunflower bouquet preview on center main shelf when empty
           const demo = makeBouquet3D({ id: '', title: 'Sunflower', content: 'sunflower' });
           demo.position.copy(shelfSlots[0].pos);
           clickableMeshes.length = 0;
@@ -1016,10 +1093,17 @@
           if (i >= shelfSlots.length) return;
           const slot = shelfSlots[i];
           let obj;
-          if (gift.type === 'html') obj = makeBouquet3D(gift);
-          else if (gift.type === 'photo') obj = makePhotoMiniFrame(gift);
-          else if (gift.type === 'audio') obj = makeMusicBox3D(gift);
-          else obj = makeEnvelope3D(gift);
+          if (gift.type === 'html') {
+            const cutoutSrc = extractCutoutImg(gift.content);
+            obj = cutoutSrc ? makeCutout2D(gift, cutoutSrc, i) : makeBouquet3D(gift);
+          } else if (gift.type === 'photo') {
+            const src = gift.media || gift.content || '';
+            obj = isTransparentImageUrl(src) ? makeCutout2D(gift, src, i) : makePhotoMiniFrame(gift);
+          } else if (gift.type === 'audio') {
+            obj = makeMusicBox3D(gift);
+          } else {
+            obj = makeEnvelope3D(gift);
+          }
 
           obj.position.copy(slot.pos);
           obj.rotation.y = slot.rotY;
@@ -1104,12 +1188,45 @@
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
 
-      // ---- Gift Viewer ----
+      // ---- Gift Viewer with Hold & Tilt Interaction ----
       function makeTransparentHtml(htmlCode) {
         const inject = '<style>html,body{background:transparent!important;}</style>';
         if (/<\/head>/i.test(htmlCode)) return htmlCode.replace(/<\/head>/i, inject + '</head>');
         return inject + htmlCode;
       }
+
+      let activeHoldWrap = null;
+      let isHolding = false, holdX = 0, holdY = 0;
+
+      gvStage.addEventListener('pointerdown', (e) => {
+        if (!activeHoldWrap || !viewer.classList.contains('is-open')) return;
+        isHolding = true;
+        holdX = e.clientX;
+        holdY = e.clientY;
+        activeHoldWrap.classList.add('is-holding');
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isHolding || !activeHoldWrap) return;
+        const dx = Math.max(-150, Math.min(150, e.clientX - holdX));
+        const dy = Math.max(-150, Math.min(150, e.clientY - holdY));
+        activeHoldWrap.style.transform =
+          `translate3d(${(dx * 0.14).toFixed(1)}px, ${(dy * 0.08).toFixed(1)}px, 0) ` +
+          `rotateX(${(-dy * 0.09).toFixed(1)}deg) ` +
+          `rotateY(${(dx * 0.13).toFixed(1)}deg) ` +
+          `rotateZ(${(dx * 0.05).toFixed(1)}deg)`;
+      });
+
+      function releaseHold() {
+        if (!isHolding) return;
+        isHolding = false;
+        if (activeHoldWrap) {
+          activeHoldWrap.classList.remove('is-holding');
+          activeHoldWrap.style.transform = 'rotateX(0deg) rotateY(0deg) rotateZ(0deg)';
+        }
+      }
+      window.addEventListener('pointerup', releaseHold);
+      window.addEventListener('pointercancel', releaseHold);
 
       function openGiftViewer(id) {
         const gift = loadSavedGifts().find((g) => g.id === id);
@@ -1118,7 +1235,12 @@
         gvTitle.textContent = gift.title || 'For Mee 💝';
         gvDate.textContent = gift.date || (gift.savedAt ? gift.savedAt.slice(0, 10) : '');
         gvCaption.textContent = gift.note || '';
+        gvTiltHint.style.display = (gift.type === 'audio') ? 'none' : 'block';
         gvStage.innerHTML = '';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'gv-hold-wrap';
+        activeHoldWrap = wrap;
 
         if (gift.type === 'html') {
           const iframe = document.createElement('iframe');
@@ -1126,13 +1248,14 @@
           iframe.setAttribute('sandbox', 'allow-scripts');
           iframe.setAttribute('allowtransparency', 'true');
           iframe.srcdoc = makeTransparentHtml(gift.content || '');
-          gvStage.appendChild(iframe);
+          wrap.appendChild(iframe);
         } else if (gift.type === 'photo') {
+          const src = gift.media || gift.content || '';
           const img = document.createElement('img');
-          img.className = 'gv-photo';
-          img.src = gift.media || gift.content || '';
+          img.className = isTransparentImageUrl(src) ? 'gv-photo is-cutout' : 'gv-photo';
+          img.src = src;
           img.alt = gift.title || 'Gift';
-          gvStage.appendChild(img);
+          wrap.appendChild(img);
         } else if (gift.type === 'audio') {
           const card = document.createElement('div');
           card.className = 'gv-card';
@@ -1141,7 +1264,7 @@
           audio.controls = true;
           audio.src = gift.media || gift.content || '';
           card.appendChild(audio);
-          gvStage.appendChild(card);
+          wrap.appendChild(card);
         } else {
           const card = document.createElement('div');
           card.className = 'gv-card';
@@ -1149,14 +1272,18 @@
           p.className = 'gv-note-text';
           p.textContent = gift.content || gift.note || '';
           card.appendChild(p);
-          gvStage.appendChild(card);
+          wrap.appendChild(card);
         }
+
+        gvStage.appendChild(wrap);
         viewer.classList.add('is-open');
       }
 
       function closeGiftViewer() {
         viewer.classList.remove('is-open');
         gvStage.innerHTML = '';
+        activeHoldWrap = null;
+        isHolding = false;
         activeGiftId = null;
       }
       gvClose.addEventListener('click', closeGiftViewer);
@@ -1173,10 +1300,15 @@
       const clock = new THREE.Clock();
       function animate() {
         requestAnimationFrame(animate);
+        if (viewer.classList.contains('is-open')) return; // Pause 3D room while holding gift fullscreen
+
         const t = clock.getElapsedTime();
         for (const sp of animatedSparkles) {
           sp.position.y = sp.userData.baseY + Math.sin(t * 2.1 + sp.userData.phase) * 0.025;
           sp.rotation.y = t * 1.4 + sp.userData.phase;
+        }
+        for (const co of animatedCutouts) {
+          co.rotation.z = Math.sin(t * 1.45 + co.userData.phase) * 0.04;
         }
         if (!isDragging) {
           targetYaw += velYaw; velYaw *= 0.9;
