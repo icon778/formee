@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Kalaw Balcony — Her' World</title>
-  <meta name="theme-color" content="#1e1b18" />
+  <meta name="theme-color" content="#101a1b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,7 +15,7 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-      background: #1e1b18; color: #fff6ec;
+      background: #101a1b; color: #fff6ec;
       font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
       user-select: none; touch-action: none;
     }
@@ -38,17 +38,17 @@
       pointer-events: auto;
       display: inline-flex; align-items: center; gap: 6px;
       padding: 8px 13px; border-radius: 999px;
-      background: rgba(28, 22, 18, 0.78);
-      border: 1px solid rgba(255, 228, 198, 0.28);
-      color: #fff6ec; text-decoration: none;
+      background: rgba(16, 24, 24, 0.8);
+      border: 1px solid rgba(205, 232, 224, 0.25);
+      color: #f4faf7; text-decoration: none;
       font-size: 0.78rem; font-weight: 600; cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
       transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
       white-space: nowrap;
     }
     .hud-pill:active { transform: scale(0.95); }
     .hud-pill.active {
-      background: linear-gradient(135deg, #d99152, #a8553b);
+      background: linear-gradient(135deg, #d99152, #9e5238);
       border-color: rgba(255, 238, 210, 0.62);
       color: #fff;
     }
@@ -56,10 +56,10 @@
     .hud-title {
       pointer-events: auto;
       padding: 7px 13px; border-radius: 999px;
-      background: rgba(28, 22, 18, 0.7);
-      border: 1px solid rgba(255, 228, 198, 0.2);
+      background: rgba(16, 24, 24, 0.72);
+      border: 1px solid rgba(205, 232, 224, 0.2);
       font-family: 'Playfair Display', serif;
-      font-size: 0.92rem; font-weight: 600; color: #ffebd2;
+      font-size: 0.92rem; font-weight: 600; color: #e8f5ef;
       white-space: nowrap;
     }
 
@@ -67,31 +67,32 @@
     .time-wrap {
       position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
       z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 5px;
-      max-width: calc(100vw - 20px);
+      max-width: calc(100vw - 16px);
     }
     .kalaw-clock {
       padding: 3px 11px; border-radius: 999px;
-      background: rgba(22, 17, 14, 0.74);
-      border: 1px solid rgba(255, 228, 198, 0.22);
-      font-size: 0.7rem; font-weight: 600; color: #ffebd2;
+      background: rgba(14, 22, 22, 0.76);
+      border: 1px solid rgba(205, 232, 224, 0.22);
+      font-size: 0.7rem; font-weight: 600; color: #e6f4ee;
       white-space: nowrap;
     }
     .time-bar {
       display: flex; align-items: center; gap: 3px;
       padding: 4px; border-radius: 999px;
-      background: rgba(26, 20, 16, 0.76);
-      border: 1px solid rgba(255, 228, 198, 0.2);
+      background: rgba(16, 24, 24, 0.78);
+      border: 1px solid rgba(205, 232, 224, 0.2);
+      flex-wrap: nowrap;
     }
     .time-btn {
-      border: none; background: transparent; color: rgba(255, 238, 216, 0.78);
-      padding: 5px 9px; border-radius: 999px;
-      font-family: inherit; font-size: 0.7rem; font-weight: 600;
+      border: none; background: transparent; color: rgba(230, 244, 238, 0.78);
+      padding: 5px 8px; border-radius: 999px;
+      font-family: inherit; font-size: 0.69rem; font-weight: 600;
       cursor: pointer; white-space: nowrap;
     }
     .time-btn.active {
-      background: rgba(255, 216, 158, 0.28);
-      color: #fff4e0;
-      border: 1px solid rgba(255, 222, 173, 0.45);
+      background: rgba(162, 214, 198, 0.26);
+      color: #f4fffb;
+      border: 1px solid rgba(190, 234, 220, 0.45);
     }
 
     /* Bottom Controls */
@@ -99,31 +100,31 @@
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
       z-index: 10; display: flex; align-items: center; gap: 6px;
       padding: 6px; border-radius: 999px;
-      background: rgba(26, 20, 16, 0.84);
-      border: 1px solid rgba(255, 228, 198, 0.24);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      background: rgba(16, 24, 24, 0.86);
+      border: 1px solid rgba(205, 232, 224, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
       max-width: calc(100vw - 20px);
     }
     .nav-btn {
-      border: none; background: transparent; color: rgba(255, 240, 224, 0.8);
+      border: none; background: transparent; color: rgba(235, 245, 240, 0.8);
       padding: 8px 12px; border-radius: 999px;
       font-family: inherit; font-size: 0.75rem; font-weight: 600;
       cursor: pointer; white-space: nowrap;
       transition: background 0.2s ease, color 0.2s ease;
     }
     .nav-btn.active {
-      background: linear-gradient(135deg, #c9864c, #7e4b30);
+      background: linear-gradient(135deg, #3c7d72, #234946);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(201, 134, 76, 0.36);
+      box-shadow: 0 4px 12px rgba(60, 125, 114, 0.36);
     }
 
     .hint-chip {
       position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
       z-index: 9; pointer-events: none;
       padding: 6px 13px; border-radius: 999px;
-      background: rgba(26, 20, 16, 0.72);
-      border: 1px solid rgba(255, 228, 198, 0.18);
-      font-size: 0.72rem; color: #f6e1c8;
+      background: rgba(14, 22, 22, 0.74);
+      border: 1px solid rgba(205, 232, 224, 0.18);
+      font-size: 0.72rem; color: #dceee7;
       white-space: nowrap; opacity: 0.92;
       transition: opacity 0.5s ease;
     }
@@ -132,9 +133,9 @@
     #toast {
       position: fixed; top: 132px; left: 50%; transform: translateX(-50%);
       z-index: 30; padding: 8px 15px; border-radius: 999px;
-      background: rgba(34, 24, 18, 0.94);
-      border: 1px solid rgba(255, 210, 160, 0.45);
-      color: #fff4e6; font-size: 0.78rem; font-weight: 600;
+      background: rgba(20, 30, 30, 0.95);
+      border: 1px solid rgba(190, 234, 220, 0.45);
+      color: #f4fffb; font-size: 0.78rem; font-weight: 600;
       opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
       max-width: 90vw; text-align: center;
     }
@@ -153,7 +154,7 @@
     </div>
   </div>
 
-  <!-- Live Kalaw Clock + Mood Switcher -->
+  <!-- Live Kalaw Clock + Mood & Rain Switcher -->
   <div class="time-wrap">
     <div id="kalaw-clock" class="kalaw-clock">ကလော --:-- • Auto</div>
     <div class="time-bar">
@@ -161,6 +162,7 @@
       <button class="time-btn" data-mood="morning" onclick="setMood('morning', true)">🌅 မနက်</button>
       <button class="time-btn" data-mood="sunset" onclick="setMood('sunset', true)">🌇 ဆည်းဆာ</button>
       <button class="time-btn" data-mood="night" onclick="setMood('night', true)">🌌 ည</button>
+      <button id="rain-btn" class="time-btn active" type="button" onclick="toggleRain()">🌧️ မိုး</button>
     </div>
   </div>
 
@@ -195,7 +197,6 @@
       const minute = mmt.getMinutes();
       const totalMins = hour * 60 + minute;
 
-      // Format 12-hour clock
       const ampm = hour >= 12 ? 'PM' : 'AM';
       const h12 = hour % 12 === 0 ? 12 : hour % 12;
       const timeText = `${String(h12).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${ampm}`;
@@ -213,6 +214,334 @@
       return { hour, minute, timeText, mood, label };
     }
 
+    // ---------- Procedural ASCII / Character-Art Kalaw Rain Lake Engine ----------
+    // Inspired by Python numpy procedural ASCII painting style ("Midnight Garden")
+    const AW = 820, AH = 360;
+    const asciiCanvas = document.createElement('canvas');
+    asciiCanvas.width = AW;
+    asciiCanvas.height = AH;
+    const actx = asciiCanvas.getContext('2d');
+    const SHORE_Y = 216;
+    const CABIN_X = 412, CABIN_Y = 205;
+    let currentMoodName = 'night';
+    let rainEnabled = true;
+
+    const ASCII_PALETTES = {
+      morning: {
+        skyTop: '#8ea9a8', skyBot: '#d9e3dc',
+        ridgeFar: '#6e8c89', ridgeMid: '#3d6358',
+        tree: '#1e3a31', treeHi: '#3d6858',
+        mist: 'rgba(236, 246, 242, 0.52)',
+        lakeTop: '#5b7e7a', lakeBot: '#1d3230',
+        cabinWall: '#4c382c', cabinRoof: '#251f1b',
+        winGlow: '#ffdf8e', winCore: '#fff7d1',
+        rain: 'rgba(225, 244, 240, 0.42)',
+        ripple: 'rgba(226, 246, 240, 0.48)',
+        glyph: 'rgba(218, 238, 230, 0.36)',
+        fish: '#e8954f'
+      },
+      sunset: {
+        skyTop: '#4c3b4c', skyBot: '#cf8c6b',
+        ridgeFar: '#664a55', ridgeMid: '#363b3f',
+        tree: '#1a2725', treeHi: '#3b4a42',
+        mist: 'rgba(255, 206, 178, 0.34)',
+        lakeTop: '#4d414b', lakeBot: '#141d20',
+        cabinWall: '#3b241d', cabinRoof: '#191210',
+        winGlow: '#ffbd5e', winCore: '#fff0b8',
+        rain: 'rgba(255, 224, 205, 0.38)',
+        ripple: 'rgba(255, 212, 185, 0.44)',
+        glyph: 'rgba(255, 210, 186, 0.28)',
+        fish: '#f29a56'
+      },
+      night: {
+        skyTop: '#0d1e21', skyBot: '#294442',
+        ridgeFar: '#1b3332', ridgeMid: '#122624',
+        tree: '#081412', treeHi: '#1c3b34',
+        mist: 'rgba(182, 214, 206, 0.26)',
+        lakeTop: '#162b2a', lakeBot: '#071111',
+        cabinWall: '#2b1e16', cabinRoof: '#0d0c0b',
+        winGlow: '#ffb955', winCore: '#fff0b3',
+        rain: 'rgba(195, 226, 218, 0.36)',
+        ripple: 'rgba(195, 228, 220, 0.44)',
+        glyph: 'rgba(168, 210, 198, 0.26)',
+        fish: '#f0b266'
+      }
+    };
+
+    // Pre-generate pine tree placements along shoreline
+    const pineTrees = [];
+    for (let x = 14; x < AW - 10; x += 18) {
+      if (Math.abs(x - CABIN_X) < 52) continue;
+      const distCenter = Math.abs(x - CABIN_X) / (AW * 0.5);
+      const h = 44 + distCenter * 92 + ((x * 37) % 34);
+      pineTrees.push({ x, h, w: 16 + (h * 0.24), shade: (x % 36 === 0) ? 1 : 0 });
+    }
+    // Tall framing pine boughs at left/right edges
+    const edgeTrees = [
+      { x: 26, h: 215, w: 58 }, { x: 74, h: 165, w: 46 },
+      { x: AW - 26, h: 210, w: 58 }, { x: AW - 78, h: 158, w: 44 }
+    ];
+
+    // Pre-generate rain particles & water ripples
+    const rainDrops = Array.from({ length: 115 }, () => ({
+      x: Math.random() * AW,
+      y: Math.random() * AH,
+      len: 10 + Math.random() * 14,
+      speed: 220 + Math.random() * 130
+    }));
+
+    const ripples = Array.from({ length: 9 }, (_, i) => ({
+      x: 90 + ((i * 79) % (AW - 180)),
+      y: SHORE_Y + 26 + ((i * 23) % (AH - SHORE_Y - 46)),
+      phase: i * 0.13
+    }));
+
+    // Subtle foreground ferns (ASCII foliage silhouette)
+    const fernClusters = [
+      { x: 64, side: 1 }, { x: 148, side: 1 },
+      { x: AW - 64, side: -1 }, { x: AW - 144, side: -1 }
+    ];
+
+    const ASCII_MIST_CHARS = ['.', '-', '~', '=', ' ', '·', '-'];
+    const ASCII_TREE_CHARS = ['^', '/', '\\', '|', '#', '*', '+'];
+
+    function drawPineAscii(x, baseY, h, w, color, hiColor) {
+      actx.fillStyle = color;
+      actx.beginPath();
+      actx.moveTo(x, baseY - h);
+      const tiers = Math.max(4, Math.floor(h / 20));
+      for (let i = 1; i <= tiers; i++) {
+        const ty = baseY - h + (h * i) / tiers;
+        const tw = w * (0.28 + (i / tiers) * 0.72);
+        actx.lineTo(x + tw * 0.55, ty - 6);
+        actx.lineTo(x + tw * 0.34, ty);
+      }
+      actx.lineTo(x + 4, baseY);
+      actx.lineTo(x - 4, baseY);
+      for (let i = tiers; i >= 1; i--) {
+        const ty = baseY - h + (h * i) / tiers;
+        const tw = w * (0.28 + (i / tiers) * 0.72);
+        actx.lineTo(x - tw * 0.34, ty);
+        actx.lineTo(x - tw * 0.55, ty - 6);
+      }
+      actx.closePath();
+      actx.fill();
+
+      // Delicate ASCII needle strokes inside the pine silhouette
+      actx.fillStyle = hiColor;
+      actx.font = 'bold 9px ui-monospace, Menlo, monospace';
+      actx.textAlign = 'center';
+      for (let i = 1; i < tiers; i++) {
+        const ty = baseY - h + (h * i) / tiers;
+        const ch = ASCII_TREE_CHARS[(Math.floor(x) + i) % ASCII_TREE_CHARS.length];
+        actx.fillText(ch, x - 3 + (i % 3) * 3, ty);
+      }
+    }
+
+    function drawAsciiKalaw(t) {
+      const p = ASCII_PALETTES[currentMoodName] || ASCII_PALETTES.night;
+
+      // 1. Sky Gradient
+      const skyG = actx.createLinearGradient(0, 0, 0, SHORE_Y);
+      skyG.addColorStop(0, p.skyTop);
+      skyG.addColorStop(1, p.skyBot);
+      actx.fillStyle = skyG;
+      actx.fillRect(0, 0, AW, SHORE_Y);
+
+      // Subtle poetic sky ASCII dot texture
+      actx.fillStyle = p.glyph;
+      actx.font = '9px ui-monospace, Menlo, monospace';
+      actx.textAlign = 'left';
+      for (let row = 18; row < SHORE_Y - 60; row += 22) {
+        const shift = (t * 8 + row) % 40;
+        for (let col = -shift; col < AW; col += 36) {
+          const ch = (row + Math.floor(col)) % 3 === 0 ? '.' : '·';
+          actx.fillText(ch, col, row);
+        }
+      }
+
+      // 2. Far Misty Mountain Ridge
+      actx.fillStyle = p.ridgeFar;
+      actx.beginPath();
+      actx.moveTo(0, SHORE_Y);
+      for (let x = 0; x <= AW; x += 18) {
+        const y = 104 + Math.sin(x * 0.008) * 28 + Math.cos(x * 0.017) * 14;
+        actx.lineTo(x, y);
+      }
+      actx.lineTo(AW, SHORE_Y);
+      actx.closePath();
+      actx.fill();
+
+      // Drifting Valley Mist ASCII Band #1
+      actx.fillStyle = p.mist;
+      actx.font = '11px ui-monospace, Menlo, monospace';
+      for (let i = 0; i < 48; i++) {
+        const mx = ((i * 29 + t * 14) % (AW + 100)) - 50;
+        const my = 148 + Math.sin(t * 0.5 + i) * 7 + (i % 3) * 11;
+        const ch = ASCII_MIST_CHARS[i % ASCII_MIST_CHARS.length];
+        actx.fillText(ch + ch, mx, my);
+      }
+
+      // 3. Mid Pine Ridge
+      actx.fillStyle = p.ridgeMid;
+      actx.beginPath();
+      actx.moveTo(0, SHORE_Y);
+      for (let x = 0; x <= AW; x += 16) {
+        const y = 144 + Math.cos(x * 0.009 + 1.2) * 22 + Math.sin(x * 0.022) * 9;
+        actx.lineTo(x, y);
+      }
+      actx.lineTo(AW, SHORE_Y);
+      actx.closePath();
+      actx.fill();
+
+      // 4. Pine Trees Row
+      for (const tr of pineTrees) {
+        drawPineAscii(tr.x, SHORE_Y + 2, tr.h, tr.w, p.tree, p.treeHi);
+      }
+
+      // 5. Cozy Glowing Kalaw Cabin on the Shore
+      const cx = CABIN_X, cy = CABIN_Y;
+      // Cabin aura glow
+      const aura = actx.createRadialGradient(cx, cy - 8, 4, cx, cy - 8, 66);
+      aura.addColorStop(0, p.winGlow);
+      aura.addColorStop(0.35, currentMoodName === 'night' ? 'rgba(255, 178, 72, 0.25)' : 'rgba(255, 214, 130, 0.16)');
+      aura.addColorStop(1, 'rgba(0,0,0,0)');
+      actx.fillStyle = aura;
+      actx.beginPath(); actx.arc(cx, cy - 8, 66, 0, Math.PI * 2); actx.fill();
+
+      // Cabin body & roof
+      actx.fillStyle = p.cabinWall;
+      actx.fillRect(cx - 24, cy - 16, 48, 28);
+      actx.fillStyle = p.cabinRoof;
+      actx.beginPath();
+      actx.moveTo(cx - 32, cy - 14);
+      actx.lineTo(cx, cy - 36);
+      actx.lineTo(cx + 32, cy - 14);
+      actx.closePath();
+      actx.fill();
+
+      // Glowing windows with subtle warm flicker
+      const flick = 0.88 + Math.sin(t * 4.5) * 0.12;
+      actx.globalAlpha = flick;
+      actx.fillStyle = p.winCore;
+      actx.fillRect(cx - 16, cy - 10, 10, 10);
+      actx.fillRect(cx + 6, cy - 10, 10, 10);
+      actx.fillRect(cx - 3, cy - 4, 6, 14);
+      actx.globalAlpha = 1;
+
+      // 6. Calm Misty Lake below Shoreline
+      const lkG = actx.createLinearGradient(0, SHORE_Y, 0, AH);
+      lkG.addColorStop(0, p.lakeTop);
+      lkG.addColorStop(1, p.lakeBot);
+      actx.fillStyle = lkG;
+      actx.fillRect(0, SHORE_Y, AW, AH - SHORE_Y);
+
+      // Soft shoreline reflection bands of trees
+      actx.fillStyle = 'rgba(10, 22, 20, 0.32)';
+      for (let x = 0; x < AW; x += 22) {
+        const rh = 24 + ((x * 13) % 36);
+        const sway = Math.sin(t * 1.4 + x * 0.05) * 4;
+        actx.fillRect(x + sway, SHORE_Y, 14, rh);
+      }
+
+      // Warm golden cabin reflection shimmering in lake
+      for (let y = SHORE_Y + 4; y < AH - 30; y += 6) {
+        const prog = (y - SHORE_Y) / (AH - SHORE_Y);
+        const spread = Math.sin(t * 3 + y * 0.3) * (4 + prog * 14);
+        const w = (18 - prog * 8) * flick;
+        actx.fillStyle = p.winGlow;
+        actx.globalAlpha = Math.max(0.05, (1 - prog) * 0.42);
+        actx.fillRect(cx + spread - w / 2, y, w, 3);
+      }
+      actx.globalAlpha = 1;
+
+      // Subtle glowing koi fish gliding slowly beneath water
+      const fishX = ((t * 22 + 260) % (AW + 120)) - 60;
+      const fishY = SHORE_Y + 86 + Math.sin(t * 0.9) * 14;
+      actx.fillStyle = p.fish;
+      actx.globalAlpha = currentMoodName === 'night' ? 0.55 : 0.35;
+      actx.beginPath();
+      actx.ellipse(fishX, fishY, 12, 4.2, Math.sin(t * 2.5) * 0.08, 0, Math.PI * 2);
+      actx.fill();
+      actx.globalAlpha = 1;
+
+      // ASCII water wave lines (`~` / `=`)
+      actx.fillStyle = p.glyph;
+      actx.font = '10px ui-monospace, Menlo, monospace';
+      for (let y = SHORE_Y + 14; y < AH - 10; y += 18) {
+        const drift = (t * 12 + y) % 50;
+        for (let x = -drift; x < AW; x += 52) {
+          actx.fillText(y % 36 === 0 ? '~ -' : '= ·', x, y);
+        }
+      }
+
+      // Expanding raindrop ripples on lake surface
+      if (rainEnabled) {
+        actx.strokeStyle = p.ripple;
+        for (const r of ripples) {
+          const cyc = (t * 0.38 + r.phase) % 1;
+          const radX = 6 + cyc * 34;
+          const radY = 2 + cyc * 9;
+          actx.lineWidth = 1.2;
+          actx.globalAlpha = (1 - cyc) * 0.65;
+          actx.beginPath();
+          actx.ellipse(r.x, r.y, radX, radY, 0, 0, Math.PI * 2);
+          actx.stroke();
+        }
+        actx.globalAlpha = 1;
+      }
+
+      // 7. Framing Tall Edge Pines
+      for (const et of edgeTrees) {
+        drawPineAscii(et.x, SHORE_Y + 12, et.h, et.w, p.tree, p.treeHi);
+      }
+
+      // 8. Soft Foreground Ferns (left & right bottom corners)
+      actx.strokeStyle = p.treeHi;
+      actx.lineWidth = 2;
+      for (const fc of fernClusters) {
+        for (let b = 0; b < 5; b++) {
+          const ang = -Math.PI / 2 + (b - 2) * 0.28 * fc.side;
+          const len = 38 + (b % 2) * 16;
+          actx.beginPath();
+          actx.moveTo(fc.x, AH);
+          actx.quadraticCurveTo(
+            fc.x + Math.cos(ang) * len * 0.55,
+            AH + Math.sin(ang) * len * 0.6,
+            fc.x + Math.cos(ang) * len,
+            AH + Math.sin(ang) * len
+          );
+          actx.stroke();
+        }
+      }
+
+      // 9. Slanted Gentle Falling Rain (`/` streaks)
+      if (rainEnabled) {
+        actx.strokeStyle = p.rain;
+        actx.lineWidth = 1;
+        for (const d of rainDrops) {
+          const ry = (d.y + t * d.speed) % AH;
+          const rx = (d.x - t * d.speed * 0.14 + AW * 10) % AW;
+          actx.beginPath();
+          actx.moveTo(rx, ry);
+          actx.lineTo(rx - 2.4, ry + d.len);
+          actx.stroke();
+        }
+      }
+
+      // 10. Subtle Corner Title Caption (like the Midnight Garden print)
+      actx.fillStyle = currentMoodName === 'morning' ? 'rgba(20, 42, 36, 0.72)' : 'rgba(218, 240, 232, 0.75)';
+      actx.font = 'bold 12px ui-monospace, Menlo, monospace';
+      actx.textAlign = 'left';
+      actx.fillText('KALAW MISTY LAKE', 22, 26);
+      actx.font = '10px ui-monospace, Menlo, monospace';
+      actx.globalAlpha = 0.7;
+      actx.fillText('PROCEDURAL ASCII VIEW', 22, 42);
+      actx.globalAlpha = 1;
+
+      asciiTex.needsUpdate = true;
+    }
+
     // ---------- Three.js Setup ----------
     const canvas = document.getElementById('balcony-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -221,44 +550,57 @@
     renderer.outputEncoding = THREE.sRGBEncoding;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xcabca8);
-    scene.fog = new THREE.FogExp2(0xd8cfc2, 0.018);
+    scene.background = new THREE.Color(0x0d1e21);
+    scene.fog = new THREE.FogExp2(0x132626, 0.016);
 
     const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 60);
     camera.position.set(0, 1.56, 0.9);
     camera.rotation.order = 'YXZ';
 
-    // Lighting
-    const hemi = new THREE.HemisphereLight(0xfff1dc, 0x5c4636, 0.92);
+    const hemi = new THREE.HemisphereLight(0xd9ece6, 0x3b2c22, 0.85);
     scene.add(hemi);
 
-    const sunLight = new THREE.DirectionalLight(0xffdfba, 0.85);
+    const sunLight = new THREE.DirectionalLight(0xffdfb8, 0.75);
     sunLight.position.set(-6, 8, -10);
     scene.add(sunLight);
 
-    const stringLightGlow = new THREE.PointLight(0xffca7a, 0.55, 10, 1.4);
+    const stringLightGlow = new THREE.PointLight(0xffca7a, 0.75, 10, 1.4);
     stringLightGlow.position.set(0, 2.55, -0.4);
     scene.add(stringLightGlow);
 
-    // ---------- Procedural Fallback Textures ----------
+    // ---------- Curved Panoramic Backdrop using Live ASCII Canvas ----------
+    const asciiTex = new THREE.CanvasTexture(asciiCanvas);
+    asciiTex.encoding = THREE.sRGBEncoding;
+    asciiTex.wrapS = THREE.RepeatWrapping;
+    asciiTex.repeat.x = -1;
+    asciiTex.offset.x = 1;
+
+    const panoMat = new THREE.MeshBasicMaterial({
+      map: asciiTex,
+      side: THREE.BackSide,
+      fog: false
+    });
+    const panoGeo = new THREE.CylinderGeometry(15.5, 15.5, 10.2, 48, 1, true, Math.PI * 0.32, Math.PI * 1.36);
+    const panoMesh = new THREE.Mesh(panoGeo, panoMat);
+    panoMesh.position.set(0, 2.25, 0);
+    scene.add(panoMesh);
+
+    drawAsciiKalaw(0);
+
+    // ---------- Balcony Deck & Furniture Textures ----------
     function makeWoodDeckTexture() {
       const c = document.createElement('canvas');
       c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#6c4932';
+      ctx.fillStyle = '#5f402c';
       ctx.fillRect(0, 0, 512, 512);
-      const planks = 10;
-      const ph = 512 / planks;
+      const planks = 10, ph = 512 / planks;
       for (let i = 0; i < planks; i++) {
-        const s = (Math.random() - 0.5) * 18;
-        ctx.fillStyle = `rgb(${112 + s}, ${76 + s * 0.7}, ${52 + s * 0.5})`;
+        const s = (Math.random() - 0.5) * 16;
+        ctx.fillStyle = `rgb(${98 + s}, ${66 + s * 0.7}, ${46 + s * 0.5})`;
         ctx.fillRect(0, i * ph, 512, ph - 3);
-        ctx.fillStyle = 'rgba(28, 16, 8, 0.55)';
+        ctx.fillStyle = 'rgba(20, 12, 8, 0.55)';
         ctx.fillRect(0, (i + 1) * ph - 3, 512, 3);
-        for (let g = 0; g < 16; g++) {
-          ctx.fillStyle = `rgba(60, 36, 20, ${Math.random() * 0.1})`;
-          ctx.fillRect(0, i * ph + Math.random() * ph, 512, 1.5);
-        }
       }
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -267,75 +609,11 @@
       return tex;
     }
 
-    function makeKalawFallbackTexture() {
-      const c = document.createElement('canvas');
-      c.width = 1024; c.height = 440;
-      const ctx = c.getContext('2d');
-      const g = ctx.createLinearGradient(0, 0, 0, 440);
-      g.addColorStop(0, '#eadfd0');
-      g.addColorStop(0.45, '#f2dfbe');
-      g.addColorStop(1, '#98a695');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 1024, 440);
-
-      ctx.fillStyle = '#9aa8a0';
-      ctx.beginPath(); ctx.moveTo(0, 440);
-      for (let x = 0; x <= 1024; x += 32) {
-        ctx.lineTo(x, 195 + Math.sin(x * 0.008) * 32 + Math.cos(x * 0.017) * 18);
-      }
-      ctx.lineTo(1024, 440); ctx.closePath(); ctx.fill();
-
-      const mg = ctx.createLinearGradient(0, 190, 0, 300);
-      mg.addColorStop(0, 'rgba(255,250,242,0.55)');
-      mg.addColorStop(1, 'rgba(255,250,242,0)');
-      ctx.fillStyle = mg; ctx.fillRect(0, 190, 1024, 110);
-
-      ctx.fillStyle = '#586f58';
-      ctx.beginPath(); ctx.moveTo(0, 440);
-      for (let x = 0; x <= 1024; x += 24) {
-        ctx.lineTo(x, 265 + Math.cos(x * 0.009) * 28 + Math.sin(x * 0.021) * 14);
-      }
-      ctx.lineTo(1024, 440); ctx.closePath(); ctx.fill();
-
-      ctx.fillStyle = '#334832';
-      for (let x = 10; x < 1024; x += 22) {
-        const th = 50 + Math.random() * 55;
-        const baseY = 335 + Math.sin(x * 0.02) * 18;
-        ctx.beginPath();
-        ctx.moveTo(x, baseY - th);
-        ctx.lineTo(x - 14, baseY);
-        ctx.lineTo(x + 14, baseY);
-        ctx.closePath(); ctx.fill();
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.encoding = THREE.sRGBEncoding;
-      return tex;
-    }
-
-    function makeMistTexture() {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 128;
-      const ctx = c.getContext('2d');
-      for (let i = 0; i < 16; i++) {
-        const x = 40 + Math.random() * 432;
-        const y = 38 + Math.random() * 56;
-        const r = 38 + Math.random() * 54;
-        const g = ctx.createRadialGradient(x, y, 4, x, y, r);
-        g.addColorStop(0, 'rgba(255, 250, 244, 0.36)');
-        g.addColorStop(1, 'rgba(255, 250, 244, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = THREE.RepeatWrapping;
-      return tex;
-    }
-
     function makePlaqueTexture(title, sub) {
       const c = document.createElement('canvas');
       c.width = 512; c.height = 140;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#241a15';
+      ctx.fillStyle = '#1b1d1c';
       ctx.fillRect(0, 0, 512, 140);
       ctx.strokeStyle = '#e7c18a';
       ctx.lineWidth = 7;
@@ -352,77 +630,18 @@
       return tex;
     }
 
-    // ---------- Curved Kalaw Panoramic Backdrop ----------
-    const panoMat = new THREE.MeshBasicMaterial({
-      map: makeKalawFallbackTexture(),
-      side: THREE.BackSide,
-      color: 0xffffff,
-      fog: false
-    });
-    const panoGeo = new THREE.CylinderGeometry(16, 16, 10.6, 48, 1, true, Math.PI * 0.32, Math.PI * 1.36);
-    const panoMesh = new THREE.Mesh(panoGeo, panoMat);
-    panoMesh.position.set(0, 2.35, 0);
-    scene.add(panoMesh);
-
-    const texLoader = new THREE.TextureLoader();
-    texLoader.load(
-      'her/kalaw-view.jpg',
-      (tex) => {
-        tex.encoding = THREE.sRGBEncoding;
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.repeat.x = -1;
-        tex.offset.x = 1;
-        panoMat.map = tex;
-        panoMat.needsUpdate = true;
-      },
-      undefined,
-      () => {}
-    );
-
-    // Subtle Night Stars (visible only in Night mood)
-    const starGeo = new THREE.BufferGeometry();
-    const starPts = [];
-    for (let i = 0; i < 120; i++) {
-      const ang = Math.PI * (0.52 + Math.random() * 0.96);
-      const r = 14.5;
-      starPts.push(Math.sin(ang) * r, 3.2 + Math.random() * 3.8, Math.cos(ang) * r);
-    }
-    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
-    const starMat = new THREE.PointsMaterial({ color: 0xfff5de, size: 0.12, transparent: true, opacity: 0, fog: false });
-    const stars = new THREE.Points(starGeo, starMat);
-    scene.add(stars);
-
-    // Soft Drifting Valley Mist Layers outside the railing
-    const mistTex = makeMistTexture();
-    const mistLayers = [];
-    [
-      { z: -4.2, y: 1.45, w: 16, h: 2.3, opacity: 0.42, speed: 0.012 },
-      { z: -6.8, y: 2.0,  w: 22, h: 3.1, opacity: 0.32, speed: -0.008 },
-      { z: -9.5, y: 1.0,  w: 26, h: 2.8, opacity: 0.28, speed: 0.006 }
-    ].forEach(cfg => {
-      const m = new THREE.Mesh(
-        new THREE.PlaneGeometry(cfg.w, cfg.h),
-        new THREE.MeshBasicMaterial({ map: mistTex.clone(), transparent: true, opacity: cfg.opacity, depthWrite: false, fog: false })
-      );
-      m.material.map.needsUpdate = true;
-      m.position.set(0, cfg.y, cfg.z);
-      m.userData.speed = cfg.speed;
-      scene.add(m);
-      mistLayers.push(m);
-    });
-
     // ---------- Shared Materials ----------
     const deckMat = new THREE.MeshLambertMaterial({ map: makeWoodDeckTexture() });
-    const teakMat = new THREE.MeshLambertMaterial({ color: 0x523422 });
-    const darkTeakMat = new THREE.MeshLambertMaterial({ color: 0x3a2417 });
-    const wallPlasterMat = new THREE.MeshLambertMaterial({ color: 0xe6d6c3 });
-    const cushionMat = new THREE.MeshLambertMaterial({ color: 0xeadcd0 });
+    const teakMat = new THREE.MeshLambertMaterial({ color: 0x4c3020 });
+    const darkTeakMat = new THREE.MeshLambertMaterial({ color: 0x332015 });
+    const wallPlasterMat = new THREE.MeshLambertMaterial({ color: 0xdfd0bf });
+    const cushionMat = new THREE.MeshLambertMaterial({ color: 0xe6d8cc });
     const brassMat = new THREE.MeshLambertMaterial({ color: 0xdab26b });
-    const potMat = new THREE.MeshLambertMaterial({ color: 0xb66343 });
-    const leafMat = new THREE.MeshLambertMaterial({ color: 0x456b46 });
-    const bloomMat = new THREE.MeshLambertMaterial({ color: 0xe87a90 });
+    const potMat = new THREE.MeshLambertMaterial({ color: 0xa65a3c });
+    const leafMat = new THREE.MeshLambertMaterial({ color: 0x3c613e });
+    const bloomMat = new THREE.MeshLambertMaterial({ color: 0xe0748a });
 
-    // ---------- Balcony Structure (6.8m wide x 3.6m deep) ----------
+    // ---------- Balcony Structure ----------
     const BW = 6.8, BD = 3.6, BH = 3.2;
 
     const deck = new THREE.Mesh(new THREE.BoxGeometry(BW, 0.14, BD), deckMat);
@@ -478,14 +697,14 @@
       wire.position.set(bx, by + (sag + 0.12) / 2, -BD / 2 + 0.16);
       scene.add(wire);
 
-      const bm = new THREE.MeshBasicMaterial({ color: 0xffe4a8 });
+      const bm = new THREE.MeshBasicMaterial({ color: 0xffd580 });
       bulbMats.push(bm);
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), bm);
       bulb.position.set(bx, by, -BD / 2 + 0.16);
       scene.add(bulb);
     }
 
-    // ---------- Terracotta Flower Pots & Lush Plants ----------
+    // Terracotta Pots
     function addFlowerPot(x, y, z, scale = 1, hasBlooms = true) {
       const g = new THREE.Group();
       g.position.set(x, y, z);
@@ -512,7 +731,7 @@
     addFlowerPot(1.9, 0, -1.32, 0.95, true);
     addFlowerPot(-0.9, 1.04, -BD / 2 + 0.08, 0.62, true);
 
-    // ---------- Cozy Coffee Table, 2 Wooden Chairs & Steaming Mugs ----------
+    // Coffee Table, Steaming Mugs & Properly Facing Armchairs
     const coffeeGroup = new THREE.Group();
     coffeeGroup.position.set(1.25, 0, -0.58);
 
@@ -526,9 +745,8 @@
     cFoot.position.y = 0.025;
     coffeeGroup.add(cFoot);
 
-    const mugPositions = [[-0.16, 0.08], [0.16, -0.06]];
     const steamPuffs = [];
-    mugPositions.forEach(([mx, mz]) => {
+    [[-0.16, 0.08], [0.16, -0.06]].forEach(([mx, mz]) => {
       const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.046, 0.1, 12), new THREE.MeshLambertMaterial({ color: 0xfff3e8 }));
       mug.position.set(mx, 0.695, mz);
       coffeeGroup.add(mug);
@@ -576,10 +794,9 @@
     }
     addArmchair(-0.82, 0.12, -Math.PI * 0.36);
     addArmchair(0.84, 0.06, Math.PI * 0.36);
-
     scene.add(coffeeGroup);
 
-    // ---------- Rear Wall (Back to Living Room) ----------
+    // Rear Wall (Back to Living Room)
     const interactables = [];
     const rearWall = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), wallPlasterMat);
     rearWall.rotation.y = Math.PI;
@@ -590,10 +807,7 @@
     doorGroup.position.set(0, 0, BD / 2 - 0.04);
     doorGroup.rotation.y = Math.PI;
 
-    const glassPanel = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.15, 2.38),
-      new THREE.MeshBasicMaterial({ color: 0x2c1f1a })
-    );
+    const glassPanel = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 2.38), new THREE.MeshBasicMaterial({ color: 0x2c1f1a }));
     glassPanel.position.set(0, 1.24, 0.01);
     glassPanel.userData.onClick = () => { window.location.href = 'living-room.html'; };
     doorGroup.add(glassPanel);
@@ -635,32 +849,29 @@
     let autoMoodEnabled = true;
     const MOODS = {
       morning: {
-        bg: 0xcabca8, fog: 0xd8cfc2, fogDens: 0.018,
-        panoTint: 0xffffff, sun: 0xffdfba, sunInt: 0.85,
-        hemiSky: 0xfff1dc, hemiGround: 0x5c4636, hemiInt: 0.92,
-        bulb: 0xffe8b8, glowInt: 0.45, mistOp: 0.42, starOp: 0
+        bg: 0x8ea9a8, fog: 0xaabdb8, fogDens: 0.015,
+        sun: 0xfff0d4, sunInt: 0.9, hemiSky: 0xe6f2ee, hemiGround: 0x4c3a2b, hemiInt: 0.95,
+        bulb: 0xffe8b8, glowInt: 0.42
       },
       sunset: {
-        bg: 0x8f5d52, fog: 0xb67a62, fogDens: 0.02,
-        panoTint: 0xffbf92, sun: 0xff9a62, sunInt: 0.95,
-        hemiSky: 0xffc69a, hemiGround: 0x4b2f24, hemiInt: 0.78,
-        bulb: 0xffd27d, glowInt: 0.78, mistOp: 0.34, starOp: 0.12
+        bg: 0x4c3b4c, fog: 0x7c534c, fogDens: 0.018,
+        sun: 0xffa66e, sunInt: 0.9, hemiSky: 0xffc69a, hemiGround: 0x3b261d, hemiInt: 0.78,
+        bulb: 0xffd27d, glowInt: 0.78
       },
       night: {
-        bg: 0x0d1222, fog: 0x161d33, fogDens: 0.026,
-        panoTint: 0x354469, sun: 0x8cb4ff, sunInt: 0.32,
-        hemiSky: 0x394b78, hemiGround: 0x1e1612, hemiInt: 0.46,
-        bulb: 0xffcc6b, glowInt: 1.15, mistOp: 0.22, starOp: 0.9
+        bg: 0x0d1e21, fog: 0x132626, fogDens: 0.022,
+        sun: 0x8ab8b0, sunInt: 0.35, hemiSky: 0x365c58, hemiGround: 0x1b1512, hemiInt: 0.56,
+        bulb: 0xffcc6b, glowInt: 1.15
       }
     };
 
     function setMood(name, isManual = false) {
       if (isManual) autoMoodEnabled = false;
-      const m = MOODS[name] || MOODS.morning;
+      currentMoodName = MOODS[name] ? name : 'night';
+      const m = MOODS[currentMoodName];
       scene.background.setHex(m.bg);
       scene.fog.color.setHex(m.fog);
       scene.fog.density = m.fogDens;
-      panoMat.color.setHex(m.panoTint);
       sunLight.color.setHex(m.sun);
       sunLight.intensity = m.sunInt;
       hemi.color.setHex(m.hemiSky);
@@ -668,24 +879,19 @@
       hemi.intensity = m.hemiInt;
       stringLightGlow.intensity = m.glowInt;
       bulbMats.forEach(bm => bm.color.setHex(m.bulb));
-      mistLayers.forEach((ml, idx) => {
-        ml.material.opacity = m.mistOp * (1 - idx * 0.22);
-      });
-      starMat.opacity = m.starOp;
+      drawAsciiKalaw(performance.now() * 0.001);
 
-      const activeBtn = autoMoodEnabled ? 'auto' : name;
-      document.querySelectorAll('.time-btn').forEach(b => {
+      const activeBtn = autoMoodEnabled ? 'auto' : currentMoodName;
+      document.querySelectorAll('.time-btn[data-mood]').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-mood') === activeBtn);
       });
     }
 
     function syncKalawClockAndMood() {
       const info = getKalawTimeInfo();
-      const clockEl = document.getElementById('kalaw-clock');
-      clockEl.textContent = `ကလော ${info.timeText} • ${info.label}${autoMoodEnabled ? '' : ' (Manual)'}`;
-      if (autoMoodEnabled) {
-        setMood(info.mood, false);
-      }
+      document.getElementById('kalaw-clock').textContent =
+        `ကလော ${info.timeText} • ${info.label}${autoMoodEnabled ? '' : ' (Manual)'}`;
+      if (autoMoodEnabled) setMood(info.mood, false);
     }
 
     function enableAutoMood() {
@@ -695,13 +901,19 @@
       showToast(`🔄 ကလောအချိန် (${info.timeText} — ${info.label}) အတိုင်း ချိန်ပြီးပါပြီ`);
     }
 
-    // Apply real Kalaw time immediately on load & re-check every 60s
+    function toggleRain() {
+      rainEnabled = !rainEnabled;
+      document.getElementById('rain-btn').classList.toggle('active', rainEnabled);
+      showToast(rainEnabled ? '🌧️ မိုးဖွဲလေး ဖွင့်လိုက်ပါပြီ' : '☁️ မိုးတိတ်သွားပါပြီ', 1800);
+      drawAsciiKalaw(performance.now() * 0.001);
+    }
+
     syncKalawClockAndMood();
     setInterval(syncKalawClockAndMood, 60000);
 
     // ---------- Camera Look-Around, Zoom & Tap ----------
-    let yaw = -0.06, pitch = 0.01;
-    let targetYaw = -0.06, targetPitch = 0.01;
+    let yaw = -0.04, pitch = 0.01;
+    let targetYaw = -0.04, targetPitch = 0.01;
     let fov = 62, targetFov = 62;
     let isZoomed = false;
     let isDragging = false;
@@ -785,6 +997,7 @@
     });
 
     // ---------- Animation Loop ----------
+    let lastAsciiDraw = 0;
     function animate(now) {
       requestAnimationFrame(animate);
       const t = now * 0.001;
@@ -800,10 +1013,13 @@
         camera.updateProjectionMatrix();
       }
 
-      for (const m of mistLayers) {
-        m.material.map.offset.x += m.userData.speed * 0.016;
+      // Redraw ASCII Kalaw rain lake ~12fps so 3D camera stays buttery smooth on Android
+      if (now - lastAsciiDraw > 85) {
+        drawAsciiKalaw(t);
+        lastAsciiDraw = now;
       }
 
+      // Rising coffee steam
       for (const p of steamPuffs) {
         const cycle = (t * 0.35 + p.userData.phase) % 1;
         p.position.set(
