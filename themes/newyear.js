@@ -1,11 +1,11 @@
 /* =========================================================
    Her' World — New Year 2027 Fireworks & Dual-TZ Celebration
    File: themes/newyear.js
-   - Atmospheric launching sky rockets + gold confetti
-   - Interactive firework burst on button/screen tap or click
+   - Boosted atmospheric sky rockets + gold confetti + tap bursts
    - Dual Timezone Countdown: Japan (JST UTC+9) & Myanmar (MMT UTC+6:30)
-   - Final 5m Dramatic Mode (05:00 -> 10..9..8.. + vibrate + midnight barrage)
-   - 2026 "One Word" Story Capsule + 2027 Sky Lantern wish release
+   - Final 5m Dramatic Mode (05:00 -> 10..9..8.. + vibrate + barrage)
+   - 2026 "One Word" Story Capsule (locked until 2027 hits)
+   - 2027 Sky Lantern (locked until 2027 hits, 10 lines -> 10 lanterns at once)
    - Test mode: add ?test=ny to URL to preview final 18s countdown
    ========================================================= */
 (function () {
@@ -13,7 +13,7 @@
   window.__herWorldNewYearLoaded = true;
 
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
-  const PALETTE = ['#ffe694', '#f5c542', '#fde8b8', '#f4b6a0', '#ff85c0', '#7dd3fc', '#ffffff'];
+  const PALETTE = ['#ffe694', '#f5c542', '#fde8b8', '#f4b6a0', '#ff85c0', '#7dd3fc', '#c084fc', '#ffffff'];
 
   const ZONES = [
     {
@@ -23,7 +23,7 @@
       targetUtcMs: Date.UTC(2026, 11, 31, 15, 0, 0), // 2027-01-01 00:00 JST
       notiBody: 'ဂျပန်မှာ နှစ်သစ်ကူးဖို့ ၅ မိနစ်ပဲ လိုတော့တယ်! အတူ countdown လုပ်ကြမယ် 🇯🇵✨',
       heading: 'Happy New Year 2027 🇯🇵',
-      sub: 'ဂျပန်စံတော်ချိန် နှစ်သစ်ကူးပါပြီ! ခဏနေ မြန်မာနှစ်သစ်ကူး ဆက်စောင့်ကြမယ်နော် 💖'
+      sub: 'ဂျပန်စံတော်ချိန် နှစ်သစ်ကူးပါပြီ! အမှတ်တရစာစုနဲ့ မီးပုံးပျံ ၁၀ လုံး ပွင့်ပါပြီ 💖'
     },
     {
       id: 'mm',
@@ -63,8 +63,14 @@
   const testStartMs = Date.now();
   const TEST_DURATION_MS = 18 * 1000;
   let celebrationBoostUntil = 0;
+  let testUnlocked = false;
 
-  // ---------- Inject Extra Styles (Dramatic, Capsule, Lantern, Dual Clocks) ----------
+  function isNewYearUnlocked() {
+    if (TEST_MODE) return testUnlocked;
+    return Date.now() >= ZONES[0].targetUtcMs;
+  }
+
+  // ---------- Inject Styles ----------
   const style = document.createElement('style');
   style.textContent = `
     #ny27-clock-pill {
@@ -83,30 +89,45 @@
       width: 46px; height: 46px; border-radius: 999px; border: 1px solid rgba(255,214,234,0.45);
       background: rgba(34,12,28,0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       color: #ffe4f1; font-size: 20px; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45); cursor: pointer; transition: transform 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); cursor: pointer; position: relative; transition: transform 0.2s ease;
     }
     .ny27-fab:active { transform: scale(0.92); }
+    .ny27-fab-lock {
+      position: absolute; right: -2px; bottom: -2px; font-size: 11px;
+      background: #1d0d1a; border: 1px solid rgba(255,214,234,0.4); border-radius: 999px;
+      width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;
+    }
+    .ny27-fab.is-open .ny27-fab-lock { display: none; }
+
+    #ny27-toast {
+      position: fixed; bottom: 144px; left: 50%; transform: translateX(-50%) translateY(10px);
+      z-index: 9999; padding: 9px 16px; border-radius: 999px; font-size: 12px;
+      background: rgba(24,10,22,0.92); border: 1px solid rgba(255,195,224,0.45);
+      color: #ffe8f2; box-shadow: 0 12px 28px rgba(0,0,0,0.55); opacity: 0; pointer-events: none;
+      transition: all 0.22s ease; white-space: nowrap; font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
+    }
+    #ny27-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     #ny27-lantern-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9992; overflow: hidden; }
     .ny27-lantern {
-      position: fixed; bottom: -110px; width: 58px; display: flex; flex-direction: column; align-items: center;
-      animation: ny27Float 13s linear forwards;
+      position: fixed; bottom: -120px; width: 64px; display: flex; flex-direction: column; align-items: center;
+      animation: ny27Float var(--dur, 13s) ease-in-out var(--delay, 0s) forwards;
     }
     .ny27-lantern-body {
-      width: 46px; height: 60px; border-radius: 16px 16px 10px 10px;
-      background: radial-gradient(circle at 50% 68%, #fff6c2 0%, #ffb347 45%, #d95d24 100%);
-      box-shadow: 0 0 26px rgba(255,180,71,0.82), inset 0 -6px 12px rgba(255,255,255,0.65);
+      width: 44px; height: 58px; border-radius: 16px 16px 10px 10px;
+      background: radial-gradient(circle at 50% 68%, #fff8cc 0%, #ffb347 45%, #d95d24 100%);
+      box-shadow: 0 0 26px rgba(255,180,71,0.85), inset 0 -6px 12px rgba(255,255,255,0.68);
     }
     .ny27-lantern-msg {
-      margin-top: 6px; font-size: 10px; max-width: 112px; text-align: center;
-      color: #ffecc4; text-shadow: 0 2px 6px rgba(0,0,0,0.85); white-space: nowrap;
-      overflow: hidden; text-overflow: ellipsis;
+      margin-top: 6px; font-size: 10px; max-width: 118px; text-align: center; line-height: 1.25;
+      color: #fff0cc; text-shadow: 0 2px 6px rgba(0,0,0,0.92); word-break: break-word;
     }
     @keyframes ny27Float {
-      0% { transform: translate(0, 0) scale(0.85); opacity: 0; }
-      10% { opacity: 1; }
-      50% { transform: translate(18px, -55vh) scale(0.96); }
-      100% { transform: translate(-14px, -118vh) scale(0.62); opacity: 0; }
+      0% { transform: translate(0, 0) scale(0.84); opacity: 0; }
+      8% { opacity: 1; }
+      38% { transform: translate(var(--swayA, 16px), -38vh) scale(0.95); }
+      72% { transform: translate(var(--swayB, -16px), -78vh) scale(0.82); }
+      100% { transform: translate(var(--swayA, 12px), -122vh) scale(0.6); opacity: 0; }
     }
 
     #ny27-dramatic {
@@ -131,7 +152,7 @@
     #ny27-celebrate {
       position: fixed; inset: 0; z-index: 9995; display: none;
       align-items: center; justify-content: center; flex-direction: column;
-      background: radial-gradient(circle at center, rgba(30,8,24,0.48), rgba(8,2,10,0.74));
+      background: radial-gradient(circle at center, rgba(30,8,24,0.44), rgba(8,2,10,0.72));
       text-align: center; padding: 24px; color: #fdeef5;
       font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
     }
@@ -145,14 +166,14 @@
 
     .ny27-modal {
       position: fixed; inset: 0; z-index: 9996; display: none;
-      align-items: center; justify-content: center; padding: 18px; color: #fdeef5;
-      background: rgba(10,4,10,0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      align-items: center; justify-content: center; padding: 16px; color: #fdeef5;
+      background: rgba(10,4,10,0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
     }
     .ny27-modal.show { display: flex; }
     .ny27-card {
-      width: 100%; max-width: 360px; border-radius: 26px; padding: 20px;
-      background: linear-gradient(160deg, rgba(58,20,46,0.94), rgba(22,8,18,0.96));
+      width: 100%; max-width: 376px; max-height: 86vh; overflow-y: auto; border-radius: 26px; padding: 20px;
+      background: linear-gradient(160deg, rgba(58,20,46,0.95), rgba(22,8,18,0.97));
       border: 1px solid rgba(255,204,228,0.34); box-shadow: 0 24px 60px rgba(0,0,0,0.65); position: relative;
     }
     .ny27-bars { display: flex; gap: 5px; margin-bottom: 18px; }
@@ -166,8 +187,16 @@
     .ny27-close {
       position: absolute; top: 14px; right: 14px; width: 30px; height: 30px;
       border-radius: 999px; border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(0,0,0,0.25); color: #fff; cursor: pointer;
+      background: rgba(0,0,0,0.28); color: #fff; cursor: pointer;
     }
+    .ny27-wish-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+    .ny27-wish-row { display: flex; align-items: center; gap: 8px; }
+    .ny27-wish-idx { width: 20px; font-size: 11px; color: #fde68a; font-weight: 700; text-align: right; flex-shrink: 0; }
+    .ny27-wish-input {
+      flex: 1; border-radius: 12px; padding: 8px 10px; border: 1px solid rgba(255,210,232,0.28);
+      background: rgba(0,0,0,0.3); color: #fff; font-size: 12.5px; outline: none; font-family: inherit;
+    }
+    .ny27-wish-input:focus { border-color: #ff99c8; }
   `;
   document.head.appendChild(style);
 
@@ -187,13 +216,10 @@
 
   let W = 0, H = 0;
   function resize() {
-    W = window.innerWidth;
-    H = window.innerHeight;
+    W = window.innerWidth; H = window.innerHeight;
     [bgCanvas, clickCanvas].forEach((c) => {
-      c.width = Math.floor(W * DPR);
-      c.height = Math.floor(H * DPR);
-      c.style.width = W + 'px';
-      c.style.height = H + 'px';
+      c.width = Math.floor(W * DPR); c.height = Math.floor(H * DPR);
+      c.style.width = W + 'px'; c.style.height = H + 'px';
     });
     bgCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
     clickCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -202,22 +228,18 @@
   window.addEventListener('resize', resize);
 
   // ---------- Gold Confetti ----------
-  const confetti = Array.from({ length: 28 }, () => ({
-    x: Math.random() * W,
-    y: Math.random() * H,
-    w: Math.random() * 4.5 + 2,
-    h: Math.random() * 2.5 + 1.5,
-    vy: Math.random() * 0.65 + 0.3,
-    vx: (Math.random() - 0.5) * 0.4,
-    angle: Math.random() * Math.PI * 2,
-    spin: (Math.random() - 0.5) * 0.045,
-    color: PALETTE[Math.floor(Math.random() * 5)],
-    alpha: Math.random() * 0.42 + 0.25
+  const confetti = Array.from({ length: 42 }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    w: Math.random() * 4.5 + 2, h: Math.random() * 2.5 + 1.5,
+    vy: Math.random() * 0.72 + 0.3, vx: (Math.random() - 0.5) * 0.42,
+    angle: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.05,
+    color: PALETTE[Math.floor(Math.random() * 6)],
+    alpha: Math.random() * 0.45 + 0.25
   }));
 
-  // ---------- Background Rockets & Bursts ----------
+  // ---------- Boosted Sky Rockets & Bursts ----------
   let rockets = [], bgSparks = [], bgRings = [];
-  let nextRocketAt = performance.now() + 500;
+  let nextRocketAt = performance.now() + 300;
 
   function pickColor(excludeWhite) {
     const max = excludeWhite ? PALETTE.length - 1 : PALETTE.length;
@@ -225,53 +247,51 @@
   }
 
   function launchRocket() {
-    const startX = W * (0.14 + Math.random() * 0.72);
-    const targetY = H * (0.12 + Math.random() * 0.34);
-    const color = pickColor(true);
+    const startX = W * (0.08 + Math.random() * 0.84);
+    const targetY = H * (0.1 + Math.random() * 0.4);
     rockets.push({
       x: startX, y: H + 12,
-      vx: (Math.random() - 0.5) * 1.4,
-      vy: -(6.8 + Math.random() * 2.6),
-      targetY, color, trail: []
+      vx: (Math.random() - 0.5) * 1.6,
+      vy: -(7.2 + Math.random() * 2.8),
+      targetY, color: pickColor(true), trail: []
     });
   }
 
   function explodeSky(x, y, color, big) {
-    const count = big ? 54 : 38;
+    const count = big ? 72 : 52;
     const secondColor = pickColor(false);
-    bgRings.push({ x, y, r: 4, maxR: (big ? 68 : 48) + Math.random() * 24, life: 1, color });
+    bgRings.push({ x, y, r: 4, maxR: (big ? 86 : 62) + Math.random() * 28, life: 1, color });
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
-      const spd = 1.6 + Math.random() * (big ? 4.1 : 3.1);
+      const spd = 1.7 + Math.random() * (big ? 4.8 : 3.8);
       bgSparks.push({
         x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        life: 1, decay: 0.01 + Math.random() * 0.008,
-        size: 1.5 + Math.random() * (big ? 2.2 : 1.6),
+        life: 1, decay: 0.009 + Math.random() * 0.008,
+        size: 1.6 + Math.random() * (big ? 2.4 : 1.9),
         color: i % 3 === 0 ? secondColor : color,
         twinkle: Math.random() * Math.PI * 2
       });
     }
-    if (bgSparks.length > 360) bgSparks = bgSparks.slice(bgSparks.length - 360);
+    if (bgSparks.length > 650) bgSparks = bgSparks.slice(bgSparks.length - 650);
   }
 
   // ---------- Foreground Click / Tap Firework Bursts ----------
   let clickSparks = [], clickRings = [];
   function spawnTapBurst(x, y, isButton, big) {
-    const primary = pickColor(true);
-    const secondary = pickColor(false);
-    const count = big ? 48 : isButton ? 28 : 18;
-    clickRings.push({ x, y, r: 3, maxR: big ? 64 : isButton ? 44 : 28, life: 1, color: primary });
+    const primary = pickColor(true), secondary = pickColor(false);
+    const count = big ? 62 : isButton ? 34 : 22;
+    clickRings.push({ x, y, r: 3, maxR: big ? 78 : isButton ? 50 : 34, life: 1, color: primary });
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-      const spd = (big ? 2.2 : isButton ? 1.9 : 1.3) + Math.random() * (big ? 4.4 : isButton ? 3.2 : 2.1);
+      const spd = (big ? 2.4 : isButton ? 2.0 : 1.4) + Math.random() * (big ? 4.8 : isButton ? 3.5 : 2.3);
       clickSparks.push({
         x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.4,
-        life: 1, decay: (big ? 0.014 : 0.02) + Math.random() * 0.014,
-        size: 1.8 + Math.random() * (big ? 2.6 : 2),
+        life: 1, decay: (big ? 0.013 : 0.019) + Math.random() * 0.012,
+        size: 1.8 + Math.random() * (big ? 2.8 : 2.1),
         color: i % 2 === 0 ? primary : secondary
       });
     }
-    if (clickSparks.length > 280) clickSparks = clickSparks.slice(clickSparks.length - 280);
+    if (clickSparks.length > 420) clickSparks = clickSparks.slice(clickSparks.length - 420);
   }
 
   document.addEventListener('pointerdown', (e) => {
@@ -285,43 +305,33 @@
     bgCtx.clearRect(0, 0, W, H);
 
     for (const c of confetti) {
-      c.y += c.vy;
-      c.x += c.vx + Math.sin(now * 0.001 + c.angle) * 0.14;
-      c.angle += c.spin;
+      c.y += c.vy; c.x += c.vx + Math.sin(now * 0.001 + c.angle) * 0.14; c.angle += c.spin;
       if (c.y > H + 12) { c.y = -10; c.x = Math.random() * W; }
-      if (c.x > W + 12) c.x = -10;
-      if (c.x < -12) c.x = W + 10;
-
-      bgCtx.save();
-      bgCtx.translate(c.x, c.y);
-      bgCtx.rotate(c.angle);
-      bgCtx.globalAlpha = c.alpha;
-      bgCtx.fillStyle = c.color;
-      bgCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
-      bgCtx.restore();
+      if (c.x > W + 12) c.x = -10; if (c.x < -12) c.x = W + 10;
+      bgCtx.save(); bgCtx.translate(c.x, c.y); bgCtx.rotate(c.angle);
+      bgCtx.globalAlpha = c.alpha; bgCtx.fillStyle = c.color;
+      bgCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); bgCtx.restore();
     }
 
     const boosted = Date.now() < celebrationBoostUntil;
     if (now >= nextRocketAt) {
       launchRocket();
-      if (boosted || Math.random() < 0.35) setTimeout(launchRocket, 260);
-      nextRocketAt = now + (boosted ? 480 + Math.random() * 420 : 2200 + Math.random() * 2400);
+      setTimeout(launchRocket, 180);
+      if (boosted || Math.random() < 0.65) setTimeout(launchRocket, 360);
+      if (boosted) setTimeout(launchRocket, 520);
+      nextRocketAt = now + (boosted ? 360 + Math.random() * 280 : 1150 + Math.random() * 950);
     }
 
     const nextRockets = [];
     for (const r of rockets) {
       r.trail.push({ x: r.x, y: r.y });
-      if (r.trail.length > 10) r.trail.shift();
+      if (r.trail.length > 11) r.trail.shift();
       r.x += r.vx; r.y += r.vy; r.vy += 0.06;
 
       for (let i = 0; i < r.trail.length; i++) {
-        const pt = r.trail[i];
-        const t = (i + 1) / r.trail.length;
-        bgCtx.save();
-        bgCtx.globalAlpha = t * 0.55;
-        bgCtx.fillStyle = r.color;
-        bgCtx.beginPath(); bgCtx.arc(pt.x, pt.y, 1.2 + t * 1.4, 0, Math.PI * 2); bgCtx.fill();
-        bgCtx.restore();
+        const pt = r.trail[i], t = (i + 1) / r.trail.length;
+        bgCtx.save(); bgCtx.globalAlpha = t * 0.58; bgCtx.fillStyle = r.color;
+        bgCtx.beginPath(); bgCtx.arc(pt.x, pt.y, 1.3 + t * 1.5, 0, Math.PI * 2); bgCtx.fill(); bgCtx.restore();
       }
       if (r.y <= r.targetY || r.vy >= -0.8) explodeSky(r.x, r.y, r.color, boosted);
       else nextRockets.push(r);
@@ -330,9 +340,9 @@
 
     const nextBgRings = [];
     for (const ring of bgRings) {
-      ring.r += (ring.maxR - ring.r) * 0.1; ring.life -= 0.032;
+      ring.r += (ring.maxR - ring.r) * 0.1; ring.life -= 0.028;
       if (ring.life > 0) {
-        bgCtx.save(); bgCtx.globalAlpha = ring.life * 0.32; bgCtx.strokeStyle = ring.color; bgCtx.lineWidth = 1.6;
+        bgCtx.save(); bgCtx.globalAlpha = ring.life * 0.36; bgCtx.strokeStyle = ring.color; bgCtx.lineWidth = 1.8;
         bgCtx.beginPath(); bgCtx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2); bgCtx.stroke(); bgCtx.restore();
         nextBgRings.push(ring);
       }
@@ -341,10 +351,10 @@
 
     const nextBgSparks = [];
     for (const s of bgSparks) {
-      s.x += s.vx; s.y += s.vy; s.vy += 0.034; s.vx *= 0.978; s.vy *= 0.978; s.life -= s.decay;
+      s.x += s.vx; s.y += s.vy; s.vy += 0.032; s.vx *= 0.978; s.vy *= 0.978; s.life -= s.decay;
       if (s.life > 0) {
         const twinkle = 0.72 + Math.sin(now * 0.018 + s.twinkle) * 0.28;
-        bgCtx.save(); bgCtx.globalAlpha = s.life * 0.8 * twinkle; bgCtx.fillStyle = s.color;
+        bgCtx.save(); bgCtx.globalAlpha = s.life * 0.85 * twinkle; bgCtx.fillStyle = s.color;
         bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.size * Math.max(0.45, s.life), 0, Math.PI * 2); bgCtx.fill(); bgCtx.restore();
         nextBgSparks.push(s);
       }
@@ -354,9 +364,9 @@
     clickCtx.clearRect(0, 0, W, H);
     const nextClickRings = [];
     for (const ring of clickRings) {
-      ring.r += (ring.maxR - ring.r) * 0.16; ring.life -= 0.045;
+      ring.r += (ring.maxR - ring.r) * 0.16; ring.life -= 0.042;
       if (ring.life > 0) {
-        clickCtx.save(); clickCtx.globalAlpha = ring.life * 0.65; clickCtx.strokeStyle = ring.color; clickCtx.lineWidth = 2;
+        clickCtx.save(); clickCtx.globalAlpha = ring.life * 0.7; clickCtx.strokeStyle = ring.color; clickCtx.lineWidth = 2.2;
         clickCtx.beginPath(); clickCtx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2); clickCtx.stroke(); clickCtx.restore();
         nextClickRings.push(ring);
       }
@@ -378,7 +388,14 @@
   }
   requestAnimationFrame(animate);
 
-  // ---------- 3) UI Overlays (Clocks, Badge, Dock, Dramatic, Celebrate, Modals) ----------
+  // ---------- 3) UI Overlays ----------
+  const wishRowsHtml = Array.from({ length: 10 }, (_, i) => `
+    <div class="ny27-wish-row">
+      <span class="ny27-wish-idx">${i + 1}.</span>
+      <input class="ny27-wish-input" id="ny27-wish-${i}" type="text" maxlength="60" placeholder="ဆုတောင်း ${i + 1}..." />
+    </div>
+  `).join('');
+
   const ui = document.createElement('div');
   ui.innerHTML = `
     <div id="ny27-clock-pill">
@@ -387,11 +404,12 @@
       <span class="ny27-clk" id="ny27-clk-mm">🇲🇲 <span id="ny27-time-mm">--:--</span></span>
     </div>
 
+    <div id="ny27-toast"></div>
     <div id="ny27-lantern-layer"></div>
 
     <div id="ny27-dock">
-      <button class="ny27-fab" id="ny27-btn-capsule" title="2026 Capsule">✨</button>
-      <button class="ny27-fab" id="ny27-btn-lantern" title="မီးပုံးပျံ လွှတ်မယ်">🏮</button>
+      <button class="ny27-fab" id="ny27-btn-capsule" title="2026 Capsule">✨<span class="ny27-fab-lock">🔒</span></button>
+      <button class="ny27-fab" id="ny27-btn-lantern" title="မီးပုံးပျံ ၁၀ လုံး လွှတ်မယ်">🏮<span class="ny27-fab-lock">🔒</span></button>
     </div>
 
     <div id="ny27-dramatic">
@@ -404,7 +422,8 @@
       <h1 id="ny27-cel-title">Happy New Year 2027!</h1>
       <p id="ny27-cel-sub" style="font-size:14px;opacity:0.92;max-width:300px;line-height:1.6;margin:0 0 20px;"></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-        <button class="ny27-btn" id="ny27-cel-lantern">🏮 မီးပုံးပျံ လွှတ်မယ်</button>
+        <button class="ny27-btn" id="ny27-cel-capsule">✨ အမှတ်တရစာစု</button>
+        <button class="ny27-btn" id="ny27-cel-lantern">🏮 မီးပုံးပျံ ၁၀ လုံး</button>
         <button id="ny27-cel-close" style="padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.3);background:transparent;color:#fde8f2;font-size:13px;cursor:pointer;">ပိတ်မယ်</button>
       </div>
     </div>
@@ -425,16 +444,31 @@
     <div class="ny27-modal" id="ny27-lantern-modal">
       <div class="ny27-card">
         <button class="ny27-close" id="ny27-lantern-close">✕</button>
-        <h3 style="margin:0 0 6px;font-size:18px;font-weight:700;">🏮 2027 Sky Lantern</h3>
-        <p style="margin:0 0 14px;font-size:12px;opacity:0.8;">နှစ်သစ်ဆုတောင်းလေး ရေးပြီး ကောင်းကင်ပေါ် လွှတ်လိုက်ပါ</p>
-        <textarea id="ny27-lantern-input" rows="3" maxlength="90" placeholder="ဥပမာ - 2027 မှာ အတူကလောသွားကြမယ်..." style="width:100%;border-radius:14px;padding:10px 12px;border:1px solid rgba(255,210,232,0.3);background:rgba(0,0,0,0.28);color:#fff;font-size:13px;outline:none;resize:none;"></textarea>
-        <button class="ny27-btn" id="ny27-lantern-send" style="width:100%;margin-top:12px;">✨ လွှတ်မယ်</button>
+        <h3 style="margin:0 0 4px;font-size:18px;font-weight:700;">🏮 2027 Sky Lantern (၁၀ လုံး)</h3>
+        <p style="margin:0 0 12px;font-size:12px;opacity:0.82;">စာ ၁၀ ကြောင်းအထိ ရေးပြီး တပြိုင်နက် မီးပုံးပျံ ၁၀ လုံး လွှတ်လိုက်ပါ</p>
+        <div class="ny27-wish-list">${wishRowsHtml}</div>
+        <button class="ny27-btn" id="ny27-lantern-send" style="width:100%;">✨ မီးပုံးပျံ ၁၀ လုံးလုံး လွှတ်မယ်</button>
       </div>
     </div>
   `;
   document.body.appendChild(ui);
 
-  // Story Capsule logic
+  const toastEl = document.getElementById('ny27-toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+  }
+
+  function syncLockIcons() {
+    const open = isNewYearUnlocked();
+    document.getElementById('ny27-btn-capsule').classList.toggle('is-open', open);
+    document.getElementById('ny27-btn-lantern').classList.toggle('is-open', open);
+  }
+
+  // Story Capsule (locked until New Year)
   let capIdx = 0;
   const capModal = document.getElementById('ny27-capsule-modal');
   function renderCapsule() {
@@ -445,36 +479,69 @@
     document.getElementById('ny27-cap-title').textContent = c.title;
     document.getElementById('ny27-cap-body').textContent = c.body;
   }
-  document.getElementById('ny27-btn-capsule').onclick = () => { capIdx = 0; renderCapsule(); capModal.classList.add('show'); };
+  function openCapsule() {
+    if (!isNewYearUnlocked()) {
+      showToast('🔒 နှစ်သစ်ကူးမှ အမှတ်တရစာစု ဖတ်လို့ရပါမယ်');
+      return;
+    }
+    capIdx = 0; renderCapsule(); capModal.classList.add('show');
+  }
+  document.getElementById('ny27-btn-capsule').onclick = openCapsule;
+  document.getElementById('ny27-cel-capsule').onclick = () => {
+    document.getElementById('ny27-celebrate').classList.remove('show');
+    openCapsule();
+  };
   document.getElementById('ny27-capsule-close').onclick = (e) => { e.stopPropagation(); capModal.classList.remove('show'); };
   document.getElementById('ny27-capsule-card').onclick = () => {
     if (capIdx < CAPSULE_CARDS.length - 1) { capIdx++; renderCapsule(); }
     else { capModal.classList.remove('show'); }
   };
 
-  // Sky Lantern logic
+  // Sky Lantern (locked until New Year, 10 lines -> 10 lanterns simultaneously)
   const lanternModal = document.getElementById('ny27-lantern-modal');
   const lanternLayer = document.getElementById('ny27-lantern-layer');
-  function releaseLantern(text) {
+  function releaseLantern(text, idx) {
     const el = document.createElement('div');
     el.className = 'ny27-lantern';
-    el.style.left = (12 + Math.random() * 72) + 'vw';
+    // Evenly spread 10 lanterns horizontally across screen with slight jitter
+    const leftVw = 3 + idx * 8.6 + (Math.random() - 0.5) * 3.2;
+    el.style.left = Math.max(1, Math.min(82, leftVw)) + 'vw';
+    el.style.setProperty('--delay', (idx * 0.14 + Math.random() * 0.12).toFixed(2) + 's');
+    el.style.setProperty('--dur', (11.5 + Math.random() * 3.2).toFixed(2) + 's');
+    el.style.setProperty('--swayA', (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 14) + 'px');
+    el.style.setProperty('--swayB', (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 14) + 'px');
     el.innerHTML = `<div class="ny27-lantern-body"></div><div class="ny27-lantern-msg">${text.replace(/</g, '&lt;')}</div>`;
     lanternLayer.appendChild(el);
-    setTimeout(() => el.remove(), 13500);
+    setTimeout(() => el.remove(), 16500);
   }
-  document.getElementById('ny27-btn-lantern').onclick = () => lanternModal.classList.add('show');
-  document.getElementById('ny27-cel-lantern').onclick = () => lanternModal.classList.add('show');
+  function openLantern() {
+    if (!isNewYearUnlocked()) {
+      showToast('🔒 နှစ်သစ်ရောက်မှ မီးပုံးပျံ လွှတ်လို့ရပါမယ်');
+      return;
+    }
+    lanternModal.classList.add('show');
+  }
+  document.getElementById('ny27-btn-lantern').onclick = openLantern;
+  document.getElementById('ny27-cel-lantern').onclick = () => {
+    document.getElementById('ny27-celebrate').classList.remove('show');
+    openLantern();
+  };
   document.getElementById('ny27-lantern-close').onclick = () => lanternModal.classList.remove('show');
   document.getElementById('ny27-lantern-send').onclick = () => {
-    const inp = document.getElementById('ny27-lantern-input');
-    const txt = (inp.value || 'Happy New Year 2027 ✨').trim();
-    inp.value = '';
+    const wishes = [];
+    for (let i = 0; i < 10; i++) {
+      const inp = document.getElementById(`ny27-wish-${i}`);
+      const val = (inp.value || '').trim();
+      wishes.push(val || '2027 ✨');
+      inp.value = '';
+    }
     lanternModal.classList.remove('show');
-    releaseLantern(txt);
+    wishes.forEach((txt, i) => releaseLantern(txt, i));
+    if (navigator.vibrate) navigator.vibrate([60, 40, 80]);
+    showToast('🏮 မီးပုံးပျံ ၁၀ လုံး လွှတ်တင်လိုက်ပါပြီ!');
     try {
       const saved = JSON.parse(localStorage.getItem('ny27_wishes') || '[]');
-      saved.push({ text: txt, at: new Date().toISOString() });
+      saved.push({ wishes, at: new Date().toISOString() });
       localStorage.setItem('ny27_wishes', JSON.stringify(saved));
     } catch {}
   };
@@ -525,6 +592,7 @@
     const z = getActiveZone(nowMs);
     document.getElementById('ny27-clk-jp').classList.toggle('active', z.id === 'jp');
     document.getElementById('ny27-clk-mm').classList.toggle('active', z.id === 'mm');
+    syncLockIcons();
 
     const labelEl = document.getElementById('ny-cd-label');
     const timeEl = document.getElementById('ny-cd-time');
@@ -575,18 +643,20 @@
       }
     }
 
-    // Midnight Celebration!
+    // Midnight Celebration & Unlock!
     if (remSec <= 0 && !st.celebrated && (TEST_MODE || diff > -60000)) {
       st.celebrated = true;
+      if (TEST_MODE) testUnlocked = true;
+      syncLockIcons();
       dramaticEl.classList.remove('show');
       document.getElementById('ny27-cel-title').textContent = z.heading;
       document.getElementById('ny27-cel-sub').textContent = z.sub;
       celebrateEl.classList.add('show');
-      celebrationBoostUntil = Date.now() + 25000;
-      for (let i = 0; i < 5; i++) {
+      celebrationBoostUntil = Date.now() + 45000;
+      for (let i = 0; i < 8; i++) {
         setTimeout(() => {
-          spawnTapBurst(W * (0.18 + Math.random() * 0.64), H * (0.18 + Math.random() * 0.36), true, true);
-        }, i * 240);
+          spawnTapBurst(W * (0.12 + Math.random() * 0.76), H * (0.14 + Math.random() * 0.42), true, true);
+        }, i * 210);
       }
       if (navigator.vibrate) navigator.vibrate([120, 60, 120, 60, 260]);
     }
