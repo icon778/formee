@@ -2,10 +2,13 @@
    Her' World — New Year 2027 Fireworks & Dual-TZ Celebration
    File: themes/newyear.js
    - Ultra-colorful multi-tone fireworks + confetti + tap bursts
+   - Double-tap anywhere -> Heart-shaped (❤️) firework burst!
    - Web Audio API firework sound + vibration for 1 minute at midnight
    - Dual Timezone: Japan (JST UTC+9) & Myanmar (MMT UTC+6:30)
    - Guided 3-step flow at midnight:
      1) Fireworks + Celebrate -> 2) 2026 Capsule -> 3) 10 Sky Lanterns
+   - Saves 10 wishes to GitHub (wishes-2027.json via /api/wishes)
+     + localStorage backup + Download / Copy JSON buttons
    - Test mode: add ?test=ny to URL to preview final 18s countdown
    ========================================================= */
 (function () {
@@ -18,6 +21,7 @@
     '#22d3ee', '#a78bfa', '#c084fc', '#4ade80', '#fb7185',
     '#ff9f43', '#ffffff'
   ];
+  const HEART_PALETTE = ['#ff4fa3', '#ff75b5', '#fb7185', '#fda4af', '#ffe4e6', '#fde68a'];
 
   const ZONES = [
     {
@@ -66,7 +70,7 @@
   const TEST_MODE = new URLSearchParams(location.search).get('test') === 'ny';
   const testStartMs = Date.now();
   const TEST_DURATION_MS = 18 * 1000;
-  const FX_DURATION_MS = 60 * 1000; // Sound & vibration active window: 1 minute
+  const FX_DURATION_MS = 60 * 1000; // Sound & vibration: 1 minute
 
   let celebrationBoostUntil = 0;
   let fxActiveUntil = 0;
@@ -266,6 +270,10 @@
       padding: 11px 20px; border-radius: 999px; border: none; font-weight: 700; font-size: 13px;
       background: linear-gradient(135deg, #ff7bb8, #f59e0b); color: #1b0b15; cursor: pointer;
     }
+    .ny27-btn-ghost {
+      padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,214,234,0.34);
+      background: rgba(255,255,255,0.06); color: #ffe4f1; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
     .ny27-close {
       position: absolute; top: 14px; right: 14px; width: 30px; height: 30px;
       border-radius: 999px; border: 1px solid rgba(255,255,255,0.25);
@@ -279,6 +287,10 @@
       background: rgba(0,0,0,0.3); color: #fff; font-size: 12.5px; outline: none; font-family: inherit;
     }
     .ny27-wish-input:focus { border-color: #ff99c8; }
+    .ny27-json-bar {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,214,234,0.18);
+      display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+    }
   `;
   document.head.appendChild(style);
 
@@ -289,7 +301,7 @@
   document.body.appendChild(bgCanvas);
   const bgCtx = bgCanvas.getContext('2d');
 
-  // ---------- Canvas 2: Foreground Tap / Click Button Fireworks ----------
+  // ---------- Canvas 2: Foreground Tap / Double-Tap Heart Fireworks ----------
   const clickCanvas = document.createElement('canvas');
   clickCanvas.id = 'ny-click-fx';
   clickCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998';
@@ -341,9 +353,7 @@
 
   function explodeSky(x, y, color, big) {
     const count = big ? 76 : 54;
-    const colA = pickColor(true);
-    const colB = pickColor(true);
-    const colC = pickColor(false);
+    const colA = pickColor(true), colB = pickColor(true), colC = pickColor(false);
     bgRings.push({ x, y, r: 4, maxR: (big ? 92 : 66) + Math.random() * 28, life: 1, color: colA });
     bgRings.push({ x, y, r: 2, maxR: (big ? 54 : 38) + Math.random() * 18, life: 1, color: colB });
 
@@ -355,8 +365,7 @@
         x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
         life: 1, decay: 0.009 + Math.random() * 0.008,
         size: 1.7 + Math.random() * (big ? 2.5 : 2.0),
-        color: sparkColor,
-        twinkle: Math.random() * Math.PI * 2
+        color: sparkColor, twinkle: Math.random() * Math.PI * 2
       });
     }
     if (bgSparks.length > 720) bgSparks = bgSparks.slice(bgSparks.length - 720);
@@ -365,7 +374,7 @@
     vibrateBurst(big);
   }
 
-  // ---------- Foreground Click / Tap Firework Bursts ----------
+  // ---------- Foreground Click & Double-Tap Heart Firework Bursts ----------
   let clickSparks = [], clickRings = [];
   function spawnTapBurst(x, y, isButton, big) {
     const col1 = pickColor(true), col2 = pickColor(true), col3 = pickColor(false);
@@ -378,15 +387,53 @@
         x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.4,
         life: 1, decay: (big ? 0.013 : 0.019) + Math.random() * 0.012,
         size: 1.8 + Math.random() * (big ? 2.8 : 2.2),
-        color: i % 3 === 0 ? col1 : i % 3 === 1 ? col2 : col3
+        color: i % 3 === 0 ? col1 : i % 3 === 1 ? col2 : col3,
+        heart: false
       });
     }
-    if (clickSparks.length > 460) clickSparks = clickSparks.slice(clickSparks.length - 460);
+    if (clickSparks.length > 520) clickSparks = clickSparks.slice(clickSparks.length - 520);
     playFireworkSound(big);
     vibrateBurst(big);
   }
 
+  function spawnHeartBurst(x, y) {
+    const count = 48;
+    const scale = 0.28 + Math.random() * 0.08;
+    clickRings.push({ x, y, r: 4, maxR: 72, life: 1, color: '#ff4fa3' });
+    for (let i = 0; i < count; i++) {
+      const t = (Math.PI * 2 * i) / count;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      const jitter = 0.92 + Math.random() * 0.16;
+      clickSparks.push({
+        x, y,
+        vx: hx * scale * jitter,
+        vy: hy * scale * jitter,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.006,
+        size: 2.3 + Math.random() * 1.4,
+        color: HEART_PALETTE[i % HEART_PALETTE.length],
+        heart: true
+      });
+    }
+    if (clickSparks.length > 560) clickSparks = clickSparks.slice(clickSparks.length - 560);
+    playFireworkSound(true);
+    if (isFxWindowActive() && navigator.vibrate) navigator.vibrate([30, 35, 50]);
+  }
+
+  let lastTapAt = 0, lastTapX = 0, lastTapY = 0;
   document.addEventListener('pointerdown', (e) => {
+    const nowMs = Date.now();
+    const dist = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY);
+    if (nowMs - lastTapAt < 320 && dist < 44) {
+      spawnHeartBurst(e.clientX, e.clientY);
+      lastTapAt = 0;
+      return;
+    }
+    lastTapAt = nowMs;
+    lastTapX = e.clientX;
+    lastTapY = e.clientY;
+
     const target = e.target;
     const isButton = !!(target && target.closest && target.closest('button, a, [role="button"], .btn, input[type="submit"]'));
     spawnTapBurst(e.clientX, e.clientY, isButton, false);
@@ -467,7 +514,13 @@
 
     const nextClickSparks = [];
     for (const s of clickSparks) {
-      s.x += s.vx; s.y += s.vy; s.vy += 0.07; s.vx *= 0.955; s.vy *= 0.955; s.life -= s.decay;
+      s.x += s.vx; s.y += s.vy;
+      if (s.heart) {
+        s.vy += 0.018; s.vx *= 0.965; s.vy *= 0.965;
+      } else {
+        s.vy += 0.07; s.vx *= 0.955; s.vy *= 0.955;
+      }
+      s.life -= s.decay;
       if (s.life > 0) {
         clickCtx.save(); clickCtx.globalAlpha = s.life; clickCtx.fillStyle = s.color;
         clickCtx.beginPath(); clickCtx.arc(s.x, s.y, s.size * Math.max(0.4, s.life), 0, Math.PI * 2); clickCtx.fill(); clickCtx.restore();
@@ -513,7 +566,8 @@
 
     <div id="ny27-celebrate">
       <h1 id="ny27-cel-title">Happy New Year 2027!</h1>
-      <p id="ny27-cel-sub" style="font-size:14px;opacity:0.92;max-width:300px;line-height:1.6;margin:0 0 22px;"></p>
+      <p id="ny27-cel-sub" style="font-size:14px;opacity:0.92;max-width:300px;line-height:1.6;margin:0 0 8px;"></p>
+      <p style="font-size:12px;color:#fda4af;margin:0 0 20px;">💡 Screen ကို နှစ်ချက်တို့ရင် အသည်းပုံ မီးပန်းပွင့်မယ် ❤️</p>
       <button class="ny27-btn" id="ny27-cel-next">✨ အမှတ်တရစာစု ဖတ်မယ် →</button>
       <button id="ny27-cel-close" style="margin-top:12px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:transparent;color:#fde8f2;font-size:12px;cursor:pointer;">ခဏပိတ်ထားမယ်</button>
     </div>
@@ -535,9 +589,13 @@
       <div class="ny27-card">
         <button class="ny27-close" id="ny27-lantern-close">✕</button>
         <h3 style="margin:0 0 4px;font-size:18px;font-weight:700;">🏮 2027 Sky Lantern (၁၀ လုံး)</h3>
-        <p style="margin:0 0 12px;font-size:12px;opacity:0.82;">စာ ၁၀ ကြောင်းအထိ ရေးပြီး တပြိုင်နက် မီးပုံးပျံ ၁၀ လုံး လွှတ်လိုက်ပါ</p>
+        <p style="margin:0 0 12px;font-size:12px;opacity:0.82;">စာ ၁၀ ကြောင်းအထိ ရေးပြီး တပြိုင်နက် မီးပုံးပျံ ၁၀ လုံး လွှတ်လိုက်ပါ (GitHub wishes-2027.json ထဲ အလိုအလျောက် သိမ်းပါမယ်)</p>
         <div class="ny27-wish-list">${wishRowsHtml}</div>
         <button class="ny27-btn" id="ny27-lantern-send" style="width:100%;">✨ မီးပုံးပျံ ၁၀ လုံးလုံး လွှတ်မယ်</button>
+        <div class="ny27-json-bar">
+          <button class="ny27-btn-ghost" id="ny27-wish-dl">📥 wishes-2027.json ဒေါင်းမယ်</button>
+          <button class="ny27-btn-ghost" id="ny27-wish-copy">📋 JSON ကူးမယ်</button>
+        </div>
       </div>
     </div>
   `;
@@ -549,8 +607,41 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
   }
+
+  // Wishes JSON helpers
+  function getSavedWishesJson() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('ny27_wishes') || '[]');
+      return JSON.stringify(saved, null, 2);
+    } catch {
+      return '[]';
+    }
+  }
+  function downloadWishesJson() {
+    const json = getSavedWishesJson();
+    if (json === '[]') { showToast('သိမ်းထားတဲ့ ဆုတောင်းစာ မရှိသေးပါဘူး'); return; }
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'wishes-2027.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('📥 wishes-2027.json ဒေါင်းလိုက်ပါပြီ!');
+  }
+  document.getElementById('ny27-wish-dl').onclick = downloadWishesJson;
+  document.getElementById('ny27-wish-copy').onclick = () => {
+    const json = getSavedWishesJson();
+    if (json === '[]') { showToast('သိမ်းထားတဲ့ ဆုတောင်းစာ မရှိသေးပါဘူး'); return; }
+    navigator.clipboard.writeText(json).then(
+      () => showToast('📋 JSON ကို ကူးပြီးပါပြီ!'),
+      () => showToast('ကူးလို့မရပါ — ဒေါင်းမယ်ကိုနှိပ်ပါ')
+    );
+  };
 
   // Sound toggle (turning ON starts a fresh 1-minute sound+vibrate window)
   const soundBtn = document.getElementById('ny27-btn-sound');
@@ -611,7 +702,7 @@
     }
   };
 
-  // Step 3: Sky Lanterns (10 lines -> 10 lanterns released at once)
+  // Step 3: Sky Lanterns (10 lines -> 10 lanterns + GitHub API commit + localStorage backup)
   const lanternModal = document.getElementById('ny27-lantern-modal');
   const lanternLayer = document.getElementById('ny27-lantern-layer');
   function releaseLantern(text, idx) {
@@ -649,12 +740,27 @@
     fxActiveUntil = Math.max(fxActiveUntil, Date.now() + FX_DURATION_MS);
     wishes.forEach((txt, i) => releaseLantern(txt, i));
     if (navigator.vibrate) navigator.vibrate([60, 40, 80, 40, 120]);
-    showToast('🏮 မီးပုံးပျံ ၁၀ လုံး လွှတ်တင်လိုက်ပါပြီ!');
+
+    // Save locally as backup
     try {
       const saved = JSON.parse(localStorage.getItem('ny27_wishes') || '[]');
-      saved.push({ wishes, at: new Date().toISOString() });
+      saved.push({ year: 2027, date: new Date().toISOString(), wishes });
       localStorage.setItem('ny27_wishes', JSON.stringify(saved));
     } catch {}
+
+    // Commit directly to GitHub wishes-2027.json via Vercel serverless /api/wishes
+    showToast('🏮 မီးပုံးပျံ ၁၀ လုံး လွှတ်ပြီး GitHub မှာ သိမ်းနေပါတယ်...');
+    fetch('/api/wishes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ wishes })
+    })
+      .then((r) =>
+        r.ok
+          ? showToast('✅ ဆုတောင်း ၁၀ ခု GitHub wishes-2027.json ထဲ သိမ်းပြီးပါပြီ!')
+          : showToast('⚠️ localStorage မှာပဲ သိမ်းထားပါတယ်')
+      )
+      .catch(() => showToast('⚠️ localStorage မှာပဲ သိမ်းထားပါတယ်'));
   };
 
   // ---------- 4) Original Countdown Badge (Dual Timezone: JP -> MM) ----------
@@ -754,7 +860,7 @@
       }
     }
 
-    // Midnight Celebration: 1-minute sound & vibration window + fireworks barrage + unlock!
+    // Midnight Celebration: 1-minute sound & vibration + barrage + heart bursts + unlock!
     if (remSec <= 0 && !st.celebrated && (TEST_MODE || diff > -60000)) {
       st.celebrated = true;
       if (TEST_MODE) testUnlocked = true;
@@ -763,13 +869,14 @@
       document.getElementById('ny27-cel-title').textContent = z.heading;
       document.getElementById('ny27-cel-sub').textContent = z.sub;
       celebrateEl.classList.add('show');
-      fxActiveUntil = Date.now() + FX_DURATION_MS;           // 1 minute sound & vibrate
-      celebrationBoostUntil = Date.now() + FX_DURATION_MS;   // 1 minute big fireworks barrage
-      for (let i = 0; i < 8; i++) {
+      fxActiveUntil = Date.now() + FX_DURATION_MS;
+      celebrationBoostUntil = Date.now() + FX_DURATION_MS;
+      for (let i = 0; i < 6; i++) {
         setTimeout(() => {
           spawnTapBurst(W * (0.12 + Math.random() * 0.76), H * (0.14 + Math.random() * 0.42), true, true);
         }, i * 220);
       }
+      setTimeout(() => spawnHeartBurst(W * 0.5, H * 0.28), 700);
       if (navigator.vibrate) navigator.vibrate([120, 60, 120, 60, 260]);
     }
   }
