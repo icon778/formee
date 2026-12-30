@@ -2,7 +2,7 @@
    Her' World — New Year 2027 Fireworks & Dual-TZ Celebration
    File: themes/newyear.js
    - Ultra-colorful multi-tone fireworks + confetti + tap bursts
-   - Web Audio API synthesized firework pop/boom + vibrate on burst
+   - Web Audio API firework sound + vibration for 1 minute at midnight
    - Dual Timezone: Japan (JST UTC+9) & Myanmar (MMT UTC+6:30)
    - Guided 3-step flow at midnight:
      1) Fireworks + Celebrate -> 2) 2026 Capsule -> 3) 10 Sky Lanterns
@@ -66,7 +66,10 @@
   const TEST_MODE = new URLSearchParams(location.search).get('test') === 'ny';
   const testStartMs = Date.now();
   const TEST_DURATION_MS = 18 * 1000;
+  const FX_DURATION_MS = 60 * 1000; // Sound & vibration active window: 1 minute
+
   let celebrationBoostUntil = 0;
+  let fxActiveUntil = 0;
   let testUnlocked = false;
   let lastVibAt = 0;
   let lastSoundAt = 0;
@@ -86,8 +89,12 @@
   }
   document.addEventListener('pointerdown', unlockAudio, { passive: true });
 
+  function isFxWindowActive() {
+    return Date.now() < fxActiveUntil;
+  }
+
   function playFireworkSound(big) {
-    if (!soundEnabled || !audioCtx || audioCtx.state !== 'running') return;
+    if (!soundEnabled || !isFxWindowActive() || !audioCtx || audioCtx.state !== 'running') return;
     const nowMs = performance.now();
     if (nowMs - lastSoundAt < 140) return;
     lastSoundAt = nowMs;
@@ -103,7 +110,6 @@
       data[i] = (Math.random() * 2 - 1) * env;
     }
 
-    // Low boom thump
     const src = audioCtx.createBufferSource();
     src.buffer = buffer;
     const filter = audioCtx.createBiquadFilter();
@@ -120,7 +126,6 @@
     gain.connect(audioCtx.destination);
     src.start(t);
 
-    // Subtle crisp crackle pop
     const pop = audioCtx.createOscillator();
     const popGain = audioCtx.createGain();
     pop.type = 'triangle';
@@ -135,7 +140,7 @@
   }
 
   function vibrateBurst(big) {
-    if (!navigator.vibrate) return;
+    if (!navigator.vibrate || !isFxWindowActive()) return;
     const nowMs = performance.now();
     if (nowMs - lastVibAt < (big ? 160 : 220)) return;
     lastVibAt = nowMs;
@@ -475,7 +480,7 @@
   }
   requestAnimationFrame(animate);
 
-  // ---------- 3) UI Overlays (Guided 3-Step Flow) ----------
+  // ---------- 3) UI Overlays ----------
   const wishRowsHtml = Array.from({ length: 10 }, (_, i) => `
     <div class="ny27-wish-row">
       <span class="ny27-wish-idx">${i + 1}.</span>
@@ -495,7 +500,7 @@
     <div id="ny27-lantern-layer"></div>
 
     <div id="ny27-dock">
-      <button class="ny27-fab" id="ny27-btn-sound" title="အသံဖွင့်/ပိတ်">🔊</button>
+      <button class="ny27-fab" id="ny27-btn-sound" title="အသံဖွင့်/ပိတ် (1 min)">🔊</button>
       <button class="ny27-fab" id="ny27-btn-capsule" title="2026 Capsule">✨<span class="ny27-fab-lock">🔒</span></button>
       <button class="ny27-fab" id="ny27-btn-lantern" title="မီးပုံးပျံ ၁၀ လုံး လွှတ်မယ်">🏮<span class="ny27-fab-lock">🔒</span></button>
     </div>
@@ -506,7 +511,6 @@
       <button id="ny27-dramatic-min" style="margin-top:18px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:#fde8f2;font-size:12px;pointer-events:auto;cursor:pointer;">ပိတ်ထားမယ်</button>
     </div>
 
-    <!-- Step 1: Celebration Fireworks -->
     <div id="ny27-celebrate">
       <h1 id="ny27-cel-title">Happy New Year 2027!</h1>
       <p id="ny27-cel-sub" style="font-size:14px;opacity:0.92;max-width:300px;line-height:1.6;margin:0 0 22px;"></p>
@@ -514,7 +518,6 @@
       <button id="ny27-cel-close" style="margin-top:12px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:transparent;color:#fde8f2;font-size:12px;cursor:pointer;">ခဏပိတ်ထားမယ်</button>
     </div>
 
-    <!-- Step 2: 2026 Story Capsule -->
     <div class="ny27-modal" id="ny27-capsule-modal">
       <div class="ny27-card" id="ny27-capsule-card" style="min-height:290px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;">
         <button class="ny27-close" id="ny27-capsule-close">✕</button>
@@ -528,7 +531,6 @@
       </div>
     </div>
 
-    <!-- Step 3: 2027 Sky Lantern (10 lines -> 10 lanterns at once) -->
     <div class="ny27-modal" id="ny27-lantern-modal">
       <div class="ny27-card">
         <button class="ny27-close" id="ny27-lantern-close">✕</button>
@@ -550,14 +552,20 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
   }
 
-  // Sound toggle
+  // Sound toggle (turning ON starts a fresh 1-minute sound+vibrate window)
   const soundBtn = document.getElementById('ny27-btn-sound');
   soundBtn.onclick = (e) => {
     e.stopPropagation();
     unlockAudio();
     soundEnabled = !soundEnabled;
+    if (soundEnabled) {
+      fxActiveUntil = Date.now() + FX_DURATION_MS;
+      showToast('🔊 အသံနဲ့ တုန်ခါမှု ၁ မိနစ် ဖွင့်ထားပါပြီ');
+    } else {
+      fxActiveUntil = 0;
+      showToast('🔇 မီးပန်းအသံ ပိတ်ထားပါပြီ');
+    }
     soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
-    showToast(soundEnabled ? '🔊 မီးပန်းအသံ ဖွင့်ထားပါပြီ' : '🔇 မီးပန်းအသံ ပိတ်ထားပါပြီ');
   };
 
   function syncLockIcons() {
@@ -566,7 +574,7 @@
     document.getElementById('ny27-btn-lantern').classList.toggle('is-open', open);
   }
 
-  // Step 2: Story Capsule -> automatically continues into Step 3 (Sky Lanterns)
+  // Step 2: Story Capsule -> automatically opens Step 3 (Sky Lanterns)
   let capIdx = 0;
   const capModal = document.getElementById('ny27-capsule-modal');
   function renderCapsule() {
@@ -599,7 +607,7 @@
       capIdx++; renderCapsule();
     } else {
       capModal.classList.remove('show');
-      openLantern(); // Step 2 complete -> Step 3 Sky Lanterns!
+      openLantern();
     }
   };
 
@@ -637,7 +645,8 @@
       inp.value = '';
     }
     lanternModal.classList.remove('show');
-    celebrationBoostUntil = Math.max(celebrationBoostUntil, Date.now() + 18000);
+    celebrationBoostUntil = Math.max(celebrationBoostUntil, Date.now() + 25000);
+    fxActiveUntil = Math.max(fxActiveUntil, Date.now() + FX_DURATION_MS);
     wishes.forEach((txt, i) => releaseLantern(txt, i));
     if (navigator.vibrate) navigator.vibrate([60, 40, 80, 40, 120]);
     showToast('🏮 မီးပုံးပျံ ၁၀ လုံး လွှတ်တင်လိုက်ပါပြီ!');
@@ -745,7 +754,7 @@
       }
     }
 
-    // Step 1: Midnight Celebration Fireworks & Unlock!
+    // Midnight Celebration: 1-minute sound & vibration window + fireworks barrage + unlock!
     if (remSec <= 0 && !st.celebrated && (TEST_MODE || diff > -60000)) {
       st.celebrated = true;
       if (TEST_MODE) testUnlocked = true;
@@ -754,7 +763,8 @@
       document.getElementById('ny27-cel-title').textContent = z.heading;
       document.getElementById('ny27-cel-sub').textContent = z.sub;
       celebrateEl.classList.add('show');
-      celebrationBoostUntil = Date.now() + 45000;
+      fxActiveUntil = Date.now() + FX_DURATION_MS;           // 1 minute sound & vibrate
+      celebrationBoostUntil = Date.now() + FX_DURATION_MS;   // 1 minute big fireworks barrage
       for (let i = 0; i < 8; i++) {
         setTimeout(() => {
           spawnTapBurst(W * (0.12 + Math.random() * 0.76), H * (0.14 + Math.random() * 0.42), true, true);
