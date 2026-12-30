@@ -1,11 +1,11 @@
 /* =========================================================
    Her' World — New Year 2027 Fireworks & Dual-TZ Celebration
    File: themes/newyear.js
-   - Boosted atmospheric sky rockets + gold confetti + tap bursts
-   - Dual Timezone Countdown: Japan (JST UTC+9) & Myanmar (MMT UTC+6:30)
-   - Final 5m Dramatic Mode (05:00 -> 10..9..8.. + vibrate + barrage)
-   - 2026 "One Word" Story Capsule (locked until 2027 hits)
-   - 2027 Sky Lantern (locked until 2027 hits, 10 lines -> 10 lanterns at once)
+   - Ultra-colorful multi-tone fireworks + confetti + tap bursts
+   - Web Audio API synthesized firework pop/boom + vibrate on burst
+   - Dual Timezone: Japan (JST UTC+9) & Myanmar (MMT UTC+6:30)
+   - Guided 3-step flow at midnight:
+     1) Fireworks + Celebrate -> 2) 2026 Capsule -> 3) 10 Sky Lanterns
    - Test mode: add ?test=ny to URL to preview final 18s countdown
    ========================================================= */
 (function () {
@@ -13,7 +13,11 @@
   window.__herWorldNewYearLoaded = true;
 
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
-  const PALETTE = ['#ffe694', '#f5c542', '#fde8b8', '#f4b6a0', '#ff85c0', '#7dd3fc', '#c084fc', '#ffffff'];
+  const PALETTE = [
+    '#ff4fa3', '#ff85c0', '#ffe66d', '#fbbf24', '#38bdf8',
+    '#22d3ee', '#a78bfa', '#c084fc', '#4ade80', '#fb7185',
+    '#ff9f43', '#ffffff'
+  ];
 
   const ZONES = [
     {
@@ -23,7 +27,7 @@
       targetUtcMs: Date.UTC(2026, 11, 31, 15, 0, 0), // 2027-01-01 00:00 JST
       notiBody: 'ဂျပန်မှာ နှစ်သစ်ကူးဖို့ ၅ မိနစ်ပဲ လိုတော့တယ်! အတူ countdown လုပ်ကြမယ် 🇯🇵✨',
       heading: 'Happy New Year 2027 🇯🇵',
-      sub: 'ဂျပန်စံတော်ချိန် နှစ်သစ်ကူးပါပြီ! အမှတ်တရစာစုနဲ့ မီးပုံးပျံ ၁၀ လုံး ပွင့်ပါပြီ 💖'
+      sub: 'ဂျပန်စံတော်ချိန် နှစ်သစ်ကူးပါပြီ! အမှတ်တရစာစုလေးကို ဆက်ဖတ်ကြမယ်နော် 💖'
     },
     {
       id: 'mm',
@@ -38,22 +42,22 @@
 
   const CAPSULE_CARDS = [
     {
-      tag: '2026 • FAVORITE MEMORY',
+      tag: '2026 • FAVORITE MEMORY (1/4)',
       title: 'အမှတ်ရဆုံး အချိန်',
       body: 'ဒီတစ်နှစ်တာလုံးထဲ မင်းနဲ့အတူ ဖြတ်သန်းခဲ့ရတဲ့ အေးချမ်းတဲ့ ညနေခင်းတွေနဲ့ ရယ်မောသံတွေက အဖိုးအတန်ဆုံးပါပဲ။'
     },
     {
-      tag: '2026 • GRATITUDE',
+      tag: '2026 • GRATITUDE (2/4)',
       title: 'ကျေးဇူးတင်စရာ',
       body: 'အဝေးမှာရှိနေပေမယ့် အချိန်တိုင်း နားလည်ပေးပြီး အနားမှာ အမြဲရှိနေပေးလို့ ကျေးဇူးအများကြီးတင်ပါတယ်နော်။'
     },
     {
-      tag: '2026 • ONE WORD',
+      tag: '2026 • ONE WORD (3/4)',
       title: '“နွေးထွေးမှု”',
       body: '၂၀၂၆ ကို စကားလုံးတစ်လုံးတည်းနဲ့ ဖော်ပြရရင် မင်းရှိနေလို့ ရခဲ့တဲ့ နွေးထွေးမှုပါပဲ။'
     },
     {
-      tag: '2027 • TOGETHER',
+      tag: '2027 • TOGETHER (4/4)',
       title: 'နှစ်သစ်ဆုတောင်း',
       body: '၂၀၂၇ မှာလည်း ကလောလို အေးမြသာယာတဲ့ နေ့ရက်တွေ အများကြီး အတူဖြတ်သန်းကြမယ်နော် ✨'
     }
@@ -64,6 +68,79 @@
   const TEST_DURATION_MS = 18 * 1000;
   let celebrationBoostUntil = 0;
   let testUnlocked = false;
+  let lastVibAt = 0;
+  let lastSoundAt = 0;
+
+  // ---------- Web Audio API Firework Sound Synth ----------
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function unlockAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+  document.addEventListener('pointerdown', unlockAudio, { passive: true });
+
+  function playFireworkSound(big) {
+    if (!soundEnabled || !audioCtx || audioCtx.state !== 'running') return;
+    const nowMs = performance.now();
+    if (nowMs - lastSoundAt < 140) return;
+    lastSoundAt = nowMs;
+
+    const t = audioCtx.currentTime;
+    const dur = big ? 0.52 : 0.34;
+    const sampleRate = audioCtx.sampleRate;
+    const len = Math.floor(sampleRate * dur);
+    const buffer = audioCtx.createBuffer(1, len, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.pow(1 - i / len, big ? 2.1 : 2.6);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+
+    // Low boom thump
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(big ? 920 : 680, t);
+    filter.frequency.exponentialRampToValueAtTime(95, t + dur);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(big ? 0.34 : 0.2, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    src.start(t);
+
+    // Subtle crisp crackle pop
+    const pop = audioCtx.createOscillator();
+    const popGain = audioCtx.createGain();
+    pop.type = 'triangle';
+    pop.frequency.setValueAtTime(big ? 165 : 220, t);
+    pop.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    popGain.gain.setValueAtTime(big ? 0.18 : 0.1, t);
+    popGain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    pop.connect(popGain);
+    popGain.connect(audioCtx.destination);
+    pop.start(t);
+    pop.stop(t + 0.16);
+  }
+
+  function vibrateBurst(big) {
+    if (!navigator.vibrate) return;
+    const nowMs = performance.now();
+    if (nowMs - lastVibAt < (big ? 160 : 220)) return;
+    lastVibAt = nowMs;
+    navigator.vibrate(big ? 42 : 22);
+  }
 
   function isNewYearUnlocked() {
     if (TEST_MODE) return testUnlocked;
@@ -152,7 +229,7 @@
     #ny27-celebrate {
       position: fixed; inset: 0; z-index: 9995; display: none;
       align-items: center; justify-content: center; flex-direction: column;
-      background: radial-gradient(circle at center, rgba(30,8,24,0.44), rgba(8,2,10,0.72));
+      background: radial-gradient(circle at center, rgba(30,8,24,0.42), rgba(8,2,10,0.72));
       text-align: center; padding: 24px; color: #fdeef5;
       font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
     }
@@ -181,7 +258,7 @@
     .ny27-bar.done { background: #ff99c8; }
     .ny27-bar.active { background: #ffe4b5; }
     .ny27-btn {
-      padding: 10px 18px; border-radius: 999px; border: none; font-weight: 700; font-size: 13px;
+      padding: 11px 20px; border-radius: 999px; border: none; font-weight: 700; font-size: 13px;
       background: linear-gradient(135deg, #ff7bb8, #f59e0b); color: #1b0b15; cursor: pointer;
     }
     .ny27-close {
@@ -227,17 +304,17 @@
   resize();
   window.addEventListener('resize', resize);
 
-  // ---------- Gold Confetti ----------
-  const confetti = Array.from({ length: 42 }, () => ({
+  // ---------- Colorful Confetti ----------
+  const confetti = Array.from({ length: 44 }, () => ({
     x: Math.random() * W, y: Math.random() * H,
-    w: Math.random() * 4.5 + 2, h: Math.random() * 2.5 + 1.5,
+    w: Math.random() * 4.8 + 2, h: Math.random() * 2.6 + 1.5,
     vy: Math.random() * 0.72 + 0.3, vx: (Math.random() - 0.5) * 0.42,
     angle: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.05,
-    color: PALETTE[Math.floor(Math.random() * 6)],
+    color: PALETTE[Math.floor(Math.random() * (PALETTE.length - 1))],
     alpha: Math.random() * 0.45 + 0.25
   }));
 
-  // ---------- Boosted Sky Rockets & Bursts ----------
+  // ---------- Ultra-Colorful Multi-Tone Sky Rockets ----------
   let rockets = [], bgSparks = [], bgRings = [];
   let nextRocketAt = performance.now() + 300;
 
@@ -258,40 +335,50 @@
   }
 
   function explodeSky(x, y, color, big) {
-    const count = big ? 72 : 52;
-    const secondColor = pickColor(false);
-    bgRings.push({ x, y, r: 4, maxR: (big ? 86 : 62) + Math.random() * 28, life: 1, color });
+    const count = big ? 76 : 54;
+    const colA = pickColor(true);
+    const colB = pickColor(true);
+    const colC = pickColor(false);
+    bgRings.push({ x, y, r: 4, maxR: (big ? 92 : 66) + Math.random() * 28, life: 1, color: colA });
+    bgRings.push({ x, y, r: 2, maxR: (big ? 54 : 38) + Math.random() * 18, life: 1, color: colB });
+
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
-      const spd = 1.7 + Math.random() * (big ? 4.8 : 3.8);
+      const spd = 1.6 + Math.random() * (big ? 5.0 : 3.9);
+      const sparkColor = i % 4 === 0 ? color : i % 4 === 1 ? colA : i % 4 === 2 ? colB : colC;
       bgSparks.push({
         x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
         life: 1, decay: 0.009 + Math.random() * 0.008,
-        size: 1.6 + Math.random() * (big ? 2.4 : 1.9),
-        color: i % 3 === 0 ? secondColor : color,
+        size: 1.7 + Math.random() * (big ? 2.5 : 2.0),
+        color: sparkColor,
         twinkle: Math.random() * Math.PI * 2
       });
     }
-    if (bgSparks.length > 650) bgSparks = bgSparks.slice(bgSparks.length - 650);
+    if (bgSparks.length > 720) bgSparks = bgSparks.slice(bgSparks.length - 720);
+
+    playFireworkSound(big);
+    vibrateBurst(big);
   }
 
   // ---------- Foreground Click / Tap Firework Bursts ----------
   let clickSparks = [], clickRings = [];
   function spawnTapBurst(x, y, isButton, big) {
-    const primary = pickColor(true), secondary = pickColor(false);
-    const count = big ? 62 : isButton ? 34 : 22;
-    clickRings.push({ x, y, r: 3, maxR: big ? 78 : isButton ? 50 : 34, life: 1, color: primary });
+    const col1 = pickColor(true), col2 = pickColor(true), col3 = pickColor(false);
+    const count = big ? 66 : isButton ? 36 : 24;
+    clickRings.push({ x, y, r: 3, maxR: big ? 82 : isButton ? 54 : 36, life: 1, color: col1 });
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-      const spd = (big ? 2.4 : isButton ? 2.0 : 1.4) + Math.random() * (big ? 4.8 : isButton ? 3.5 : 2.3);
+      const spd = (big ? 2.4 : isButton ? 2.0 : 1.5) + Math.random() * (big ? 5.0 : isButton ? 3.6 : 2.4);
       clickSparks.push({
         x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.4,
         life: 1, decay: (big ? 0.013 : 0.019) + Math.random() * 0.012,
-        size: 1.8 + Math.random() * (big ? 2.8 : 2.1),
-        color: i % 2 === 0 ? primary : secondary
+        size: 1.8 + Math.random() * (big ? 2.8 : 2.2),
+        color: i % 3 === 0 ? col1 : i % 3 === 1 ? col2 : col3
       });
     }
-    if (clickSparks.length > 420) clickSparks = clickSparks.slice(clickSparks.length - 420);
+    if (clickSparks.length > 460) clickSparks = clickSparks.slice(clickSparks.length - 460);
+    playFireworkSound(big);
+    vibrateBurst(big);
   }
 
   document.addEventListener('pointerdown', (e) => {
@@ -330,7 +417,7 @@
 
       for (let i = 0; i < r.trail.length; i++) {
         const pt = r.trail[i], t = (i + 1) / r.trail.length;
-        bgCtx.save(); bgCtx.globalAlpha = t * 0.58; bgCtx.fillStyle = r.color;
+        bgCtx.save(); bgCtx.globalAlpha = t * 0.62; bgCtx.fillStyle = r.color;
         bgCtx.beginPath(); bgCtx.arc(pt.x, pt.y, 1.3 + t * 1.5, 0, Math.PI * 2); bgCtx.fill(); bgCtx.restore();
       }
       if (r.y <= r.targetY || r.vy >= -0.8) explodeSky(r.x, r.y, r.color, boosted);
@@ -342,7 +429,7 @@
     for (const ring of bgRings) {
       ring.r += (ring.maxR - ring.r) * 0.1; ring.life -= 0.028;
       if (ring.life > 0) {
-        bgCtx.save(); bgCtx.globalAlpha = ring.life * 0.36; bgCtx.strokeStyle = ring.color; bgCtx.lineWidth = 1.8;
+        bgCtx.save(); bgCtx.globalAlpha = ring.life * 0.42; bgCtx.strokeStyle = ring.color; bgCtx.lineWidth = 2;
         bgCtx.beginPath(); bgCtx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2); bgCtx.stroke(); bgCtx.restore();
         nextBgRings.push(ring);
       }
@@ -354,7 +441,7 @@
       s.x += s.vx; s.y += s.vy; s.vy += 0.032; s.vx *= 0.978; s.vy *= 0.978; s.life -= s.decay;
       if (s.life > 0) {
         const twinkle = 0.72 + Math.sin(now * 0.018 + s.twinkle) * 0.28;
-        bgCtx.save(); bgCtx.globalAlpha = s.life * 0.85 * twinkle; bgCtx.fillStyle = s.color;
+        bgCtx.save(); bgCtx.globalAlpha = s.life * 0.9 * twinkle; bgCtx.fillStyle = s.color;
         bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.size * Math.max(0.45, s.life), 0, Math.PI * 2); bgCtx.fill(); bgCtx.restore();
         nextBgSparks.push(s);
       }
@@ -366,7 +453,7 @@
     for (const ring of clickRings) {
       ring.r += (ring.maxR - ring.r) * 0.16; ring.life -= 0.042;
       if (ring.life > 0) {
-        clickCtx.save(); clickCtx.globalAlpha = ring.life * 0.7; clickCtx.strokeStyle = ring.color; clickCtx.lineWidth = 2.2;
+        clickCtx.save(); clickCtx.globalAlpha = ring.life * 0.74; clickCtx.strokeStyle = ring.color; clickCtx.lineWidth = 2.2;
         clickCtx.beginPath(); clickCtx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2); clickCtx.stroke(); clickCtx.restore();
         nextClickRings.push(ring);
       }
@@ -388,7 +475,7 @@
   }
   requestAnimationFrame(animate);
 
-  // ---------- 3) UI Overlays ----------
+  // ---------- 3) UI Overlays (Guided 3-Step Flow) ----------
   const wishRowsHtml = Array.from({ length: 10 }, (_, i) => `
     <div class="ny27-wish-row">
       <span class="ny27-wish-idx">${i + 1}.</span>
@@ -408,6 +495,7 @@
     <div id="ny27-lantern-layer"></div>
 
     <div id="ny27-dock">
+      <button class="ny27-fab" id="ny27-btn-sound" title="အသံဖွင့်/ပိတ်">🔊</button>
       <button class="ny27-fab" id="ny27-btn-capsule" title="2026 Capsule">✨<span class="ny27-fab-lock">🔒</span></button>
       <button class="ny27-fab" id="ny27-btn-lantern" title="မီးပုံးပျံ ၁၀ လုံး လွှတ်မယ်">🏮<span class="ny27-fab-lock">🔒</span></button>
     </div>
@@ -418,29 +506,29 @@
       <button id="ny27-dramatic-min" style="margin-top:18px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:#fde8f2;font-size:12px;pointer-events:auto;cursor:pointer;">ပိတ်ထားမယ်</button>
     </div>
 
+    <!-- Step 1: Celebration Fireworks -->
     <div id="ny27-celebrate">
       <h1 id="ny27-cel-title">Happy New Year 2027!</h1>
-      <p id="ny27-cel-sub" style="font-size:14px;opacity:0.92;max-width:300px;line-height:1.6;margin:0 0 20px;"></p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-        <button class="ny27-btn" id="ny27-cel-capsule">✨ အမှတ်တရစာစု</button>
-        <button class="ny27-btn" id="ny27-cel-lantern">🏮 မီးပုံးပျံ ၁၀ လုံး</button>
-        <button id="ny27-cel-close" style="padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.3);background:transparent;color:#fde8f2;font-size:13px;cursor:pointer;">ပိတ်မယ်</button>
-      </div>
+      <p id="ny27-cel-sub" style="font-size:14px;opacity:0.92;max-width:300px;line-height:1.6;margin:0 0 22px;"></p>
+      <button class="ny27-btn" id="ny27-cel-next">✨ အမှတ်တရစာစု ဖတ်မယ် →</button>
+      <button id="ny27-cel-close" style="margin-top:12px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:transparent;color:#fde8f2;font-size:12px;cursor:pointer;">ခဏပိတ်ထားမယ်</button>
     </div>
 
+    <!-- Step 2: 2026 Story Capsule -->
     <div class="ny27-modal" id="ny27-capsule-modal">
-      <div class="ny27-card" id="ny27-capsule-card" style="min-height:280px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;">
+      <div class="ny27-card" id="ny27-capsule-card" style="min-height:290px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;">
         <button class="ny27-close" id="ny27-capsule-close">✕</button>
         <div>
           <div class="ny27-bars" id="ny27-capsule-bars"></div>
-          <div id="ny27-cap-tag" style="font-size:11px;letter-spacing:0.16em;color:#fbbf24;margin-bottom:10px;"></div>
+          <div id="ny27-cap-tag" style="font-size:11px;letter-spacing:0.14em;color:#fbbf24;margin-bottom:10px;"></div>
           <h2 id="ny27-cap-title" style="font-size:22px;font-weight:700;margin:0 0 12px;color:#fff0f7;"></h2>
           <p id="ny27-cap-body" style="font-size:14px;line-height:1.75;color:#f8dbe9;margin:0;"></p>
         </div>
-        <div style="font-size:11px;opacity:0.65;text-align:center;margin-top:20px;">နှိပ်ပြီး နောက်ကတ်ကို ကြည့်ပါ →</div>
+        <div id="ny27-cap-hint" style="font-size:12px;font-weight:600;color:#fde68a;text-align:center;margin-top:20px;">နှိပ်ပြီး နောက်ကတ်ကို ကြည့်ပါ →</div>
       </div>
     </div>
 
+    <!-- Step 3: 2027 Sky Lantern (10 lines -> 10 lanterns at once) -->
     <div class="ny27-modal" id="ny27-lantern-modal">
       <div class="ny27-card">
         <button class="ny27-close" id="ny27-lantern-close">✕</button>
@@ -459,8 +547,18 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
   }
+
+  // Sound toggle
+  const soundBtn = document.getElementById('ny27-btn-sound');
+  soundBtn.onclick = (e) => {
+    e.stopPropagation();
+    unlockAudio();
+    soundEnabled = !soundEnabled;
+    soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+    showToast(soundEnabled ? '🔊 မီးပန်းအသံ ဖွင့်ထားပါပြီ' : '🔇 မီးပန်းအသံ ပိတ်ထားပါပြီ');
+  };
 
   function syncLockIcons() {
     const open = isNewYearUnlocked();
@@ -468,7 +566,7 @@
     document.getElementById('ny27-btn-lantern').classList.toggle('is-open', open);
   }
 
-  // Story Capsule (locked until New Year)
+  // Step 2: Story Capsule -> automatically continues into Step 3 (Sky Lanterns)
   let capIdx = 0;
   const capModal = document.getElementById('ny27-capsule-modal');
   function renderCapsule() {
@@ -478,6 +576,10 @@
     document.getElementById('ny27-cap-tag').textContent = c.tag;
     document.getElementById('ny27-cap-title').textContent = c.title;
     document.getElementById('ny27-cap-body').textContent = c.body;
+    document.getElementById('ny27-cap-hint').textContent =
+      capIdx < CAPSULE_CARDS.length - 1
+        ? 'နှိပ်ပြီး နောက်ကတ်ကို ကြည့်ပါ →'
+        : '🏮 ဆက်ပြီး မီးပုံးပျံ ၁၀ လုံး လွှတ်မယ် →';
   }
   function openCapsule() {
     if (!isNewYearUnlocked()) {
@@ -487,23 +589,26 @@
     capIdx = 0; renderCapsule(); capModal.classList.add('show');
   }
   document.getElementById('ny27-btn-capsule').onclick = openCapsule;
-  document.getElementById('ny27-cel-capsule').onclick = () => {
+  document.getElementById('ny27-cel-next').onclick = () => {
     document.getElementById('ny27-celebrate').classList.remove('show');
     openCapsule();
   };
   document.getElementById('ny27-capsule-close').onclick = (e) => { e.stopPropagation(); capModal.classList.remove('show'); };
   document.getElementById('ny27-capsule-card').onclick = () => {
-    if (capIdx < CAPSULE_CARDS.length - 1) { capIdx++; renderCapsule(); }
-    else { capModal.classList.remove('show'); }
+    if (capIdx < CAPSULE_CARDS.length - 1) {
+      capIdx++; renderCapsule();
+    } else {
+      capModal.classList.remove('show');
+      openLantern(); // Step 2 complete -> Step 3 Sky Lanterns!
+    }
   };
 
-  // Sky Lantern (locked until New Year, 10 lines -> 10 lanterns simultaneously)
+  // Step 3: Sky Lanterns (10 lines -> 10 lanterns released at once)
   const lanternModal = document.getElementById('ny27-lantern-modal');
   const lanternLayer = document.getElementById('ny27-lantern-layer');
   function releaseLantern(text, idx) {
     const el = document.createElement('div');
     el.className = 'ny27-lantern';
-    // Evenly spread 10 lanterns horizontally across screen with slight jitter
     const leftVw = 3 + idx * 8.6 + (Math.random() - 0.5) * 3.2;
     el.style.left = Math.max(1, Math.min(82, leftVw)) + 'vw';
     el.style.setProperty('--delay', (idx * 0.14 + Math.random() * 0.12).toFixed(2) + 's');
@@ -522,10 +627,6 @@
     lanternModal.classList.add('show');
   }
   document.getElementById('ny27-btn-lantern').onclick = openLantern;
-  document.getElementById('ny27-cel-lantern').onclick = () => {
-    document.getElementById('ny27-celebrate').classList.remove('show');
-    openLantern();
-  };
   document.getElementById('ny27-lantern-close').onclick = () => lanternModal.classList.remove('show');
   document.getElementById('ny27-lantern-send').onclick = () => {
     const wishes = [];
@@ -536,8 +637,9 @@
       inp.value = '';
     }
     lanternModal.classList.remove('show');
+    celebrationBoostUntil = Math.max(celebrationBoostUntil, Date.now() + 18000);
     wishes.forEach((txt, i) => releaseLantern(txt, i));
-    if (navigator.vibrate) navigator.vibrate([60, 40, 80]);
+    if (navigator.vibrate) navigator.vibrate([60, 40, 80, 40, 120]);
     showToast('🏮 မီးပုံးပျံ ၁၀ လုံး လွှတ်တင်လိုက်ပါပြီ!');
     try {
       const saved = JSON.parse(localStorage.getItem('ny27_wishes') || '[]');
@@ -635,7 +737,7 @@
             dramaticNum.textContent = String(remSec);
             dramaticNum.classList.add('pulse');
             setTimeout(() => dramaticNum.classList.remove('pulse'), 180);
-            if (navigator.vibrate) navigator.vibrate(35);
+            if (navigator.vibrate) navigator.vibrate(38);
           } else {
             dramaticNum.textContent = `${pad(Math.floor(remSec / 60))}:${pad(remSec % 60)}`;
           }
@@ -643,7 +745,7 @@
       }
     }
 
-    // Midnight Celebration & Unlock!
+    // Step 1: Midnight Celebration Fireworks & Unlock!
     if (remSec <= 0 && !st.celebrated && (TEST_MODE || diff > -60000)) {
       st.celebrated = true;
       if (TEST_MODE) testUnlocked = true;
@@ -656,7 +758,7 @@
       for (let i = 0; i < 8; i++) {
         setTimeout(() => {
           spawnTapBurst(W * (0.12 + Math.random() * 0.76), H * (0.14 + Math.random() * 0.42), true, true);
-        }, i * 210);
+        }, i * 220);
       }
       if (navigator.vibrate) navigator.vibrate([120, 60, 120, 60, 260]);
     }
