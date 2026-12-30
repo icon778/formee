@@ -1,0 +1,38 @@
+name: New Year Dual Timezone Push Notification
+
+on:
+  schedule:
+    # 2026-12-31 23:55 JST (UTC+9:00) = 14:55 UTC
+    - cron: '55 14 31 12 *'
+    # 2026-12-31 23:55 MMT (UTC+6:30) = 17:25 UTC
+    - cron: '25 17 31 12 *'
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send OneSignal Push
+        env:
+          ONESIGNAL_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          SCHED: ${{ github.event.schedule }}
+        run: |
+          if [ "$SCHED" = "55 14 31 12 *" ]; then
+            HEADING="Her' World • Japan 2027 🇯🇵✨"
+            BODY="ဂျပန်မှာ နှစ်သစ်ကူးဖို့ ၅ မိနစ်ပဲ လိုတော့တယ်! အခုချက်ချင်း ဝင်ပြီး အတူရေတွက်ကြမယ် 💖"
+          else
+            HEADING="Her' World • Myanmar 2027 🇲🇲✨"
+            BODY="မြန်မာမှာ နှစ်သစ်ကူးဖို့ ၅ မိနစ်ပဲ လိုတော့တယ်! အခုချက်ချင်း ဝင်ပြီး အတူရေတွက်ကြမယ် 💖"
+          fi
+
+          curl --request POST \
+            --url https://onesignal.com/api/v1/notifications \
+            --header "Authorization: Basic $ONESIGNAL_KEY" \
+            --header "Content-Type: application/json" \
+            --data "{
+              \"app_id\": \"eb67509d-6126-4cbe-80b0-ed91dd29c4d5\",
+              \"included_segments\": [\"All\"],
+              \"headings\": {\"en\": \"$HEADING\"},
+              \"contents\": {\"en\": \"$BODY\"},
+              \"url\": \"https://formee-five.vercel.app\"
+            }"
