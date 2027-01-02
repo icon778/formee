@@ -2,6 +2,7 @@
    Her' World — Anniversary Theme FX
    File: themes/anniversary.js
    - Rose Gold & Soft Champagne candlelit ambience
+   - Live Dual Timezone Clock: Japan (JST) & Myanmar (MMT) in 12h AM/PM
    - Falling soft rose petals + golden heart/circle bokeh
    - Tap/click anywhere -> bursts of hearts (❤️) & rose petals
    - Lightweight & touch-safe (pointer-events: none canvas)
@@ -12,15 +13,14 @@
 
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
 
-  // Palette
   const CHAMPAGNE = '#f5d08a';
   const BLUSH = '#f9a8d4';
   const PEARL = '#fff5f8';
   const ROSE_PETAL_COLORS = [
-    'rgba(249, 168, 212, 0.78)', // Blush Rose
-    'rgba(244, 114, 182, 0.68)', // Soft Pink Rose
-    'rgba(255, 228, 238, 0.72)', // Soft Pearl Pink
-    'rgba(245, 208, 138, 0.62)'  // Champagne Gold Petal
+    'rgba(249, 168, 212, 0.78)',
+    'rgba(244, 114, 182, 0.68)',
+    'rgba(255, 228, 238, 0.72)',
+    'rgba(245, 208, 138, 0.62)'
   ];
   const BOKEH_COLORS = [
     'rgba(245, 208, 138, ',
@@ -35,29 +35,58 @@
     '#fb7185'
   ];
 
-  // Respect reduced motion preference slightly by softening speed/counts
   const REDUCED_MOTION =
     window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const jpFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Tokyo',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  });
+  const mmFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Yangon',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  });
+
+  function createDualClockPill() {
+    let pill = document.querySelector('.ani-badge-pill');
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.className = 'ani-badge-pill';
+      pill.innerHTML =
+        '<span class="ani-dot"></span>' +
+        '<span class="ani-tz-item">🇯🇵 <span class="ani-tz-time" id="ani-time-jp">--:--</span></span>' +
+        '<span class="ani-tz-sep">•</span>' +
+        '<span class="ani-tz-item">🇲🇲 <span class="ani-tz-time" id="ani-time-mm">--:--</span></span>';
+      document.body.appendChild(pill);
+    }
+
+    const jpEl = document.getElementById('ani-time-jp');
+    const mmEl = document.getElementById('ani-time-mm');
+
+    function updateClocks() {
+      const now = new Date();
+      if (jpEl) jpEl.textContent = jpFormatter.format(now);
+      if (mmEl) mmEl.textContent = mmFormatter.format(now);
+    }
+
+    updateClocks();
+    setInterval(updateClocks, 15000);
+  }
+
   function init() {
-    // 1. Ambient candlelight glow layer
     if (!document.getElementById('ani-candle-glow')) {
       const glow = document.createElement('div');
       glow.id = 'ani-candle-glow';
       document.body.prepend(glow);
     }
 
-    // 2. Subtle floating pill (can be hidden by CSS if not wanted)
-    if (!document.querySelector('.ani-badge-pill')) {
-      const pill = document.createElement('div');
-      pill.className = 'ani-badge-pill';
-      pill.innerHTML =
-        '<span class="ani-dot"></span><span>Happy Anniversary ✨</span>';
-      document.body.appendChild(pill);
-    }
+    createDualClockPill();
 
-    // 3. Fullscreen FX Canvas
     let canvas = document.getElementById('ani-fx-canvas');
     if (!canvas) {
       canvas = document.createElement('canvas');
@@ -81,7 +110,6 @@
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    // Responsive particle counts (Android friendly)
     const isMobile = width < 640;
     const PETAL_COUNT = REDUCED_MOTION ? 10 : isMobile ? 22 : 34;
     const BOKEH_COUNT = REDUCED_MOTION ? 12 : isMobile ? 24 : 38;
@@ -114,7 +142,7 @@
     }
 
     function createBokeh(initialSpread) {
-      const isHeart = Math.random() < 0.28; // ~28% soft heart bokeh
+      const isHeart = Math.random() < 0.28;
       return {
         x: rand(0, width),
         y: initialSpread ? rand(0, height) : height + rand(10, 40),
@@ -132,7 +160,6 @@
     for (let i = 0; i < PETAL_COUNT; i++) petals.push(createPetal(true));
     for (let i = 0; i < BOKEH_COUNT; i++) bokehs.push(createBokeh(true));
 
-    // Helper: draw a smooth heart centered at (0, 0)
     function drawHeart(size) {
       ctx.beginPath();
       const topCurveHeight = size * 0.3;
@@ -158,7 +185,6 @@
       ctx.closePath();
     }
 
-    // Helper: draw a soft rose petal centered at (0, 0)
     function drawPetal(size, tilt) {
       const w = size * 0.62 * Math.max(0.32, Math.abs(Math.cos(tilt)));
       const h = size;
@@ -169,7 +195,6 @@
       ctx.closePath();
     }
 
-    // Tap/click burst spawner: hearts + petals + gold sparkles
     function spawnBurst(x, y) {
       const count = REDUCED_MOTION ? 8 : 16;
       for (let i = 0; i < count; i++) {
@@ -203,7 +228,6 @@
         });
       }
 
-      // Soft warm ripple ring at tap point
       bursts.push({
         type: 'ring',
         x,
@@ -216,7 +240,6 @@
       });
     }
 
-    // Listen to taps/clicks without blocking any UI interaction
     function handlePointer(e) {
       if (e.touches && e.touches.length > 0) {
         const t = e.touches[0];
@@ -235,7 +258,6 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Draw floating golden & blush bokeh
       for (let i = 0; i < bokehs.length; i++) {
         const b = bokehs[i];
         b.y += b.vy * dt;
@@ -273,7 +295,6 @@
         ctx.restore();
       }
 
-      // 2. Draw falling rose petals
       for (let i = 0; i < petals.length; i++) {
         const p = petals[i];
         p.swayPhase += p.swaySpeed * dt;
@@ -298,7 +319,6 @@
         ctx.restore();
       }
 
-      // 3. Draw tap burst hearts, petals, sparkles & ripple rings
       for (let i = bursts.length - 1; i >= 0; i--) {
         const s = bursts[i];
         s.alpha -= s.decay * dt;
@@ -352,7 +372,6 @@
         ctx.restore();
       }
 
-      // Pause extra heavy churn only when tab is hidden
       if (!document.hidden) {
         requestAnimationFrame(tick);
       } else {
