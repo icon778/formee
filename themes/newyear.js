@@ -4,7 +4,7 @@
    - Ultra-colorful multi-tone fireworks + confetti + tap bursts
    - Double-tap anywhere -> Heart-shaped (❤️) firework burst!
    - Web Audio API firework sound + vibration for 1 minute at midnight
-   - Dual Timezone: Japan (JST UTC+9) & Myanmar (MMT UTC+6:30)
+   - Dual Timezone: Japan (JST UTC+9) & Myanmar (MMT UTC+6:30) — 12h AM/PM
    - Guided 3-step flow at midnight:
      1) Fireworks + Celebrate -> 2) 2026 Capsule -> 3) 10 Sky Lanterns
    - Saves 10 wishes to GitHub (wishes-2027.json via /api/wishes)
@@ -786,7 +786,12 @@
 
   function pad(n) { return String(Math.floor(n)).padStart(2, '0'); }
   function fmtTime(tz) {
-    return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    }).format(new Date());
   }
   function getActiveZone(nowMs) {
     if (TEST_MODE) return ZONES[0];
