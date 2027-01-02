@@ -1,6 +1,7 @@
 /* =========================================================
    Her' World — Instant Theme Loader + Built-in PIN Lock
    File: theme-loader.js
+   - Preview any theme without changing Admin: ?theme=anniversary
    ========================================================= */
 (function () {
   /* ---------------- Built-in PIN Lock (Zero Extra Request) ---------------- */
@@ -278,6 +279,7 @@
   const SCRIPT_ID = 'her-active-theme-js';
   const GUARD_ID = 'her-theme-guard';
 
+  const previewThemeId = (new URLSearchParams(location.search).get('theme') || '').trim();
   const cachedTheme = localStorage.getItem(THEME_CACHE_KEY) || '';
   const cachedCss = localStorage.getItem(CSS_CACHE_KEY) || '';
   const cachedJs = localStorage.getItem(JS_CACHE_KEY) || '';
@@ -346,7 +348,9 @@
   }
 
   // ---- Step 1: Paint မစခင် Cached Theme ကို ချက်ချင်း ထည့်မယ် ----
-  if (cachedTheme && cachedTheme !== 'default' && cachedCss) {
+  if (previewThemeId) {
+    addGuard();
+  } else if (cachedTheme && cachedTheme !== 'default' && cachedCss) {
     addGuard();
     injectCss(cachedCss, removeGuard);
     if (cachedJs) injectJs(cachedJs);
@@ -357,7 +361,9 @@
   // ---- Step 2: နောက်ကွယ်မှာ Admin ပြောင်းထားလား GitHub/Vercel ကနေ စစ်မယ် ----
   const ts = Date.now();
   Promise.all([
-    fetch(`theme.json?t=${ts}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : { theme: 'default' })),
+    previewThemeId
+      ? Promise.resolve({ theme: previewThemeId })
+      : fetch(`theme.json?t=${ts}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : { theme: 'default' })),
     fetch(`themes/index.json?t=${ts}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : []))
   ])
     .then(([activeCfg, list]) => {
@@ -367,9 +373,12 @@
       const nextCss = found && found.css ? found.css : '';
       const nextJs = found && found.js ? found.js : '';
 
-      localStorage.setItem(THEME_CACHE_KEY, activeId);
-      localStorage.setItem(CSS_CACHE_KEY, nextCss);
-      localStorage.setItem(JS_CACHE_KEY, nextJs);
+      // Preview mode မဟုတ်မှ localStorage cache ကို update လုပ်မယ်
+      if (!previewThemeId) {
+        localStorage.setItem(THEME_CACHE_KEY, activeId);
+        localStorage.setItem(CSS_CACHE_KEY, nextCss);
+        localStorage.setItem(JS_CACHE_KEY, nextJs);
+      }
 
       if (activeId === 'default' || !nextCss) {
         injectCss('', removeGuard);
