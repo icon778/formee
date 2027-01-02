@@ -1,0 +1,148 @@
+/* =========================================================
+   Her' World — Anniversary Theme (Rose Gold & Soft Champagne)
+   File: themes/anniversary.css
+   ========================================================= */
+
+:root {
+  --ani-plum-deep: #140914;
+  --ani-plum-mid: #231024;
+  --ani-champagne: #f5d08a;
+  --ani-blush: #f9a8d4;
+  --ani-pearl: #fff5f8;
+  --ani-rose-gold: #e8b4bc;
+  --ani-glow-gold: rgba(245, 208, 138, 0.22);
+  --ani-glow-rose: rgba(249, 168, 212, 0.20);
+  --ani-border: rgba(245, 208, 138, 0.28);
+  --ani-card-bg: rgba(34, 15, 34, 0.62);
+}
+
+/* Soft candlelit Midnight Plum ambience */
+body {
+  background-color: var(--ani-plum-deep);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(245, 208, 138, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 82% 18%, rgba(249, 168, 212, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 50% 88%, rgba(245, 208, 138, 0.11) 0%, transparent 50%),
+    linear-gradient(180deg, #1a0b1a 0%, #140914 55%, #1d0d1d 100%) !important;
+  background-attachment: fixed;
+  color: var(--ani-pearl);
+}
+
+/* Warm flickering candlelight aura behind content */
+#ani-candle-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(245, 208, 138, 0.10) 0%, transparent 48%),
+    radial-gradient(circle at 22% 72%, rgba(249, 168, 212, 0.09) 0%, transparent 44%),
+    radial-gradient(circle at 80% 70%, rgba(245, 208, 138, 0.08) 0%, transparent 44%);
+  animation: aniCandleBreath 6.5s ease-in-out infinite alternate;
+}
+
+@keyframes aniCandleBreath {
+  0% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 0.80;
+    transform: scale(0.99);
+  }
+}
+
+/* Fullscreen non-blocking canvas for petals, bokeh & tap bursts */
+#ani-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Keep interactive UI cleanly above ambient layers */
+body > *:not(#ani-candle-glow):not(#ani-fx-canvas):not(.ani-badge-pill) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Soft Rose Gold & Champagne polish on common cards/containers */
+.card,
+.panel,
+.glass,
+.entry-card,
+.daily-card,
+.modal-content,
+.sheet {
+  background: var(--ani-card-bg) !important;
+  border-color: var(--ani-border) !important;
+  box-shadow:
+    0 10px 30px rgba(8, 2, 10, 0.42),
+    0 0 24px rgba(245, 208, 138, 0.08),
+    inset 0 1px 0 rgba(255, 245, 248, 0.14) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Subtle champagne sheen on primary headings */
+h1, h2 {
+  text-shadow: 0 0 18px rgba(245, 208, 138, 0.24);
+}
+
+/* Optional small floating theme badge */
+.ani-badge-pill {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(34, 15, 34, 0.72);
+  border: 1px solid rgba(245, 208, 138, 0.36);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.32),
+    0 0 16px rgba(249, 168, 212, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ani-pearl);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: aniPillFloat 4.2s ease-in-out infinite;
+}
+
+.ani-badge-pill .ani-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ani-champagne);
+  box-shadow: 0 0 8px var(--ani-champagne), 0 0 14px var(--ani-blush);
+  animation: aniDotPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes aniPillFloat {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -3px); }
+}
+
+@keyframes aniDotPulse {
+  0%, 100% { opacity: 0.65; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+/* Soft highlight for buttons */
+button,
+.btn {
+  -webkit-tap-highlight-color: transparent;
+}
