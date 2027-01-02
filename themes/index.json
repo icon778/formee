@@ -18,6 +18,12 @@
     "js": "themes/newyear.js"
   },
   {
+    "id": "anniversary",
+    "name": "🥂 Anniversary Day",
+    "css": "themes/anniversary.css",
+    "js": "themes/anniversary.js"
+  },
+  {
     "id": "valentine",
     "name": "🌹 Valentine Rose",
     "css": "themes/valentine.css",
